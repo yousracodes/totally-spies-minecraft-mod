@@ -8,7 +8,7 @@ import com.totallyspies.item.GrapplingHookItem;
 import com.totallyspies.item.HackingDeviceItem;
 import com.totallyspies.item.HoverboardItem;
 import com.totallyspies.item.JetpackItem;
-import com.totallyspies.item.LaserLipstickItem;
+import com.totallyspies.item.lasergadget.LaserLipstickItem;
 import com.totallyspies.item.MiniDroneItem;
 import com.totallyspies.item.SpyWatchItem;
 import com.totallyspies.item.SpyScannerItem;
