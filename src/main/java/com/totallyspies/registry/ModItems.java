@@ -1,14 +1,165 @@
 package com.totallyspies.registry;
 
 import com.totallyspies.TotallySpies;
+import com.totallyspies.item.CompowderItem;
+import com.totallyspies.item.EmpDeviceItem;
+import com.totallyspies.item.FreezeSprayItem;
+import com.totallyspies.item.GrapplingHookItem;
+import com.totallyspies.item.HackingDeviceItem;
+import com.totallyspies.item.HoverboardItem;
+import com.totallyspies.item.JetpackItem;
+import com.totallyspies.item.LaserLipstickItem;
+import com.totallyspies.item.MiniDroneItem;
+import com.totallyspies.item.SpyWatchItem;
+import com.totallyspies.item.SpyScannerItem;
+import com.totallyspies.item.TrackingDeviceItem;
+import com.totallyspies.item.XRayGlassesItem;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
 
 public final class ModItems {
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, TotallySpies.MOD_ID);
+
+    public static final RegistryObject<Item> SPY_WATCH = ITEMS.register(
+            "spy_watch",
+            () -> new SpyWatchItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> COMPOWDER = ITEMS.register(
+            "compowder",
+            () -> new CompowderItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> LASER_LIPSTICK = ITEMS.register(
+            "laser_lipstick",
+            () -> new LaserLipstickItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> GRAPPLING_HOOK = ITEMS.register(
+            "grappling_hook",
+            () -> new GrapplingHookItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> JETPACK = ITEMS.register(
+            "jetpack",
+            () -> new JetpackItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> HOVERBOARD = ITEMS.register(
+            "hoverboard",
+            () -> new HoverboardItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> FREEZE_SPRAY = ITEMS.register(
+            "freeze_spray",
+            () -> new FreezeSprayItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> EMP_DEVICE = ITEMS.register(
+            "emp_device",
+            () -> new EmpDeviceItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> TRACKING_DEVICE = ITEMS.register(
+            "tracking_device",
+            () -> new TrackingDeviceItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> SPY_SCANNER = ITEMS.register(
+            "spy_scanner",
+            () -> new SpyScannerItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> X_RAY_GLASSES = ITEMS.register(
+            "x_ray_glasses",
+            () -> new XRayGlassesItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> HACKING_DEVICE = ITEMS.register(
+            "hacking_device",
+            () -> new HackingDeviceItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> MINI_DRONE = ITEMS.register(
+            "mini_drone",
+            () -> new MiniDroneItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> VELVET_CIRCUIT = ITEMS.register(
+            "velvet_circuit",
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> REFLECTIVE_LENS = ITEMS.register(
+            "reflective_lens",
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> CHROME_PLATING = ITEMS.register(
+            "chrome_plating",
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> MISSION_ROOM_BLOCK = ITEMS.register(
+            "mission_room_block",
+            () -> new BlockItem(ModBlocks.MISSION_ROOM_BLOCK.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> LABORATORY_BLOCK = ITEMS.register(
+            "laboratory_block",
+            () -> new BlockItem(ModBlocks.LABORATORY_BLOCK.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> TRAINING_ROOM_BLOCK = ITEMS.register(
+            "training_room_block",
+            () -> new BlockItem(ModBlocks.TRAINING_ROOM_BLOCK.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> JERRY_OFFICE_BLOCK = ITEMS.register(
+            "jerry_office_block",
+            () -> new BlockItem(ModBlocks.JERRY_OFFICE_BLOCK.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> SECRET_BASE_BLOCK = ITEMS.register(
+            "secret_base_block",
+            () -> new BlockItem(ModBlocks.SECRET_BASE_BLOCK.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> HACKING_TERMINAL = ITEMS.register(
+            "hacking_terminal",
+            () -> new BlockItem(ModBlocks.HACKING_TERMINAL.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> JERRY_SPAWN_EGG = ITEMS.register(
+            "jerry_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.JERRY, 0x6B4A3A, 0xD9D9D9, new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> VILLAIN_MINION_SPAWN_EGG = ITEMS.register(
+            "villain_minion_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.VILLAIN_MINION, 0x2D2D2D, 0xB044B8, new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> VELVET_VORTEX_SPAWN_EGG = ITEMS.register(
+            "velvet_vortex_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.VELVET_VORTEX, 0x5A174F, 0xE06BB7, new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> DR_GLOSS_SPAWN_EGG = ITEMS.register(
+            "dr_gloss_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.DR_GLOSS, 0xF04F8B, 0xFFF0F8, new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> CHROME_DUCHESS_SPAWN_EGG = ITEMS.register(
+            "chrome_duchess_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.CHROME_DUCHESS, 0xC5CED8, 0x4D5B6C, new Item.Properties())
+    );
 
     private ModItems() {
     }

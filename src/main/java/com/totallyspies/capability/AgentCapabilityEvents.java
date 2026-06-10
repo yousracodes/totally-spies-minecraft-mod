@@ -1,0 +1,36 @@
+package com.totallyspies.capability;
+
+import com.totallyspies.TotallySpies;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+@Mod.EventBusSubscriber(modid = TotallySpies.MOD_ID)
+public final class AgentCapabilityEvents {
+    private static final ResourceLocation AGENT_DATA_ID = new ResourceLocation(TotallySpies.MOD_ID, "agent_data");
+
+    private AgentCapabilityEvents() {
+    }
+
+    @SubscribeEvent
+    public static void attachCapabilities(AttachCapabilitiesEvent<Entity> event) {
+        if (event.getObject() instanceof Player) {
+            AgentDataProvider provider = new AgentDataProvider();
+            event.addCapability(AGENT_DATA_ID, provider);
+            event.addListener(provider::invalidate);
+        }
+    }
+
+    @SubscribeEvent
+    public static void clonePlayer(PlayerEvent.Clone event) {
+        event.getOriginal().reviveCaps();
+        event.getOriginal().getCapability(ModCapabilities.AGENT_DATA).ifPresent(oldData ->
+                event.getEntity().getCapability(ModCapabilities.AGENT_DATA).ifPresent(newData -> newData.copyFrom(oldData))
+        );
+        event.getOriginal().invalidateCaps();
+    }
+}

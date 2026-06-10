@@ -5,7 +5,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
@@ -17,9 +16,36 @@ public final class ModCreativeModeTabs {
     public static final RegistryObject<CreativeModeTab> TOTALLY_SPIES_TAB = CREATIVE_MODE_TABS.register(
             "totally_spies",
             () -> CreativeModeTab.builder()
-                    .icon(() -> new ItemStack(Items.SPYGLASS))
+                    .icon(() -> new ItemStack(ModItems.COMPOWDER.get()))
                     .title(Component.translatable("creativetab.totallyspies.totally_spies"))
                     .displayItems((parameters, output) -> {
+                        output.accept(ModItems.SPY_WATCH.get());
+                        output.accept(ModItems.COMPOWDER.get());
+                        output.accept(ModItems.LASER_LIPSTICK.get());
+                        output.accept(ModItems.GRAPPLING_HOOK.get());
+                        output.accept(ModItems.JETPACK.get());
+                        output.accept(ModItems.HOVERBOARD.get());
+                        output.accept(ModItems.FREEZE_SPRAY.get());
+                        output.accept(ModItems.EMP_DEVICE.get());
+                        output.accept(ModItems.TRACKING_DEVICE.get());
+                        output.accept(ModItems.SPY_SCANNER.get());
+                        output.accept(ModItems.X_RAY_GLASSES.get());
+                        output.accept(ModItems.HACKING_DEVICE.get());
+                        output.accept(ModItems.MINI_DRONE.get());
+                        output.accept(ModItems.VELVET_CIRCUIT.get());
+                        output.accept(ModItems.REFLECTIVE_LENS.get());
+                        output.accept(ModItems.CHROME_PLATING.get());
+                        output.accept(ModItems.MISSION_ROOM_BLOCK.get());
+                        output.accept(ModItems.LABORATORY_BLOCK.get());
+                        output.accept(ModItems.TRAINING_ROOM_BLOCK.get());
+                        output.accept(ModItems.JERRY_OFFICE_BLOCK.get());
+                        output.accept(ModItems.SECRET_BASE_BLOCK.get());
+                        output.accept(ModItems.HACKING_TERMINAL.get());
+                        output.accept(ModItems.JERRY_SPAWN_EGG.get());
+                        output.accept(ModItems.VILLAIN_MINION_SPAWN_EGG.get());
+                        output.accept(ModItems.VELVET_VORTEX_SPAWN_EGG.get());
+                        output.accept(ModItems.DR_GLOSS_SPAWN_EGG.get());
+                        output.accept(ModItems.CHROME_DUCHESS_SPAWN_EGG.get());
                     })
                     .build()
     );

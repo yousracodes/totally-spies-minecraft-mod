@@ -3,6 +3,7 @@ package com.totallyspies;
 import com.mojang.logging.LogUtils;
 import com.totallyspies.registry.ModBlocks;
 import com.totallyspies.registry.ModCreativeModeTabs;
+import com.totallyspies.registry.ModEntities;
 import com.totallyspies.registry.ModItems;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -22,6 +23,7 @@ public class TotallySpies {
         ModCreativeModeTabs.register(modEventBus);
         ModItems.register(modEventBus);
         ModBlocks.register(modEventBus);
+        ModEntities.register(modEventBus);
 
         modEventBus.addListener(this::commonSetup);
         MinecraftForge.EVENT_BUS.register(this);

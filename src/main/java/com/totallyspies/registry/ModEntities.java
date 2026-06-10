@@ -1,0 +1,95 @@
+package com.totallyspies.registry;
+
+import com.totallyspies.TotallySpies;
+import com.totallyspies.entity.ChromeDuchessEntity;
+import com.totallyspies.entity.DrGlossEntity;
+import com.totallyspies.entity.GrapplingHookEntity;
+import com.totallyspies.entity.JerryEntity;
+import com.totallyspies.entity.LaserBoltEntity;
+import com.totallyspies.entity.MiniDroneEntity;
+import com.totallyspies.entity.VelvetVortexEntity;
+import com.totallyspies.entity.VillainMinionEntity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+public final class ModEntities {
+    public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
+            DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, TotallySpies.MOD_ID);
+
+    public static final RegistryObject<EntityType<LaserBoltEntity>> LASER_BOLT = ENTITY_TYPES.register(
+            "laser_bolt",
+            () -> EntityType.Builder.<LaserBoltEntity>of(LaserBoltEntity::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F)
+                    .clientTrackingRange(64)
+                    .updateInterval(1)
+                    .build("laser_bolt")
+    );
+
+    public static final RegistryObject<EntityType<GrapplingHookEntity>> GRAPPLING_HOOK = ENTITY_TYPES.register(
+            "grappling_hook",
+            () -> EntityType.Builder.<GrapplingHookEntity>of(GrapplingHookEntity::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F)
+                    .clientTrackingRange(64)
+                    .updateInterval(1)
+                    .build("grappling_hook")
+    );
+
+    public static final RegistryObject<EntityType<JerryEntity>> JERRY = ENTITY_TYPES.register(
+            "jerry",
+            () -> EntityType.Builder.of(JerryEntity::new, MobCategory.CREATURE)
+                    .sized(0.6F, 1.95F)
+                    .clientTrackingRange(64)
+                    .build("jerry")
+    );
+
+    public static final RegistryObject<EntityType<VillainMinionEntity>> VILLAIN_MINION = ENTITY_TYPES.register(
+            "villain_minion",
+            () -> EntityType.Builder.of(VillainMinionEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F)
+                    .clientTrackingRange(64)
+                    .build("villain_minion")
+    );
+
+    public static final RegistryObject<EntityType<VelvetVortexEntity>> VELVET_VORTEX = ENTITY_TYPES.register(
+            "velvet_vortex",
+            () -> EntityType.Builder.of(VelvetVortexEntity::new, MobCategory.MONSTER)
+                    .sized(0.7F, 2.1F)
+                    .clientTrackingRange(80)
+                    .build("velvet_vortex")
+    );
+
+    public static final RegistryObject<EntityType<DrGlossEntity>> DR_GLOSS = ENTITY_TYPES.register(
+            "dr_gloss",
+            () -> EntityType.Builder.of(DrGlossEntity::new, MobCategory.MONSTER)
+                    .sized(0.7F, 2.1F)
+                    .clientTrackingRange(80)
+                    .build("dr_gloss")
+    );
+
+    public static final RegistryObject<EntityType<ChromeDuchessEntity>> CHROME_DUCHESS = ENTITY_TYPES.register(
+            "chrome_duchess",
+            () -> EntityType.Builder.of(ChromeDuchessEntity::new, MobCategory.MONSTER)
+                    .sized(0.7F, 2.1F)
+                    .clientTrackingRange(80)
+                    .build("chrome_duchess")
+    );
+
+    public static final RegistryObject<EntityType<MiniDroneEntity>> MINI_DRONE = ENTITY_TYPES.register(
+            "mini_drone",
+            () -> EntityType.Builder.of(MiniDroneEntity::new, MobCategory.MISC)
+                    .sized(0.45F, 0.35F)
+                    .clientTrackingRange(64)
+                    .build("mini_drone")
+    );
+
+    private ModEntities() {
+    }
+
+    public static void register(IEventBus eventBus) {
+        ENTITY_TYPES.register(eventBus);
+    }
+}
