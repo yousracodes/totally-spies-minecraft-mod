@@ -1,6 +1,7 @@
 package com.totallyspies.registry;
 
 import com.totallyspies.TotallySpies;
+import com.totallyspies.block.LaserLipstickBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -40,6 +41,11 @@ public final class ModBlocks {
     public static final RegistryObject<Block> HACKING_TERMINAL = BLOCKS.register(
             "hacking_terminal",
             () -> new Block(Block.Properties.copy(Blocks.OBSERVER))
+    );
+
+    public static final RegistryObject<Block> LASER_LIPSTICK = BLOCKS.register(
+            "laser_lipstick",
+            () -> new LaserLipstickBlock(Block.Properties.copy(Blocks.FLOWER_POT).noOcclusion().strength(0.2F))
     );
 
     private ModBlocks() {

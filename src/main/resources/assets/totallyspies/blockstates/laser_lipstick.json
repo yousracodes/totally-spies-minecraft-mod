@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "totallyspies:block/laser_lipstick"
+    },
+    "facing=east": {
+      "model": "totallyspies:block/laser_lipstick",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "totallyspies:block/laser_lipstick",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "totallyspies:block/laser_lipstick",
+      "y": 270
+    }
+  }
+}
