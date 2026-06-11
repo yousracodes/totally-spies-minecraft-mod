@@ -59,17 +59,18 @@ public final class LaserRenderEvents {
         PoseStack.Pose pose = poseStack.last();
         Matrix4f poseMatrix = pose.pose();
 
-        Vec3 side = beam.normalize().cross(localStart.add(localEnd).scale(0.5D).reverse()).normalize();
+        Vec3 direction = beam.normalize();
+        Vec3 side = direction.cross(new Vec3(0.0D, 1.0D, 0.0D));
         if (Double.isNaN(side.x) || side.lengthSqr() < 0.0001D) {
-            side = new Vec3(0.0D, 1.0D, 0.0D);
+            side = direction.cross(new Vec3(1.0D, 0.0D, 0.0D));
         }
-
-        addBeamQuad(consumer, poseMatrix, localStart, localEnd, side, 0.22D, 255, 0, 0, 55);
-        addBeamQuad(consumer, poseMatrix, localStart, localEnd, side, 0.12D, 255, 0, 0, 150);
-        addBeamQuad(consumer, poseMatrix, localStart, localEnd, side, 0.055D, 255, 35, 35, 235);
-        addBeamQuad(consumer, poseMatrix, localStart, localEnd, side, 0.018D, 255, 245, 245, 255);
+        side = side.normalize();
 
         Vec3 perpendicular = beam.normalize().cross(side).normalize();
+        addBeamCylinder(consumer, poseMatrix, localStart, localEnd, side, perpendicular, 0.085D, 14, 255, 0, 0, 65);
+        addBeamCylinder(consumer, poseMatrix, localStart, localEnd, side, perpendicular, 0.045D, 14, 255, 25, 25, 160);
+        addBeamCylinder(consumer, poseMatrix, localStart, localEnd, side, perpendicular, 0.018D, 10, 255, 235, 235, 245);
+
         addFlareQuad(consumer, poseMatrix, localEnd, side, 0.36D, 255, 20, 20, 150);
         addFlareQuad(consumer, poseMatrix, localEnd, perpendicular, 0.36D, 255, 80, 80, 130);
         addFlareQuad(consumer, poseMatrix, localEnd, side.add(perpendicular).normalize(), 0.26D, 255, 210, 210, 210);
@@ -77,12 +78,22 @@ public final class LaserRenderEvents {
         bufferSource.endBatch(RenderType.lightning());
     }
 
-    private static void addBeamQuad(VertexConsumer consumer, Matrix4f poseMatrix, Vec3 start, Vec3 end, Vec3 side, double width, int red, int green, int blue, int alpha) {
-        Vec3 offset = side.scale(width);
-        addVertex(consumer, poseMatrix, start.add(offset), red, green, blue, alpha);
-        addVertex(consumer, poseMatrix, end.add(offset), red, green, blue, alpha);
-        addVertex(consumer, poseMatrix, end.subtract(offset), red, green, blue, alpha);
-        addVertex(consumer, poseMatrix, start.subtract(offset), red, green, blue, alpha);
+    private static void addBeamCylinder(VertexConsumer consumer, Matrix4f poseMatrix, Vec3 start, Vec3 end, Vec3 side, Vec3 perpendicular, double radius, int segments, int red, int green, int blue, int alpha) {
+        for (int segment = 0; segment < segments; segment++) {
+            double angle = (Math.PI * 2.0D * segment) / segments;
+            double nextAngle = (Math.PI * 2.0D * (segment + 1)) / segments;
+            Vec3 offset = radialOffset(side, perpendicular, angle, radius);
+            Vec3 nextOffset = radialOffset(side, perpendicular, nextAngle, radius);
+
+            addVertex(consumer, poseMatrix, start.add(offset), red, green, blue, alpha);
+            addVertex(consumer, poseMatrix, end.add(offset), red, green, blue, alpha);
+            addVertex(consumer, poseMatrix, end.add(nextOffset), red, green, blue, alpha);
+            addVertex(consumer, poseMatrix, start.add(nextOffset), red, green, blue, alpha);
+        }
+    }
+
+    private static Vec3 radialOffset(Vec3 side, Vec3 perpendicular, double angle, double radius) {
+        return side.scale(Math.cos(angle) * radius).add(perpendicular.scale(Math.sin(angle) * radius));
     }
 
     private static void addFlareQuad(VertexConsumer consumer, Matrix4f poseMatrix, Vec3 center, Vec3 axis, double radius, int red, int green, int blue, int alpha) {

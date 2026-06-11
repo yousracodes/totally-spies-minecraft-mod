@@ -38,7 +38,7 @@ public final class ModItems {
 
     public static final RegistryObject<Item> LASER_LIPSTICK = ITEMS.register(
             "laser_lipstick",
-            () -> new LaserLipstickItem(new Item.Properties().stacksTo(1))
+            () -> new LaserLipstickItem(new Item.Properties().stacksTo(1).durability(1500))
     );
 
     public static final RegistryObject<Item> GRAPPLING_HOOK = ITEMS.register(

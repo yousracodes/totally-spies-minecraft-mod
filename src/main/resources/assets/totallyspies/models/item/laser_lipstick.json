@@ -10,5 +10,13 @@
         "layer0": "totallyspies:item/laser_lipstick"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "totallyspies:firing": 1.0
+      },
+      "model": "totallyspies:item/laser_lipstick_firing"
+    }
+  ]
 }

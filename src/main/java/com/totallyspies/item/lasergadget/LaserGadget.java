@@ -2,9 +2,9 @@ package com.totallyspies.item.lasergadget;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -39,13 +39,12 @@ public interface LaserGadget {
             return;
         }
 
-        Vec3 start = player.getEyePosition();
-        Vec3 look = player.getLookAngle();
-        Vec3 end = start.add(look.scale(laserRange(stack)));
-        BlockHitResult blockHit = level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-        Vec3 hitLocation = blockHit.getType() == HitResult.Type.MISS ? end : blockHit.getLocation();
+        Vec3 aimStart = player.getEyePosition();
+        Vec3 aimEnd = aimStart.add(player.getLookAngle().scale(laserRange(stack)));
+        BlockHitResult blockHit = level.clip(new ClipContext(aimStart, aimEnd, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        Vec3 hitLocation = blockHit.getType() == HitResult.Type.MISS ? aimEnd : blockHit.getLocation();
 
-        Optional<EntityHitResult> entityHit = findEntityHit(level, player, start, hitLocation);
+        Optional<EntityHitResult> entityHit = findEntityHit(level, player, aimStart, hitLocation);
         if (entityHit.isPresent()) {
             Entity target = entityHit.get().getEntity();
             target.hurt(player.damageSources().magic(), laserDamage(stack));
@@ -54,15 +53,35 @@ public interface LaserGadget {
             breakGlassBlock(level, blockHit.getBlockPos(), player);
         }
 
-        level.playSound(null, player.blockPosition(), SoundEvents.BEACON_AMBIENT, SoundSource.PLAYERS, 0.15F, 2.0F);
+        stack.hurtAndBreak(1, player, brokenPlayer -> brokenPlayer.broadcastBreakEvent(player.getUsedItemHand()));
     }
 
     default Vec3 getLaserStart(Player player) {
-        return player.getEyePosition().add(player.getLookAngle().scale(0.35D));
+        Vec3 look = player.getLookAngle().normalize();
+        Vec3 worldUp = new Vec3(0.0D, 1.0D, 0.0D);
+        Vec3 right = look.cross(worldUp);
+        if (right.lengthSqr() < 0.0001D) {
+            double yaw = Math.toRadians(player.getYRot());
+            right = new Vec3(Math.cos(yaw), 0.0D, Math.sin(yaw));
+        } else {
+            right = right.normalize();
+        }
+
+        InteractionHand usedHand = player.getUsedItemHand();
+        boolean mainArmRight = player.getMainArm() == HumanoidArm.RIGHT;
+        double handSide = usedHand == InteractionHand.MAIN_HAND
+                ? (mainArmRight ? 1.0D : -1.0D)
+                : (mainArmRight ? -1.0D : 1.0D);
+
+        Vec3 viewUp = right.cross(look).normalize();
+        return player.getEyePosition()
+                .add(look.scale(0.42D))
+                .add(right.scale(0.82D * handSide))
+                .subtract(viewUp.scale(0.66D));
     }
 
     default Vec3 getLaserEnd(Level level, Player player, ItemStack stack) {
-        Vec3 start = getLaserStart(player);
+        Vec3 start = player.getEyePosition();
         Vec3 end = start.add(player.getLookAngle().scale(laserRange(stack)));
         BlockHitResult blockHit = level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         Vec3 hitLocation = blockHit.getType() == HitResult.Type.MISS ? end : blockHit.getLocation();
