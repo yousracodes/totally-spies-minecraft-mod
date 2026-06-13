@@ -5,6 +5,8 @@ import com.totallyspies.registry.ModBlocks;
 import com.totallyspies.registry.ModCreativeModeTabs;
 import com.totallyspies.registry.ModEntities;
 import com.totallyspies.registry.ModItems;
+import com.totallyspies.registry.ModParticles;
+import com.totallyspies.registry.ModRecipeSerializers;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -24,6 +26,8 @@ public class TotallySpies {
         ModItems.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModEntities.register(modEventBus);
+        ModParticles.register(modEventBus);
+        ModRecipeSerializers.register(modEventBus);
 
         modEventBus.addListener(this::commonSetup);
         MinecraftForge.EVENT_BUS.register(this);

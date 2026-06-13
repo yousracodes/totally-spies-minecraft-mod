@@ -3,9 +3,11 @@ package com.totallyspies.client;
 import com.totallyspies.TotallySpies;
 import com.totallyspies.registry.ModEntities;
 import com.totallyspies.registry.ModItems;
+import com.totallyspies.registry.ModParticles;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -36,5 +38,10 @@ public final class ModClientEvents {
         event.registerEntityRenderer(ModEntities.DR_GLOSS.get(), VillainZombieRenderer::new);
         event.registerEntityRenderer(ModEntities.CHROME_DUCHESS.get(), VillainZombieRenderer::new);
         event.registerEntityRenderer(ModEntities.MINI_DRONE.get(), EmptyEntityRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(ModParticles.SNOWFLAKE.get(), SnowflakeParticle.Provider::new);
     }
 }

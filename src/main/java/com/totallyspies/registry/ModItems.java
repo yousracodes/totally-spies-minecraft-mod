@@ -58,7 +58,7 @@ public final class ModItems {
 
     public static final RegistryObject<Item> FREEZE_SPRAY = ITEMS.register(
             "freeze_spray",
-            () -> new FreezeSprayItem(new Item.Properties().stacksTo(1))
+            () -> new FreezeSprayItem(new Item.Properties().stacksTo(1).durability(10))
     );
 
     public static final RegistryObject<Item> EMP_DEVICE = ITEMS.register(

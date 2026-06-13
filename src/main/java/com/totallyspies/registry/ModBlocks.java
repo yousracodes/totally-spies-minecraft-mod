@@ -1,6 +1,7 @@
 package com.totallyspies.registry;
 
 import com.totallyspies.TotallySpies;
+import com.totallyspies.block.FreezeSprayBlock;
 import com.totallyspies.block.LaserLipstickBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Block;
@@ -46,6 +47,11 @@ public final class ModBlocks {
     public static final RegistryObject<Block> LASER_LIPSTICK = BLOCKS.register(
             "laser_lipstick",
             () -> new LaserLipstickBlock(Block.Properties.copy(Blocks.FLOWER_POT).noOcclusion().strength(0.2F))
+    );
+
+    public static final RegistryObject<Block> FREEZE_SPRAY = BLOCKS.register(
+            "freeze_spray",
+            () -> new FreezeSprayBlock(Block.Properties.copy(Blocks.FLOWER_POT).noOcclusion().strength(0.2F))
     );
 
     private ModBlocks() {

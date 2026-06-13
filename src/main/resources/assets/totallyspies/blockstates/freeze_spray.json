@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "totallyspies:block/freeze_spray_placed"
+    },
+    "facing=east": {
+      "model": "totallyspies:block/freeze_spray_placed",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "totallyspies:block/freeze_spray_placed",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "totallyspies:block/freeze_spray_placed",
+      "y": 270
+    }
+  }
+}
