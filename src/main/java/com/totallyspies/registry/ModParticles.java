@@ -17,6 +17,11 @@ public final class ModParticles {
             () -> new SimpleParticleType(false)
     );
 
+    public static final RegistryObject<SimpleParticleType> AIRFLOW = PARTICLE_TYPES.register(
+            "airflow",
+            () -> new SimpleParticleType(false)
+    );
+
     private ModParticles() {
     }
 

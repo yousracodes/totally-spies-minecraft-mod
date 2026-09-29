@@ -5,6 +5,7 @@ import com.totallyspies.item.CompowderItem;
 import com.totallyspies.item.EmpDeviceItem;
 import com.totallyspies.item.FreezeSprayItem;
 import com.totallyspies.item.GrapplingHookItem;
+import com.totallyspies.item.HairDryerItem;
 import com.totallyspies.item.HackingDeviceItem;
 import com.totallyspies.item.HoverboardItem;
 import com.totallyspies.item.JetpackItem;
@@ -59,6 +60,11 @@ public final class ModItems {
     public static final RegistryObject<Item> FREEZE_SPRAY = ITEMS.register(
             "freeze_spray",
             () -> new FreezeSprayItem(new Item.Properties().stacksTo(1).durability(10))
+    );
+
+    public static final RegistryObject<Item> HAIR_DRYER = ITEMS.register(
+            "hair_dryer",
+            () -> new HairDryerItem(new Item.Properties().stacksTo(1).durability(96))
     );
 
     public static final RegistryObject<Item> EMP_DEVICE = ITEMS.register(

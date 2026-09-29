@@ -1,4 +1,4 @@
-{
+﻿{
     "format_version":  "1.21.11",
     "credit":  "Minecraft Java item model - icy star gadget",
     "texture_size":  [
@@ -1255,10 +1255,15 @@
                                              ]
                                },
                     "gui":  {
+                                "rotation":  [
+                                                 30,
+                                                 -135,
+                                                 90
+                                             ],
                                 "scale":  [
-                                              1.25,
-                                              1.25,
-                                              1.25
+                                              0.85,
+                                              0.85,
+                                              0.85
                                           ]
                             },
                     "fixed":  {

@@ -43,5 +43,6 @@ public final class ModClientEvents {
     @SubscribeEvent
     public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.SNOWFLAKE.get(), SnowflakeParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.AIRFLOW.get(), AirflowParticle.Provider::new);
     }
 }

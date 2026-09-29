@@ -5,10 +5,7 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "minecraft:item/generated",
-      "textures": {
-        "layer0": "totallyspies:item/freeze_spray"
-      }
+      "parent": "totallyspies:block/freeze_spray"
     }
   }
 }
