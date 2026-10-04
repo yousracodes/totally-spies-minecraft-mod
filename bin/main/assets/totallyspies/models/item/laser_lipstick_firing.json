@@ -1,0 +1,14 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "totallyspies:item/laser_lipstick_firing_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "totallyspies:item/laser_lipstick"
+      }
+    }
+  }
+}

@@ -7,6 +7,7 @@ import com.totallyspies.registry.ModEntities;
 import com.totallyspies.registry.ModItems;
 import com.totallyspies.registry.ModParticles;
 import com.totallyspies.registry.ModRecipeSerializers;
+import com.totallyspies.network.ModNetworking;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -34,6 +35,7 @@ public class TotallySpies {
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
+        event.enqueueWork(ModNetworking::register);
         LOGGER.info("Totally Spies mod initialized.");
     }
 }

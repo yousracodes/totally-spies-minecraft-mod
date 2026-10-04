@@ -5,6 +5,7 @@ import com.totallyspies.registry.ModEntities;
 import com.totallyspies.registry.ModItems;
 import com.totallyspies.registry.ModParticles;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
@@ -38,6 +39,19 @@ public final class ModClientEvents {
         event.registerEntityRenderer(ModEntities.DR_GLOSS.get(), VillainZombieRenderer::new);
         event.registerEntityRenderer(ModEntities.CHROME_DUCHESS.get(), VillainZombieRenderer::new);
         event.registerEntityRenderer(ModEntities.MINI_DRONE.get(), EmptyEntityRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void addEntityRenderLayers(EntityRenderersEvent.AddLayers event) {
+        addSpySuitLayer(event, "default");
+        addSpySuitLayer(event, "slim");
+    }
+
+    private static void addSpySuitLayer(EntityRenderersEvent.AddLayers event, String skinName) {
+        PlayerRenderer renderer = event.getSkin(skinName);
+        if (renderer != null) {
+            renderer.addLayer(new SpySuitRenderLayer(renderer));
+        }
     }
 
     @SubscribeEvent

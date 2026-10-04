@@ -2,9 +2,15 @@ package com.totallyspies.gui;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import com.totallyspies.client.ClientSpySuitData;
+import com.totallyspies.network.ModNetworking;
+import com.totallyspies.network.SetSpySuitPacket;
+import com.totallyspies.spy.SpySuit;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -23,6 +29,7 @@ public class CompowderScreen extends Screen {
     private int guiLeft;
     private int guiTop;
     private int guiSize;
+    private SpySuit selectedSpySuit = SpySuit.RED;
 
     private App selectedApp = App.HOME;
 
@@ -115,6 +122,16 @@ public class CompowderScreen extends Screen {
                 selectedApp = clickedApp;
                 return true;
             }
+            if (selectedApp == App.SPY_SUIT) {
+                if (TextureArea.SPY_SUIT_LEFT_ARROW.contains(this, mouseX, mouseY)) {
+                    changeSpySuit(selectedSpySuit.previousForGui());
+                    return true;
+                }
+                if (TextureArea.SPY_SUIT_RIGHT_ARROW.contains(this, mouseX, mouseY)) {
+                    changeSpySuit(selectedSpySuit.nextForGui());
+                    return true;
+                }
+            }
         }
 
         return super.mouseClicked(mouseX, mouseY, button);
@@ -134,6 +151,15 @@ public class CompowderScreen extends Screen {
         if (minecraft.player != null && minecraft.player.connection != null) {
             minecraft.player.connection.sendCommand("totallyspies woohp");
             onClose();
+        }
+    }
+
+    private void changeSpySuit(SpySuit spySuit) {
+        selectedSpySuit = spySuit;
+        ModNetworking.CHANNEL.sendToServer(new SetSpySuitPacket(selectedSpySuit.getId()));
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null) {
+            ClientSpySuitData.set(player.getUUID(), selectedSpySuit);
         }
     }
 
@@ -165,6 +191,11 @@ public class CompowderScreen extends Screen {
     }
 
     private void renderSelectedApp(GuiGraphics graphics) {
+        if (selectedApp == App.SPY_SUIT) {
+            renderSpySuitApp(graphics);
+            return;
+        }
+
         int contentLeft = x(560);
         int contentTop = y(330);
         int titleColor = selectedApp == App.SPY_SUIT ? TEXT_WARNING : TEXT_GREEN;
@@ -181,6 +212,25 @@ public class CompowderScreen extends Screen {
             drawScaledString(graphics, "> Checking Spy License...", contentLeft, contentTop + scaled(142), TEXT_GREEN, 0.75F, true);
             drawScaledString(graphics, "> Ready.", contentLeft, contentTop + scaled(186), TEXT_GREEN, 0.75F, true);
         }
+    }
+
+    private void renderSpySuitApp(GuiGraphics graphics) {
+        int contentLeft = x(560);
+        int contentTop = y(330);
+        graphics.fill(x(540), y(320), x(1460), y(805), 0x66000630);
+        drawScaledString(graphics, "SPY SUIT", contentLeft, contentTop, TEXT_WARNING, 0.9F, true);
+        drawCenteredScaledString(graphics, "<", TextureArea.SPY_SUIT_LEFT_ARROW.centerX(this), TextureArea.SPY_SUIT_LEFT_ARROW.y(this) + scaled(40), TEXT_SOFT, 1.4F, true);
+        drawCenteredScaledString(graphics, ">", TextureArea.SPY_SUIT_RIGHT_ARROW.centerX(this), TextureArea.SPY_SUIT_RIGHT_ARROW.y(this) + scaled(40), TEXT_SOFT, 1.4F, true);
+
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null) {
+            ClientSpySuitData.setPreviewSuit(selectedSpySuit);
+            InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, x(1000), y(740), scaled(235), x(1000) - this.width / 2.0F, y(560) - this.height / 2.0F, player);
+            ClientSpySuitData.clearPreviewSuit();
+        }
+
+        drawCenteredScaledString(graphics, selectedSpySuit.getDisplayName(), x(1000), y(790), TEXT_MAIN, 0.78F, true);
+        drawCenteredScaledString(graphics, "Arrows equip preview suit", x(1000), y(820), TEXT_SOFT, 0.62F, true);
     }
 
     @Override
@@ -260,6 +310,8 @@ public class CompowderScreen extends Screen {
 
     private static class TextureArea {
         private static final TextureArea CONTEXT = new TextureArea(700, 1520, 720, 100);
+        private static final TextureArea SPY_SUIT_LEFT_ARROW = new TextureArea(635, 520, 120, 170);
+        private static final TextureArea SPY_SUIT_RIGHT_ARROW = new TextureArea(1245, 520, 120, 170);
 
         private final int textureX;
         private final int textureY;

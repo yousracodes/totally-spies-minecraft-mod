@@ -1,7 +1,9 @@
 package com.totallyspies.capability;
 
 import com.totallyspies.TotallySpies;
+import com.totallyspies.network.SpySuitSync;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.AttachCapabilitiesEvent;

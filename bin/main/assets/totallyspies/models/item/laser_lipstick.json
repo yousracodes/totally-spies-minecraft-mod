@@ -1,0 +1,19 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "totallyspies:item/laser_lipstick_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "totallyspies:item/laser_lipstick_held"
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "totallyspies:firing": 1.0
+      },
+      "model": "totallyspies:item/laser_lipstick_firing"
+    }
+  ]
+}

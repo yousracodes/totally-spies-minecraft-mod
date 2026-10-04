@@ -1,6 +1,7 @@
 package com.totallyspies.capability;
 
 import com.totallyspies.mission.MissionState;
+import com.totallyspies.spy.SpySuit;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -17,6 +18,7 @@ public class AgentData {
     private int xp;
     private int spyCredits;
     private String activeHackCode = "";
+    private SpySuit activeSpySuit = SpySuit.NONE;
     private AgentRank rank = AgentRank.RECRUIT;
     private final MissionState missionState = new MissionState();
     private final Set<String> unlockedGadgets = new LinkedHashSet<>();
@@ -65,6 +67,14 @@ public class AgentData {
 
     public boolean hasActiveHack() {
         return !activeHackCode.isBlank();
+    }
+
+    public SpySuit getActiveSpySuit() {
+        return activeSpySuit;
+    }
+
+    public void setActiveSpySuit(SpySuit activeSpySuit) {
+        this.activeSpySuit = activeSpySuit == null ? SpySuit.NONE : activeSpySuit;
     }
 
     public void startHack(String code) {
@@ -148,6 +158,7 @@ public class AgentData {
         xp = other.xp;
         spyCredits = other.spyCredits;
         activeHackCode = other.activeHackCode;
+        activeSpySuit = other.activeSpySuit;
         rank = other.rank;
         missionState.copyFrom(other.missionState);
         unlockedGadgets.clear();
@@ -164,6 +175,7 @@ public class AgentData {
         tag.putInt("Xp", xp);
         tag.putInt("SpyCredits", spyCredits);
         tag.putString("ActiveHackCode", activeHackCode);
+        tag.putString("ActiveSpySuit", activeSpySuit.getId());
         tag.putString("Rank", rank.getSerializedName());
         tag.put("MissionState", missionState.save());
 
@@ -192,6 +204,7 @@ public class AgentData {
         xp = tag.getInt("Xp");
         spyCredits = tag.getInt("SpyCredits");
         activeHackCode = tag.getString("ActiveHackCode");
+        activeSpySuit = SpySuit.byId(tag.getString("ActiveSpySuit"));
         rank = AgentRank.bySerializedName(tag.getString("Rank"));
         level = tag.contains("Level") ? tag.getInt("Level") : rank.getLevel();
         if (tag.contains("MissionState", Tag.TAG_COMPOUND)) {

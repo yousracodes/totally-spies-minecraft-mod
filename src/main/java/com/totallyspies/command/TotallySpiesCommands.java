@@ -9,9 +9,10 @@ import com.totallyspies.mission.MissionRegistry;
 import com.totallyspies.mission.MissionService;
 import com.totallyspies.registry.ModBlocks;
 import com.totallyspies.registry.ModEntities;
-import com.totallyspies.world.ModDimensions;
 import com.totallyspies.world.SecretBaseBuilder;
 import com.totallyspies.world.WoohpHeadquartersBuilder;
+import com.totallyspies.world.WoohpLandmarkGenerator;
+import com.totallyspies.world.WoohpWorldData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -21,9 +22,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+
+import java.util.Optional;
 
 @Mod.EventBusSubscriber(modid = TotallySpies.MOD_ID)
 public final class TotallySpiesCommands {
@@ -47,6 +51,9 @@ public final class TotallySpiesCommands {
                         .requires(source -> source.hasPermission(2))
                         .then(Commands.literal("create")
                                 .executes(context -> createHeadquarters(context.getSource()))
+                        )
+                        .then(Commands.literal("locate")
+                                .executes(context -> locateHeadquarters(context.getSource()))
                         )
                 )
                 .then(Commands.literal("woohp")
@@ -114,8 +121,33 @@ public final class TotallySpiesCommands {
 
     private static int createHeadquarters(CommandSourceStack source) throws CommandSyntaxException {
         ServerLevel level = source.getLevel();
-        WoohpHeadquartersBuilder.create(level, source.getPlayerOrException().blockPosition());
-        source.sendSuccess(() -> Component.literal("WOOHP Headquarters created."), true);
+        BlockPos pos = source.getPlayerOrException().blockPosition();
+        WoohpHeadquartersBuilder.create(level, pos);
+        if (level.dimension().equals(Level.OVERWORLD)) {
+            WoohpWorldData.get(level).markGenerated(pos);
+            source.sendSuccess(() -> Component.literal("WOOHP Headquarters created and saved at "
+                    + formatPos(pos) + "."), true);
+        } else {
+            source.sendSuccess(() -> Component.literal("WOOHP Headquarters created in this dimension. Overworld landmark data was not changed."), true);
+        }
+        return 1;
+    }
+
+    private static int locateHeadquarters(CommandSourceStack source) {
+        ServerLevel overworld = source.getServer().getLevel(Level.OVERWORLD);
+        if (overworld == null) {
+            source.sendFailure(Component.literal("Overworld is not loaded."));
+            return 0;
+        }
+
+        WoohpWorldData data = WoohpWorldData.get(overworld);
+        if (!data.isGenerated()) {
+            source.sendFailure(Component.literal("WOOHP Headquarters has not been generated yet."));
+            return 0;
+        }
+
+        BlockPos pos = data.getHeadquartersPos();
+        source.sendSuccess(() -> Component.literal("WOOHP Headquarters is at " + formatPos(pos) + "."), false);
         return 1;
     }
 
@@ -128,15 +160,26 @@ public final class TotallySpiesCommands {
 
     private static int teleportWoohp(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
-        ServerLevel woohp = player.getServer().getLevel(ModDimensions.WOOHP_LEVEL);
-        if (woohp == null) {
-            source.sendFailure(Component.literal("WOOHP dimension is not loaded. Check dimension data files."));
+        ServerLevel overworld = player.getServer().getLevel(Level.OVERWORLD);
+        if (overworld == null) {
+            source.sendFailure(Component.literal("Overworld is not loaded."));
             return 0;
         }
-        player.teleportTo(woohp, 0.5D, 81.0D, 0.5D, player.getYRot(), player.getXRot());
-        WoohpHeadquartersBuilder.create(woohp, BlockPos.ZERO.above(80));
-        source.sendSuccess(() -> Component.literal("Teleported to WOOHP Headquarters."), true);
+
+        Optional<BlockPos> headquarters = WoohpLandmarkGenerator.ensureGenerated(player.getServer());
+        if (headquarters.isEmpty()) {
+            source.sendFailure(Component.literal("WOOHP Headquarters is still locating a safe site. Try again shortly."));
+            return 0;
+        }
+
+        BlockPos pos = headquarters.get();
+        player.teleportTo(overworld, pos.getX() + 0.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D, player.getYRot(), player.getXRot());
+        source.sendSuccess(() -> Component.literal("Teleported to WOOHP Headquarters at " + formatPos(pos) + "."), true);
         return 1;
+    }
+
+    private static String formatPos(BlockPos pos) {
+        return "X: " + pos.getX() + ", Y: " + pos.getY() + ", Z: " + pos.getZ();
     }
 
     private static int solveHack(ServerPlayer player, String code) {

@@ -21,6 +21,7 @@ public final class ModCreativeModeTabs {
                     .displayItems((parameters, output) -> {
                         output.accept(ModItems.SPY_WATCH.get());
                         output.accept(ModItems.COMPOWDER.get());
+                        output.accept(ModItems.WOOHP_LETTER.get());
                         output.accept(ModItems.LASER_LIPSTICK.get());
                         output.accept(ModItems.GRAPPLING_HOOK.get());
                         output.accept(ModItems.JETPACK.get());

@@ -14,6 +14,7 @@ import com.totallyspies.item.MiniDroneItem;
 import com.totallyspies.item.SpyWatchItem;
 import com.totallyspies.item.SpyScannerItem;
 import com.totallyspies.item.TrackingDeviceItem;
+import com.totallyspies.item.WoohpLetterItem;
 import com.totallyspies.item.XRayGlassesItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -35,6 +36,11 @@ public final class ModItems {
     public static final RegistryObject<Item> COMPOWDER = ITEMS.register(
             "compowder",
             () -> new CompowderItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> WOOHP_LETTER = ITEMS.register(
+            "woohp_letter",
+            () -> new WoohpLetterItem(new Item.Properties().stacksTo(1))
     );
 
     public static final RegistryObject<Item> LASER_LIPSTICK = ITEMS.register(
