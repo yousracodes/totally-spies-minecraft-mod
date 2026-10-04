@@ -7,9 +7,11 @@ import java.util.Arrays;
 
 public enum SpySuit {
     NONE("none", "No Spy Suit", null),
-    RED("red", "Red Spy Suit", new ResourceLocation(TotallySpies.MOD_ID, "textures/entity/spysuit/red_spysuit.png"));
+    RED("red", "Red Spy Suit", new ResourceLocation(TotallySpies.MOD_ID, "textures/entity/spysuit/red_spysuit.png")),
+    SAM("sam", "Sam Spy Suit", new ResourceLocation(TotallySpies.MOD_ID, "textures/entity/spysuit/sam_spysuit.png")),
+    ALEX("alex", "Alex Spy Suit", new ResourceLocation(TotallySpies.MOD_ID, "textures/entity/spysuit/alex_spysuit.png"));
 
-    private static final SpySuit[] GUI_VALUES = {NONE, RED};
+    private static final SpySuit[] GUI_VALUES = {NONE, RED, SAM, ALEX};
 
     private final String id;
     private final String displayName;
