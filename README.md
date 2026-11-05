@@ -67,6 +67,38 @@ are preserved for the item icon; the worn model has magenta shoes and red heart
 buckles. Jump prediction runs through Forge's normal jump event on both logical
 sides, and fall protection is checked at landing without a lingering potion effect.
 
+## Hoverboard
+
+Right-click a block with the Hoverboard item to place the board, then right-click
+the placed board to stand on it. Shift dismounts. Steer with the movement keys;
+the board turns toward where you look. Hold jump for continuous
+upward thrust; release it to stop climbing. The board has momentum and
+gravity, so it descends when thrust stops; it does not enable creative flight.
+Hold the sprint key (Ctrl by default) while riding to boost movement and climbing
+speed by up to 60%. Release it to return to normal speed. Boost needs fuel and
+follows your sprint key binding.
+
+Sneak-right-click an unoccupied board, or press the inventory key (E by default)
+while riding, to open its fuel interface. Insert coal or charcoal in the single
+fuel slot. One item provides 80 seconds of powered operation. Fuel is consumed
+while driving or thrusting; idle fuel is retained. Without fuel, the board coasts
+and descends. Flames and smoke appear below the two engine ports while powered.
+
+Punch an unoccupied board to pick it up. Its remaining coal, stored burn time and
+custom name are preserved in the dropped item and restored when placed again.
+Fuel also persists across world saves. Controls, fuel use, collisions and thrust
+are checked on the server. The rider stands on the board; movement also
+checks clearance for the rider's head and body.
+
+The supplied Blockbench source is stored in `art/hoverboard.bbmodel`. Run
+`python tools/import_hoverboard.py` after editing it to regenerate the entity mesh
+and extract its embedded texture. The importer levels the Board group's display
+tilt for riding and preserves the individual part rotations and face UVs.
+The inventory, held and dropped item render the same imported 3D model. The old
+2D hoverboard item texture has been removed; all displays use the model's texture.
+
+Get the board from the creative tab or `/give @s totallyspies:hoverboard`.
+
 ## Project Structure
 
 - `com.totallyspies` - main mod entrypoint

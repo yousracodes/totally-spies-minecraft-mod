@@ -5,6 +5,7 @@ import com.totallyspies.registry.ModBlocks;
 import com.totallyspies.registry.ModCreativeModeTabs;
 import com.totallyspies.registry.ModEntities;
 import com.totallyspies.registry.ModItems;
+import com.totallyspies.registry.ModMenus;
 import com.totallyspies.registry.ModParticles;
 import com.totallyspies.registry.ModRecipeSerializers;
 import com.totallyspies.network.ModNetworking;
@@ -25,6 +26,7 @@ public class TotallySpies {
 
         ModCreativeModeTabs.register(modEventBus);
         ModItems.register(modEventBus);
+        ModMenus.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModEntities.register(modEventBus);
         ModParticles.register(modEventBus);

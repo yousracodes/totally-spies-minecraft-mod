@@ -4,6 +4,7 @@ import com.totallyspies.TotallySpies;
 import com.totallyspies.entity.ChromeDuchessEntity;
 import com.totallyspies.entity.DrGlossEntity;
 import com.totallyspies.entity.GrapplingHookEntity;
+import com.totallyspies.entity.HoverboardEntity;
 import com.totallyspies.entity.JerryEntity;
 import com.totallyspies.entity.LaserBoltEntity;
 import com.totallyspies.entity.MiniDroneEntity;
@@ -84,6 +85,16 @@ public final class ModEntities {
                     .sized(0.45F, 0.35F)
                     .clientTrackingRange(64)
                     .build("mini_drone")
+    );
+
+    public static final RegistryObject<EntityType<HoverboardEntity>> HOVERBOARD = ENTITY_TYPES.register(
+            "hoverboard",
+            () -> EntityType.Builder.<HoverboardEntity>of(HoverboardEntity::new, MobCategory.MISC)
+                    .sized(0.9F, 0.28F)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .build("hoverboard")
     );
 
     private ModEntities() {

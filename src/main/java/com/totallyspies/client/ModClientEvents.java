@@ -3,11 +3,15 @@ package com.totallyspies.client;
 import com.totallyspies.TotallySpies;
 import com.totallyspies.registry.ModEntities;
 import com.totallyspies.registry.ModItems;
+import com.totallyspies.registry.ModMenus;
 import com.totallyspies.registry.ModParticles;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
@@ -22,11 +26,19 @@ public final class ModClientEvents {
 
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> ItemProperties.register(
+        event.enqueueWork(() -> {
+            MenuScreens.register(ModMenus.HOVERBOARD.get(), HoverboardScreen::new);
+            ItemProperties.register(
                 ModItems.LASER_LIPSTICK.get(),
                 new ResourceLocation(TotallySpies.MOD_ID, "firing"),
                 (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F
-        ));
+            );
+        });
+    }
+
+    @SubscribeEvent
+    public static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener((ResourceManagerReloadListener) HoverboardModel::reload);
     }
 
     @SubscribeEvent
@@ -39,6 +51,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(ModEntities.DR_GLOSS.get(), VillainZombieRenderer::new);
         event.registerEntityRenderer(ModEntities.CHROME_DUCHESS.get(), VillainZombieRenderer::new);
         event.registerEntityRenderer(ModEntities.MINI_DRONE.get(), EmptyEntityRenderer::new);
+        event.registerEntityRenderer(ModEntities.HOVERBOARD.get(), HoverboardRenderer::new);
     }
 
     @SubscribeEvent
