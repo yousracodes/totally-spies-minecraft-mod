@@ -3,10 +3,11 @@ package com.totallyspies.network;
 import com.totallyspies.TotallySpies;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetworking {
-    private static final String PROTOCOL_VERSION = "1";
+    private static final String PROTOCOL_VERSION = "2";
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(TotallySpies.MOD_ID, "main"))
             .networkProtocolVersion(() -> PROTOCOL_VERSION)
@@ -30,6 +31,18 @@ public final class ModNetworking {
                 .encoder(SyncSpySuitPacket::encode)
                 .decoder(SyncSpySuitPacket::decode)
                 .consumerMainThread(SyncSpySuitPacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(SuctionBootsInputPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SuctionBootsInputPacket::encode)
+                .decoder(SuctionBootsInputPacket::decode)
+                .consumerMainThread(SuctionBootsInputPacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(SyncSuctionBootsPacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SyncSuctionBootsPacket::encode)
+                .decoder(SyncSuctionBootsPacket::decode)
+                .consumerMainThread(SyncSuctionBootsPacket::handle)
                 .add();
     }
 }

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:yellow_wool" },
+    { "item": "minecraft:yellow_wool" },
+    { "item": "minecraft:spider_eye" },
+    { "item": "minecraft:spider_eye" }
+  ],
+  "result": {
+    "item": "totallyspies:yellow_suction_boots",
+    "count": 1
+  }
+}

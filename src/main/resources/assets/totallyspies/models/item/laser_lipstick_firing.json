@@ -5,10 +5,7 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "minecraft:item/generated",
-      "textures": {
-        "layer0": "totallyspies:item/laser_lipstick"
-      }
+      "parent": "totallyspies:item/laser_lipstick_held"
     }
   }
 }

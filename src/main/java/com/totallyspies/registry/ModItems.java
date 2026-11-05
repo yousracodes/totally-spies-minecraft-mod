@@ -13,6 +13,7 @@ import com.totallyspies.item.lasergadget.LaserLipstickItem;
 import com.totallyspies.item.MiniDroneItem;
 import com.totallyspies.item.SpyWatchItem;
 import com.totallyspies.item.SpyScannerItem;
+import com.totallyspies.item.SuctionBootsItem;
 import com.totallyspies.item.TrackingDeviceItem;
 import com.totallyspies.item.WoohpLetterItem;
 import com.totallyspies.item.XRayGlassesItem;
@@ -61,6 +62,21 @@ public final class ModItems {
     public static final RegistryObject<Item> HOVERBOARD = ITEMS.register(
             "hoverboard",
             () -> new HoverboardItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> SUCTION_BOOTS = ITEMS.register(
+            "suction_boots",
+            () -> new SuctionBootsItem(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> RED_SUCTION_BOOTS = ITEMS.register(
+            "red_suction_boots",
+            () -> new SuctionBootsItem(new Item.Properties(), "red")
+    );
+
+    public static final RegistryObject<Item> YELLOW_SUCTION_BOOTS = ITEMS.register(
+            "yellow_suction_boots",
+            () -> new SuctionBootsItem(new Item.Properties(), "yellow")
     );
 
     public static final RegistryObject<Item> FREEZE_SPRAY = ITEMS.register(
