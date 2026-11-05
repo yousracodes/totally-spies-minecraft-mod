@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:magenta_wool" },
+    { "item": "minecraft:magenta_wool" },
+    { "item": "minecraft:slime_ball" },
+    { "item": "minecraft:slime_ball" }
+  ],
+  "result": {
+    "item": "totallyspies:trampoline_boots",
+    "count": 1
+  }
+}

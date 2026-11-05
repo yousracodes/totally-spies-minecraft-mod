@@ -29,6 +29,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.SUCTION_BOOTS.get());
                         output.accept(ModItems.RED_SUCTION_BOOTS.get());
                         output.accept(ModItems.YELLOW_SUCTION_BOOTS.get());
+                        output.accept(ModItems.TRAMPOLINE_BOOTS.get());
                         output.accept(ModItems.FREEZE_SPRAY.get());
                         output.accept(ModItems.HAIR_DRYER.get());
                         output.accept(ModItems.EMP_DEVICE.get());

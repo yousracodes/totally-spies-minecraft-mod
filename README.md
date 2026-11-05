@@ -48,6 +48,25 @@ the wall pose can extend beyond that box. Full gravity rotation is future work.
 Build with Java 21 using `./gradlew build`. Run the isolated movement GameTests with
 `./gradlew runGameTestServer`; their world is stored in `run-gametest/`.
 
+## Trampoline Boots
+
+Equip Trampoline Boots in the feet slot and use the normal jump key to leap about
+**10 blocks** under normal gravity, with sufficient headroom. They prevent fall
+damage from any height while worn. Holding them in a hand does not activate them;
+removing or breaking them before landing removes fall protection immediately.
+They preserve sprint momentum and stronger jump abilities, without granting flight
+or extra jumps in midair. Armor, durability, enchanting and repair use iron boot stats.
+
+Craft one pair from **two magenta wool blocks and two slime balls**, in any
+arrangement in a 2x2 inventory grid or crafting table. They are also available in the
+Totally Spies creative tab or with `/give @s totallyspies:trampoline_boots`.
+
+The supplied Magenta Heart Pixel Shoes artwork is imported as
+`assets/totallyspies/textures/item/trampoline_boots.png`. Its original proportions
+are preserved for the item icon; the worn model has magenta shoes and red heart
+buckles. Jump prediction runs through Forge's normal jump event on both logical
+sides, and fall protection is checked at landing without a lingering potion effect.
+
 ## Project Structure
 
 - `com.totallyspies` - main mod entrypoint

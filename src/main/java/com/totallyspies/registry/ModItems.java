@@ -15,6 +15,7 @@ import com.totallyspies.item.SpyWatchItem;
 import com.totallyspies.item.SpyScannerItem;
 import com.totallyspies.item.SuctionBootsItem;
 import com.totallyspies.item.TrackingDeviceItem;
+import com.totallyspies.item.TrampolineBootsItem;
 import com.totallyspies.item.WoohpLetterItem;
 import com.totallyspies.item.XRayGlassesItem;
 import net.minecraft.world.item.BlockItem;
@@ -77,6 +78,11 @@ public final class ModItems {
     public static final RegistryObject<Item> YELLOW_SUCTION_BOOTS = ITEMS.register(
             "yellow_suction_boots",
             () -> new SuctionBootsItem(new Item.Properties(), "yellow")
+    );
+
+    public static final RegistryObject<Item> TRAMPOLINE_BOOTS = ITEMS.register(
+            "trampoline_boots",
+            () -> new TrampolineBootsItem(new Item.Properties())
     );
 
     public static final RegistryObject<Item> FREEZE_SPRAY = ITEMS.register(

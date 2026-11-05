@@ -1,0 +1,6 @@
+{
+  "parent": "totallyspies:item/suction_boots_base",
+  "textures": {
+    "layer0": "totallyspies:item/trampoline_boots"
+  }
+}
