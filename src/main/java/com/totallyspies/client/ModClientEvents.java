@@ -39,6 +39,7 @@ public final class ModClientEvents {
     @SubscribeEvent
     public static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener((ResourceManagerReloadListener) HoverboardModel::reload);
+        event.registerReloadListener((ResourceManagerReloadListener) XRayGlassesModel::reload);
     }
 
     @SubscribeEvent
@@ -64,6 +65,7 @@ public final class ModClientEvents {
         PlayerRenderer renderer = event.getSkin(skinName);
         if (renderer != null) {
             renderer.addLayer(new SpySuitRenderLayer(renderer));
+            renderer.addLayer(new XRayGlassesRenderLayer(renderer));
         }
     }
 
