@@ -5,6 +5,7 @@ import com.totallyspies.entity.ChromeDuchessEntity;
 import com.totallyspies.entity.DrGlossEntity;
 import com.totallyspies.entity.GrapplingHookEntity;
 import com.totallyspies.entity.HoverboardEntity;
+import com.totallyspies.entity.InflatableAnvilEntity;
 import com.totallyspies.entity.JerryEntity;
 import com.totallyspies.entity.LaserBoltEntity;
 import com.totallyspies.entity.MiniDroneEntity;
@@ -57,6 +58,15 @@ public final class ModEntities {
                     .clientTrackingRange(48)
                     .updateInterval(5)
                     .build("titanium_web_field")
+    );
+
+    public static final RegistryObject<EntityType<InflatableAnvilEntity>> INFLATABLE_ANVIL = ENTITY_TYPES.register(
+            "inflatable_anvil",
+            () -> EntityType.Builder.<InflatableAnvilEntity>of(InflatableAnvilEntity::new, MobCategory.MISC)
+                    .sized(0.35F, 0.35F)
+                    .clientTrackingRange(64)
+                    .updateInterval(1)
+                    .build("inflatable_anvil")
     );
 
     public static final RegistryObject<EntityType<JerryEntity>> JERRY = ENTITY_TYPES.register(

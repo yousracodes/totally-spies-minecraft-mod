@@ -9,6 +9,7 @@ import com.totallyspies.item.GrapplingHookItem;
 import com.totallyspies.item.HairDryerItem;
 import com.totallyspies.item.HackingDeviceItem;
 import com.totallyspies.item.HoverboardItem;
+import com.totallyspies.item.InflatableLeadAnvilItem;
 import com.totallyspies.item.JetpackItem;
 import com.totallyspies.item.lasergadget.LaserLipstickItem;
 import com.totallyspies.item.MiniDroneItem;
@@ -136,6 +137,11 @@ public final class ModItems {
     public static final RegistryObject<Item> TITANIUM_SPIDER_WEB = ITEMS.register(
             "titanium_spider_web",
             () -> new TitaniumSpiderWebItem(new Item.Properties().stacksTo(1).durability(4))
+    );
+
+    public static final RegistryObject<Item> INFLATABLE_LEAD_ANVIL = ITEMS.register(
+            "inflatable_lead_anvil",
+            () -> new InflatableLeadAnvilItem(new Item.Properties().stacksTo(16))
     );
 
     public static final RegistryObject<Item> METALLIC_COBWEB = ITEMS.register(

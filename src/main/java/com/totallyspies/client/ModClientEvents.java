@@ -49,6 +49,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(ModEntities.GRAPPLING_HOOK.get(), EmptyEntityRenderer::new);
         event.registerEntityRenderer(ModEntities.TITANIUM_WEB_PROJECTILE.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.TITANIUM_WEB_FIELD.get(), TitaniumWebFieldRenderer::new);
+        event.registerEntityRenderer(ModEntities.INFLATABLE_ANVIL.get(), InflatableAnvilRenderer::new);
         event.registerEntityRenderer(ModEntities.JERRY.get(), VillagerRenderer::new);
         event.registerEntityRenderer(ModEntities.VILLAIN_MINION.get(), VillainZombieRenderer::new);
         event.registerEntityRenderer(ModEntities.VELVET_VORTEX.get(), VillainZombieRenderer::new);
