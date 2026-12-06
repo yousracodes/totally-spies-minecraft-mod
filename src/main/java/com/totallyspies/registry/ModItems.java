@@ -17,6 +17,7 @@ import com.totallyspies.item.SpyScannerItem;
 import com.totallyspies.item.SuctionBootsItem;
 import com.totallyspies.item.TrackingDeviceItem;
 import com.totallyspies.item.TrampolineBootsItem;
+import com.totallyspies.item.TitaniumSpiderWebItem;
 import com.totallyspies.item.WoohpLetterItem;
 import com.totallyspies.item.XRayGlassesItem;
 import net.minecraft.world.item.BlockItem;
@@ -130,6 +131,16 @@ public final class ModItems {
     public static final RegistryObject<Item> MINI_DRONE = ITEMS.register(
             "mini_drone",
             () -> new MiniDroneItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> TITANIUM_SPIDER_WEB = ITEMS.register(
+            "titanium_spider_web",
+            () -> new TitaniumSpiderWebItem(new Item.Properties().stacksTo(1).durability(4))
+    );
+
+    public static final RegistryObject<Item> METALLIC_COBWEB = ITEMS.register(
+            "metallic_cobweb",
+            () -> new Item(new Item.Properties())
     );
 
     public static final RegistryObject<Item> VELVET_CIRCUIT = ITEMS.register(

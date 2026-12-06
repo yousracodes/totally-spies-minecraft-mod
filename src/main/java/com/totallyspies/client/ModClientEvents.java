@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
@@ -46,6 +47,8 @@ public final class ModClientEvents {
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.LASER_BOLT.get(), EmptyEntityRenderer::new);
         event.registerEntityRenderer(ModEntities.GRAPPLING_HOOK.get(), EmptyEntityRenderer::new);
+        event.registerEntityRenderer(ModEntities.TITANIUM_WEB_PROJECTILE.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntities.TITANIUM_WEB_FIELD.get(), TitaniumWebFieldRenderer::new);
         event.registerEntityRenderer(ModEntities.JERRY.get(), VillagerRenderer::new);
         event.registerEntityRenderer(ModEntities.VILLAIN_MINION.get(), VillainZombieRenderer::new);
         event.registerEntityRenderer(ModEntities.VELVET_VORTEX.get(), VillainZombieRenderer::new);

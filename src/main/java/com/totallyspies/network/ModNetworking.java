@@ -50,5 +50,6 @@ public final class ModNetworking {
                 .decoder(HoverboardInputPacket::decode)
                 .consumerMainThread(HoverboardInputPacket::handle)
                 .add();
+
     }
 }

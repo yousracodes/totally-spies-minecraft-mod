@@ -8,6 +8,8 @@ import com.totallyspies.entity.HoverboardEntity;
 import com.totallyspies.entity.JerryEntity;
 import com.totallyspies.entity.LaserBoltEntity;
 import com.totallyspies.entity.MiniDroneEntity;
+import com.totallyspies.entity.TitaniumWebFieldEntity;
+import com.totallyspies.entity.TitaniumWebProjectileEntity;
 import com.totallyspies.entity.VelvetVortexEntity;
 import com.totallyspies.entity.VillainMinionEntity;
 import net.minecraft.world.entity.EntityType;
@@ -37,6 +39,24 @@ public final class ModEntities {
                     .clientTrackingRange(64)
                     .updateInterval(1)
                     .build("grappling_hook")
+    );
+
+    public static final RegistryObject<EntityType<TitaniumWebProjectileEntity>> TITANIUM_WEB_PROJECTILE = ENTITY_TYPES.register(
+            "titanium_web_projectile",
+            () -> EntityType.Builder.<TitaniumWebProjectileEntity>of(TitaniumWebProjectileEntity::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F)
+                    .clientTrackingRange(64)
+                    .updateInterval(1)
+                    .build("titanium_web_projectile")
+    );
+
+    public static final RegistryObject<EntityType<TitaniumWebFieldEntity>> TITANIUM_WEB_FIELD = ENTITY_TYPES.register(
+            "titanium_web_field",
+            () -> EntityType.Builder.<TitaniumWebFieldEntity>of(TitaniumWebFieldEntity::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F)
+                    .clientTrackingRange(48)
+                    .updateInterval(5)
+                    .build("titanium_web_field")
     );
 
     public static final RegistryObject<EntityType<JerryEntity>> JERRY = ENTITY_TYPES.register(

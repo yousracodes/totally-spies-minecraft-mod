@@ -2,6 +2,7 @@ package com.totallyspies.registry;
 
 import com.totallyspies.TotallySpies;
 import com.totallyspies.recipe.FreezeSprayRefillRecipe;
+import com.totallyspies.recipe.TitaniumSpiderWebRefillRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -17,6 +18,12 @@ public final class ModRecipeSerializers {
             RECIPE_SERIALIZERS.register(
                     "freeze_spray_refill",
                     () -> new SimpleCraftingRecipeSerializer<>(FreezeSprayRefillRecipe::new)
+            );
+
+    public static final RegistryObject<RecipeSerializer<TitaniumSpiderWebRefillRecipe>> TITANIUM_SPIDER_WEB_REFILL =
+            RECIPE_SERIALIZERS.register(
+                    "titanium_spider_web_refill",
+                    () -> new SimpleCraftingRecipeSerializer<>(TitaniumSpiderWebRefillRecipe::new)
             );
 
     private ModRecipeSerializers() {
