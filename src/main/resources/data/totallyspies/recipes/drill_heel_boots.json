@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IRI",
+    "IBI",
+    "P P"
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "R": { "item": "minecraft:redstone" },
+    "B": { "item": "minecraft:iron_boots" },
+    "P": { "item": "minecraft:iron_pickaxe" }
+  },
+  "result": {
+    "item": "totallyspies:drill_heel_boots",
+    "count": 1
+  }
+}

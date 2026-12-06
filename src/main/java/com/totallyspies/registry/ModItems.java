@@ -2,6 +2,7 @@ package com.totallyspies.registry;
 
 import com.totallyspies.TotallySpies;
 import com.totallyspies.item.CompowderItem;
+import com.totallyspies.item.DrillHeelBootsItem;
 import com.totallyspies.item.EmpDeviceItem;
 import com.totallyspies.item.FreezeSprayItem;
 import com.totallyspies.item.GrapplingHookItem;
@@ -20,6 +21,7 @@ import com.totallyspies.item.WoohpLetterItem;
 import com.totallyspies.item.XRayGlassesItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Tiers;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -83,6 +85,11 @@ public final class ModItems {
     public static final RegistryObject<Item> TRAMPOLINE_BOOTS = ITEMS.register(
             "trampoline_boots",
             () -> new TrampolineBootsItem(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> DRILL_HEEL_BOOTS = ITEMS.register(
+            "drill_heel_boots",
+            () -> new DrillHeelBootsItem(new Item.Properties().durability(Tiers.IRON.getUses()))
     );
 
     public static final RegistryObject<Item> FREEZE_SPRAY = ITEMS.register(
