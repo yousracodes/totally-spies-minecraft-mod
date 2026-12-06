@@ -15,6 +15,7 @@ import com.totallyspies.item.lasergadget.LaserLipstickItem;
 import com.totallyspies.item.MiniDroneItem;
 import com.totallyspies.item.SpyWatchItem;
 import com.totallyspies.item.SpyScannerItem;
+import com.totallyspies.item.SonicDisintegratorBoomboxItem;
 import com.totallyspies.item.SuctionBootsItem;
 import com.totallyspies.item.TrackingDeviceItem;
 import com.totallyspies.item.TrampolineBootsItem;
@@ -102,6 +103,11 @@ public final class ModItems {
     public static final RegistryObject<Item> HAIR_DRYER = ITEMS.register(
             "hair_dryer",
             () -> new HairDryerItem(new Item.Properties().stacksTo(1).durability(96))
+    );
+
+    public static final RegistryObject<Item> SONIC_DISINTEGRATOR_BOOMBOX = ITEMS.register(
+            "sonic_disintegrator_boombox",
+            () -> new SonicDisintegratorBoomboxItem(new Item.Properties().stacksTo(1).durability(128))
     );
 
     public static final RegistryObject<Item> EMP_DEVICE = ITEMS.register(

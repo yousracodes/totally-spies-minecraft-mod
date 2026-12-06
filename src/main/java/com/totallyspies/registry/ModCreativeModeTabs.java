@@ -33,6 +33,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.DRILL_HEEL_BOOTS.get());
                         output.accept(ModItems.FREEZE_SPRAY.get());
                         output.accept(ModItems.HAIR_DRYER.get());
+                        output.accept(ModItems.SONIC_DISINTEGRATOR_BOOMBOX.get());
                         output.accept(ModItems.EMP_DEVICE.get());
                         output.accept(ModItems.TRACKING_DEVICE.get());
                         output.accept(ModItems.SPY_SCANNER.get());

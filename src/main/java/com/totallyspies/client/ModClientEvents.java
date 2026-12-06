@@ -77,5 +77,6 @@ public final class ModClientEvents {
     public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.SNOWFLAKE.get(), SnowflakeParticle.Provider::new);
         event.registerSpriteSet(ModParticles.AIRFLOW.get(), AirflowParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.SOUNDWAVE.get(), SoundwaveParticle.Provider::new);
     }
 }

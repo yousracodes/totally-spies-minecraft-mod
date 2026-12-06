@@ -22,6 +22,11 @@ public final class ModParticles {
             () -> new SimpleParticleType(false)
     );
 
+    public static final RegistryObject<SimpleParticleType> SOUNDWAVE = PARTICLE_TYPES.register(
+            "soundwave",
+            () -> new SimpleParticleType(false)
+    );
+
     private ModParticles() {
     }
 
