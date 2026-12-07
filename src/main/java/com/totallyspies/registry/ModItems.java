@@ -10,6 +10,7 @@ import com.totallyspies.item.HairDryerItem;
 import com.totallyspies.item.HackingDeviceItem;
 import com.totallyspies.item.HoverboardItem;
 import com.totallyspies.item.InflatableLeadAnvilItem;
+import com.totallyspies.item.ImmobilizingStunTanLotionItem;
 import com.totallyspies.item.JetpackItem;
 import com.totallyspies.item.lasergadget.LaserLipstickItem;
 import com.totallyspies.item.MiniDroneItem;
@@ -98,6 +99,11 @@ public final class ModItems {
     public static final RegistryObject<Item> FREEZE_SPRAY = ITEMS.register(
             "freeze_spray",
             () -> new FreezeSprayItem(new Item.Properties().stacksTo(1).durability(10))
+    );
+
+    public static final RegistryObject<Item> IMMOBILIZING_STUN_TAN_LOTION = ITEMS.register(
+            "immobilizing_stun_tan_lotion",
+            () -> new ImmobilizingStunTanLotionItem(new Item.Properties().stacksTo(1).durability(64))
     );
 
     public static final RegistryObject<Item> HAIR_DRYER = ITEMS.register(

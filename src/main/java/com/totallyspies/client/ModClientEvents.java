@@ -14,6 +14,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
+import net.minecraftforge.client.event.RegisterShadersEvent;
+import net.minecraftforge.client.event.RenderLivingEvent;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import net.minecraft.client.renderer.ShaderInstance;
+import java.io.IOException;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -41,6 +46,7 @@ public final class ModClientEvents {
     public static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener((ResourceManagerReloadListener) HoverboardModel::reload);
         event.registerReloadListener((ResourceManagerReloadListener) XRayGlassesModel::reload);
+        event.registerReloadListener((ResourceManagerReloadListener) resourceManager -> GoldenTextureCache.clear());
     }
 
     @SubscribeEvent
@@ -71,6 +77,18 @@ public final class ModClientEvents {
             renderer.addLayer(new SpySuitRenderLayer(renderer));
             renderer.addLayer(new XRayGlassesRenderLayer(renderer));
         }
+    }
+
+    @SubscribeEvent
+    public static void registerShaders(RegisterShadersEvent event) throws IOException {
+        event.registerShader(
+                new ShaderInstance(
+                        event.getResourceProvider(),
+                        new ResourceLocation(TotallySpies.MOD_ID, "golden_entity"),
+                        DefaultVertexFormat.NEW_ENTITY
+                ),
+                GoldenPetrificationRenderer::setShader
+        );
     }
 
     @SubscribeEvent
