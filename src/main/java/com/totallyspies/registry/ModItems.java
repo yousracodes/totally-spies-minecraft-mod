@@ -2,6 +2,8 @@ package com.totallyspies.registry;
 
 import com.totallyspies.TotallySpies;
 import com.totallyspies.item.CompowderItem;
+import com.totallyspies.item.CashmereDeflectorShieldItem;
+import com.totallyspies.item.CatFightGloveItem;
 import com.totallyspies.item.DrillHeelBootsItem;
 import com.totallyspies.item.EmpDeviceItem;
 import com.totallyspies.item.FreezeSprayItem;
@@ -44,6 +46,16 @@ public final class ModItems {
     public static final RegistryObject<Item> COMPOWDER = ITEMS.register(
             "compowder",
             () -> new CompowderItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> CAT_FIGHT_GLOVE = ITEMS.register(
+            "cat_fight_glove",
+            () -> new CatFightGloveItem(new Item.Properties().stacksTo(1).durability(480))
+    );
+
+    public static final RegistryObject<Item> CASHMERE_DEFLECTOR_SHIELD = ITEMS.register(
+            "cashmere_deflector_shield",
+            () -> new CashmereDeflectorShieldItem(new Item.Properties().durability(320))
     );
 
     public static final RegistryObject<Item> WOOHP_LETTER = ITEMS.register(
@@ -103,7 +115,7 @@ public final class ModItems {
 
     public static final RegistryObject<Item> IMMOBILIZING_STUN_TAN_LOTION = ITEMS.register(
             "immobilizing_stun_tan_lotion",
-            () -> new ImmobilizingStunTanLotionItem(new Item.Properties().stacksTo(1).durability(64))
+            () -> new ImmobilizingStunTanLotionItem(new Item.Properties().stacksTo(1).durability(4))
     );
 
     public static final RegistryObject<Item> HAIR_DRYER = ITEMS.register(

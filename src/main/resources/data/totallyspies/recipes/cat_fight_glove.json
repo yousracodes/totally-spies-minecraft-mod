@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " II",
+    "LRI",
+    "LL "
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "L": { "item": "minecraft:leather" },
+    "R": { "item": "minecraft:redstone" }
+  },
+  "result": {
+    "item": "totallyspies:cat_fight_glove"
+  }
+}

@@ -11,8 +11,6 @@ import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
-import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.client.event.RegisterShadersEvent;
 import net.minecraftforge.client.event.RenderLivingEvent;
@@ -43,10 +41,17 @@ public final class ModClientEvents {
     }
 
     @SubscribeEvent
-    public static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener((ResourceManagerReloadListener) HoverboardModel::reload);
-        event.registerReloadListener((ResourceManagerReloadListener) XRayGlassesModel::reload);
-        event.registerReloadListener((ResourceManagerReloadListener) resourceManager -> GoldenTextureCache.clear());
+    public static void registerReloadListeners(net.minecraftforge.client.event.RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) HoverboardModel::reload);
+        event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) XRayGlassesModel::reload);
+        event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)
+                resourceManager -> GoldenPetrificationRenderer.clearRenderTypeCache());
+    }
+
+    @SubscribeEvent
+    public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(CatFightGloveModel.WIDE_LAYER, () -> CatFightGloveModel.createLayer(false));
+        event.registerLayerDefinition(CatFightGloveModel.SLIM_LAYER, () -> CatFightGloveModel.createLayer(true));
     }
 
     @SubscribeEvent
@@ -76,6 +81,7 @@ public final class ModClientEvents {
         if (renderer != null) {
             renderer.addLayer(new SpySuitRenderLayer(renderer));
             renderer.addLayer(new XRayGlassesRenderLayer(renderer));
+            renderer.addLayer(new CatFightGloveRenderLayer(renderer));
         }
     }
 

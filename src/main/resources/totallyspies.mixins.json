@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "com.totallyspies.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "totallyspies.refmap.json",
+  "mixins": [
+    "LivingEntityGoldenPetrificationMixin"
+  ],
+  "client": [
+    "client.LivingEntityRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

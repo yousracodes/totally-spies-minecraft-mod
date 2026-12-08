@@ -34,7 +34,8 @@ public class LaserBoltEntity extends Projectile {
         super.tick();
 
         HitResult hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
-        if (hitResult.getType() != HitResult.Type.MISS) {
+        if (hitResult.getType() != HitResult.Type.MISS
+                && !net.minecraftforge.event.ForgeEventFactory.onProjectileImpact(this, hitResult)) {
             onHit(hitResult);
         }
 

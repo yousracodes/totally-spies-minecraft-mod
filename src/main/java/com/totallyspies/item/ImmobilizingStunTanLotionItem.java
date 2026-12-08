@@ -1,6 +1,5 @@
 package com.totallyspies.item;
 
-import com.totallyspies.effect.GoldenPetrificationEvents;
 import com.totallyspies.effect.ModEffects;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -45,7 +44,6 @@ public final class ImmobilizingStunTanLotionItem extends Item {
             if (!applied && !mob.hasEffect(ModEffects.GOLDEN_PETRIFICATION.get())) {
                 return InteractionResult.FAIL;
             }
-            GoldenPetrificationEvents.petrify(mob);
             player.getCooldowns().addCooldown(this, USE_COOLDOWN_TICKS);
             player.level().playSound(null, mob.blockPosition(), SoundEvents.HONEY_BLOCK_PLACE, SoundSource.PLAYERS, 0.8F, 1.35F);
             stack.hurtAndBreak(1, player, user -> user.broadcastBreakEvent(hand));
