@@ -45,6 +45,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.MINI_DRONE.get());
                         output.accept(ModItems.TITANIUM_SPIDER_WEB.get());
                         output.accept(ModItems.INFLATABLE_LEAD_ANVIL.get());
+                        output.accept(ModItems.IRON_FIST.get());
                         output.accept(ModItems.METALLIC_COBWEB.get());
                         output.accept(ModItems.VELVET_CIRCUIT.get());
                         output.accept(ModItems.REFLECTIVE_LENS.get());

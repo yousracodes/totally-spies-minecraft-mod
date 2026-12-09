@@ -52,6 +52,9 @@ public final class ModClientEvents {
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(CatFightGloveModel.WIDE_LAYER, () -> CatFightGloveModel.createLayer(false));
         event.registerLayerDefinition(CatFightGloveModel.SLIM_LAYER, () -> CatFightGloveModel.createLayer(true));
+        event.registerLayerDefinition(IronFistModel.WIDE_LAYER, () -> IronFistModel.createLayer(false));
+        event.registerLayerDefinition(IronFistModel.SLIM_LAYER, () -> IronFistModel.createLayer(true));
+        event.registerLayerDefinition(IronFistProjectileModel.LAYER_LOCATION, IronFistProjectileModel::createBodyLayer);
     }
 
     @SubscribeEvent
@@ -61,6 +64,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(ModEntities.TITANIUM_WEB_PROJECTILE.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.TITANIUM_WEB_FIELD.get(), TitaniumWebFieldRenderer::new);
         event.registerEntityRenderer(ModEntities.INFLATABLE_ANVIL.get(), InflatableAnvilRenderer::new);
+        event.registerEntityRenderer(ModEntities.IRON_FIST.get(), IronFistRenderer::new);
         event.registerEntityRenderer(ModEntities.JERRY.get(), VillagerRenderer::new);
         event.registerEntityRenderer(ModEntities.VILLAIN_MINION.get(), VillainZombieRenderer::new);
         event.registerEntityRenderer(ModEntities.VELVET_VORTEX.get(), VillainZombieRenderer::new);
@@ -82,6 +86,7 @@ public final class ModClientEvents {
             renderer.addLayer(new SpySuitRenderLayer(renderer));
             renderer.addLayer(new XRayGlassesRenderLayer(renderer));
             renderer.addLayer(new CatFightGloveRenderLayer(renderer));
+            renderer.addLayer(new IronFistRenderLayer(renderer));
         }
     }
 

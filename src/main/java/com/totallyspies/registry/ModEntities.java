@@ -6,6 +6,7 @@ import com.totallyspies.entity.DrGlossEntity;
 import com.totallyspies.entity.GrapplingHookEntity;
 import com.totallyspies.entity.HoverboardEntity;
 import com.totallyspies.entity.InflatableAnvilEntity;
+import com.totallyspies.entity.IronFistEntity;
 import com.totallyspies.entity.JerryEntity;
 import com.totallyspies.entity.LaserBoltEntity;
 import com.totallyspies.entity.MiniDroneEntity;
@@ -67,6 +68,15 @@ public final class ModEntities {
                     .clientTrackingRange(64)
                     .updateInterval(1)
                     .build("inflatable_anvil")
+    );
+
+    public static final RegistryObject<EntityType<IronFistEntity>> IRON_FIST = ENTITY_TYPES.register(
+            "iron_fist",
+            () -> EntityType.Builder.<IronFistEntity>of(IronFistEntity::new, MobCategory.MISC)
+                    .sized(0.45F, 0.45F)
+                    .clientTrackingRange(64)
+                    .updateInterval(1)
+                    .build("iron_fist")
     );
 
     public static final RegistryObject<EntityType<JerryEntity>> JERRY = ENTITY_TYPES.register(

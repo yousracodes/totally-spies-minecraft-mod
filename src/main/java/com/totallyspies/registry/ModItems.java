@@ -13,6 +13,7 @@ import com.totallyspies.item.HackingDeviceItem;
 import com.totallyspies.item.HoverboardItem;
 import com.totallyspies.item.InflatableLeadAnvilItem;
 import com.totallyspies.item.ImmobilizingStunTanLotionItem;
+import com.totallyspies.item.IronFistItem;
 import com.totallyspies.item.JetpackItem;
 import com.totallyspies.item.lasergadget.LaserLipstickItem;
 import com.totallyspies.item.MiniDroneItem;
@@ -166,6 +167,11 @@ public final class ModItems {
     public static final RegistryObject<Item> INFLATABLE_LEAD_ANVIL = ITEMS.register(
             "inflatable_lead_anvil",
             () -> new InflatableLeadAnvilItem(new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> IRON_FIST = ITEMS.register(
+            "iron_fist",
+            () -> new IronFistItem(new Item.Properties().stacksTo(1).durability(128))
     );
 
     public static final RegistryObject<Item> METALLIC_COBWEB = ITEMS.register(

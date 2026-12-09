@@ -51,5 +51,11 @@ public final class ModNetworking {
                 .consumerMainThread(HoverboardInputPacket::handle)
                 .add();
 
+        CHANNEL.messageBuilder(LaunchIronFistPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(LaunchIronFistPacket::encode)
+                .decoder(LaunchIronFistPacket::decode)
+                .consumerMainThread(LaunchIronFistPacket::handle)
+                .add();
+
     }
 }
