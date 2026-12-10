@@ -58,6 +58,7 @@ public final class ModClientEvents {
         event.registerLayerDefinition(IronFistProjectileModel.LAYER_LOCATION, IronFistProjectileModel::createBodyLayer);
         event.registerLayerDefinition(FlashlightRingModel.WIDE_LAYER, () -> FlashlightRingModel.createLayer(false));
         event.registerLayerDefinition(FlashlightRingModel.SLIM_LAYER, () -> FlashlightRingModel.createLayer(true));
+        event.registerLayerDefinition(ReversePolarisingHairclipModel.LAYER_LOCATION, ReversePolarisingHairclipModel::createLayer);
         event.registerLayerDefinition(SecondSkinModel.WIDE_LAYER, () -> SecondSkinModel.createLayer(false));
         event.registerLayerDefinition(SecondSkinModel.SLIM_LAYER, () -> SecondSkinModel.createLayer(true));
     }
@@ -94,6 +95,7 @@ public final class ModClientEvents {
             renderer.addLayer(new CatFightGloveRenderLayer(renderer));
             renderer.addLayer(new IronFistRenderLayer(renderer));
             renderer.addLayer(new FlashlightRingRenderLayer(renderer));
+            renderer.addLayer(new ReversePolarisingHairclipRenderLayer(renderer));
             renderer.addLayer(new SecondSkinRenderLayer(renderer));
         }
     }

@@ -19,6 +19,7 @@ import com.totallyspies.item.IronFistItem;
 import com.totallyspies.item.JetpackItem;
 import com.totallyspies.item.lasergadget.LaserLipstickItem;
 import com.totallyspies.item.MiniDroneItem;
+import com.totallyspies.item.ReversePolarisingHairclipItem;
 import com.totallyspies.item.SecondSkinItem;
 import com.totallyspies.item.SpyWatchItem;
 import com.totallyspies.item.SpyScannerItem;
@@ -190,6 +191,11 @@ public final class ModItems {
     public static final RegistryObject<Item> FLASHLIGHT_RING = ITEMS.register(
             "flashlight_ring",
             () -> new FlashlightRingItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> REVERSE_POLARISING_HAIRCLIP = ITEMS.register(
+            "reverse_polarising_hairclip",
+            () -> new ReversePolarisingHairclipItem(new Item.Properties().stacksTo(1).durability(256))
     );
 
     public static final RegistryObject<Item> METALLIC_COBWEB = ITEMS.register(

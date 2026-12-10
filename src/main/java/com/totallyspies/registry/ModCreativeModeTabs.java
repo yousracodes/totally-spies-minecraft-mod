@@ -49,6 +49,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.IRON_FIST.get());
                         output.accept(ModItems.GIANT_SOAP_BUBBLE_BALLOON.get());
                         output.accept(ModItems.FLASHLIGHT_RING.get());
+                        output.accept(ModItems.REVERSE_POLARISING_HAIRCLIP.get());
                         output.accept(ModItems.METALLIC_COBWEB.get());
                         output.accept(ModItems.VELVET_CIRCUIT.get());
                         output.accept(ModItems.REFLECTIVE_LENS.get());
