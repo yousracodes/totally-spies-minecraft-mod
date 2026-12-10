@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "W W",
+    "W W",
+    "I I"
+  ],
+  "key": {
+    "W": { "item": "minecraft:green_wool" },
+    "I": { "item": "minecraft:iron_ingot" }
+  },
+  "result": {
+    "item": "totallyspies:gogo_boot_figure_skate",
+    "count": 1
+  }
+}

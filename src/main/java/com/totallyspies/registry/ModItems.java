@@ -9,6 +9,7 @@ import com.totallyspies.item.EmpDeviceItem;
 import com.totallyspies.item.FlashlightRingItem;
 import com.totallyspies.item.FreezeSprayItem;
 import com.totallyspies.item.GiantSoapBubbleBalloonItem;
+import com.totallyspies.item.GogoBootFigureSkateItem;
 import com.totallyspies.item.GrapplingHookItem;
 import com.totallyspies.item.HairDryerItem;
 import com.totallyspies.item.HackingDeviceItem;
@@ -117,6 +118,21 @@ public final class ModItems {
     public static final RegistryObject<Item> DRILL_HEEL_BOOTS = ITEMS.register(
             "drill_heel_boots",
             () -> new DrillHeelBootsItem(new Item.Properties().durability(Tiers.IRON.getUses()))
+    );
+
+    public static final RegistryObject<Item> GOGO_BOOT_FIGURE_SKATE = ITEMS.register(
+            "gogo_boot_figure_skate",
+            () -> new GogoBootFigureSkateItem(new Item.Properties(), "green")
+    );
+
+    public static final RegistryObject<Item> YELLOW_GOGO_BOOT_FIGURE_SKATE = ITEMS.register(
+            "yellow_gogo_boot_figure_skate",
+            () -> new GogoBootFigureSkateItem(new Item.Properties(), "yellow")
+    );
+
+    public static final RegistryObject<Item> RED_GOGO_BOOT_FIGURE_SKATE = ITEMS.register(
+            "red_gogo_boot_figure_skate",
+            () -> new GogoBootFigureSkateItem(new Item.Properties(), "red")
     );
 
     public static final RegistryObject<Item> FREEZE_SPRAY = ITEMS.register(

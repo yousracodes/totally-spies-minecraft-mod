@@ -34,6 +34,9 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.YELLOW_SUCTION_BOOTS.get());
                         output.accept(ModItems.TRAMPOLINE_BOOTS.get());
                         output.accept(ModItems.DRILL_HEEL_BOOTS.get());
+                        output.accept(ModItems.GOGO_BOOT_FIGURE_SKATE.get());
+                        output.accept(ModItems.YELLOW_GOGO_BOOT_FIGURE_SKATE.get());
+                        output.accept(ModItems.RED_GOGO_BOOT_FIGURE_SKATE.get());
                         output.accept(ModItems.FREEZE_SPRAY.get());
                         output.accept(ModItems.IMMOBILIZING_STUN_TAN_LOTION.get());
                         output.accept(ModItems.HAIR_DRYER.get());

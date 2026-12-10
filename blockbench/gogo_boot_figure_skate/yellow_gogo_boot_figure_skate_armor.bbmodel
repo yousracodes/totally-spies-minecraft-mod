@@ -1,0 +1,935 @@
+{
+	"meta": {
+		"format_version": "4.10",
+		"model_format": "modded_entity",
+		"box_uv": true
+	},
+	"name": "yellow_gogo_boot_figure_skate_armor",
+	"model_identifier": "yellow_gogo_boot_figure_skate_armor",
+	"visible_box": [
+		1,
+		1,
+		0
+	],
+	"resolution": {
+		"width": 64,
+		"height": 64
+	},
+	"elements": [
+		{
+			"name": "cuff",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-4.25,
+				8.55,
+				-2.35
+			],
+			"to": [
+				0.4500000000000002,
+				9.4,
+				2.35
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				-1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				32,
+				0
+			],
+			"type": "cube",
+			"uuid": "f9e29ea8-43d1-599c-891d-94ccff9bf649"
+		},
+		{
+			"name": "shaft",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-4.1,
+				2.7,
+				-2.2
+			],
+			"to": [
+				0.30000000000000027,
+				8.7,
+				2.2
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				-1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				0,
+				0
+			],
+			"type": "cube",
+			"uuid": "d9f7f8fc-6cda-56d7-82a5-cfbdd11cf85c"
+		},
+		{
+			"name": "shin_highlight",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-3.25,
+				3.6,
+				-2.28
+			],
+			"to": [
+				-2.4,
+				8.4,
+				-2.13
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				-1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				56,
+				0
+			],
+			"type": "cube",
+			"uuid": "5ab3e224-323a-5f43-a2ba-9d86aa6e208c"
+		},
+		{
+			"name": "ankle",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-4.15,
+				1.2,
+				-2.45
+			],
+			"to": [
+				0.3500000000000001,
+				3.4,
+				2.25
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				-1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				0,
+				11
+			],
+			"type": "cube",
+			"uuid": "68b9aa28-fbfa-5f6f-9ef8-ecb3ea0147aa"
+		},
+		{
+			"name": "toe",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-4.05,
+				1.15,
+				-4.4
+			],
+			"to": [
+				0.25,
+				2.7,
+				-1.9
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				-1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				0,
+				18
+			],
+			"type": "cube",
+			"uuid": "114faf55-fed1-5fde-9d4c-ebb505751ac9"
+		},
+		{
+			"name": "toe_tip",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-3.5999999999999996,
+				1.15,
+				-5.0
+			],
+			"to": [
+				-0.19999999999999996,
+				2.2,
+				-4.1
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				-1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				0,
+				23
+			],
+			"type": "cube",
+			"uuid": "52b2e5e4-8ad4-5cd7-a369-753f625f7d88"
+		},
+		{
+			"name": "heel_spur",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-3.5,
+				2.3,
+				2.0
+			],
+			"to": [
+				-0.2999999999999998,
+				4.0,
+				4.5
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				-1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				48,
+				16
+			],
+			"type": "cube",
+			"uuid": "47cdf66b-75b1-5be7-aa98-bce76d21c24f",
+			"rotation": [
+				20,
+				0,
+				0
+			]
+		},
+		{
+			"name": "sole_plate",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-3.9499999999999997,
+				0.7,
+				-4.5
+			],
+			"to": [
+				0.1499999999999999,
+				1.25,
+				0.2
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				-1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				28,
+				16
+			],
+			"type": "cube",
+			"uuid": "68f0b58a-6462-590a-a039-9f19c95ebb90"
+		},
+		{
+			"name": "front_stanchion",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-2.55,
+				-0.15,
+				-3.5
+			],
+			"to": [
+				-1.25,
+				0.8,
+				-1.7
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				-1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				32,
+				32
+			],
+			"type": "cube",
+			"uuid": "6a81992d-777f-5b63-95e5-ae2397903024"
+		},
+		{
+			"name": "rear_stanchion",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-2.55,
+				-0.15,
+				0.7
+			],
+			"to": [
+				-1.25,
+				1.4,
+				2.4
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				-1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				32,
+				36
+			],
+			"type": "cube",
+			"uuid": "07841852-6db3-5cbb-8b89-82133c89b1ca"
+		},
+		{
+			"name": "skate_blade",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-2.25,
+				-0.8,
+				-4.8
+			],
+			"to": [
+				-1.5499999999999998,
+				0.05,
+				3.4
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				-1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				0,
+				32
+			],
+			"type": "cube",
+			"uuid": "8c9dfca5-5296-5d3c-adcc-8fc798287ab4"
+		},
+		{
+			"name": "blade_edge",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-2.1,
+				-0.95,
+				-5.0
+			],
+			"to": [
+				-1.7,
+				-0.65,
+				3.6
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				-1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				0,
+				48
+			],
+			"type": "cube",
+			"uuid": "a74828b8-6cd0-564f-83cc-459c03ee1948"
+		},
+		{
+			"name": "toe_pick",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-2.2199999999999998,
+				-0.35,
+				-6.0
+			],
+			"to": [
+				-1.5799999999999998,
+				0.5,
+				-4.7
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				-1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				48,
+				32
+			],
+			"type": "cube",
+			"uuid": "ea3ff9c8-203d-5127-9fdd-27209800baa1",
+			"rotation": [
+				-25,
+				0,
+				0
+			]
+		},
+		{
+			"name": "blade_tail",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-2.1999999999999997,
+				-0.55,
+				3.2
+			],
+			"to": [
+				-1.5999999999999999,
+				0.1,
+				4.4
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				-1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				0,
+				32
+			],
+			"type": "cube",
+			"uuid": "c7cae5ca-87d0-5b03-bbe2-a8de66419f1a"
+		},
+		{
+			"name": "cuff",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-0.4500000000000002,
+				8.55,
+				-2.35
+			],
+			"to": [
+				4.25,
+				9.4,
+				2.35
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				32,
+				0
+			],
+			"type": "cube",
+			"uuid": "6206be72-9a04-5b73-baba-0e3173c3d190"
+		},
+		{
+			"name": "shaft",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-0.30000000000000027,
+				2.7,
+				-2.2
+			],
+			"to": [
+				4.1,
+				8.7,
+				2.2
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				0,
+				0
+			],
+			"type": "cube",
+			"uuid": "b23fb00a-199a-5162-8ecc-a4c4765ae1bd"
+		},
+		{
+			"name": "shin_highlight",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				0.5499999999999998,
+				3.6,
+				-2.28
+			],
+			"to": [
+				1.4,
+				8.4,
+				-2.13
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				56,
+				0
+			],
+			"type": "cube",
+			"uuid": "9ccdb29b-d7d9-5e75-926f-7e67fc38dbd4"
+		},
+		{
+			"name": "ankle",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-0.3500000000000001,
+				1.2,
+				-2.45
+			],
+			"to": [
+				4.15,
+				3.4,
+				2.25
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				0,
+				11
+			],
+			"type": "cube",
+			"uuid": "ca4c3bb3-eabf-5f55-858b-5076bd9933a1"
+		},
+		{
+			"name": "toe",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-0.25,
+				1.15,
+				-4.4
+			],
+			"to": [
+				4.05,
+				2.7,
+				-1.9
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				0,
+				18
+			],
+			"type": "cube",
+			"uuid": "da00255a-403f-543c-9db7-0e5cb2c71ece"
+		},
+		{
+			"name": "toe_tip",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				0.19999999999999996,
+				1.15,
+				-5.0
+			],
+			"to": [
+				3.5999999999999996,
+				2.2,
+				-4.1
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				0,
+				23
+			],
+			"type": "cube",
+			"uuid": "594d97d6-56e7-5beb-87db-25b17b3be285"
+		},
+		{
+			"name": "heel_spur",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				0.2999999999999998,
+				2.3,
+				2.0
+			],
+			"to": [
+				3.5,
+				4.0,
+				4.5
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				48,
+				16
+			],
+			"type": "cube",
+			"uuid": "5f317838-28e0-508d-86b5-aafa23bd9166",
+			"rotation": [
+				20,
+				0,
+				0
+			]
+		},
+		{
+			"name": "sole_plate",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-0.1499999999999999,
+				0.7,
+				-4.5
+			],
+			"to": [
+				3.9499999999999997,
+				1.25,
+				0.2
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				28,
+				16
+			],
+			"type": "cube",
+			"uuid": "a297bf04-aca7-5599-ab3c-3d8d53d1f1fc"
+		},
+		{
+			"name": "front_stanchion",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				1.25,
+				-0.15,
+				-3.5
+			],
+			"to": [
+				2.55,
+				0.8,
+				-1.7
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				32,
+				32
+			],
+			"type": "cube",
+			"uuid": "1abc82ca-2176-5bc2-94d5-7f6c6239e002"
+		},
+		{
+			"name": "rear_stanchion",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				1.25,
+				-0.15,
+				0.7
+			],
+			"to": [
+				2.55,
+				1.4,
+				2.4
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				32,
+				36
+			],
+			"type": "cube",
+			"uuid": "397a6f87-1079-5174-a850-b6fe34d8d11b"
+		},
+		{
+			"name": "skate_blade",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				1.5499999999999998,
+				-0.8,
+				-4.8
+			],
+			"to": [
+				2.25,
+				0.05,
+				3.4
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				0,
+				32
+			],
+			"type": "cube",
+			"uuid": "46e57c9a-965e-5be1-a57a-f8608b9996ee"
+		},
+		{
+			"name": "blade_edge",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				1.7,
+				-0.95,
+				-5.0
+			],
+			"to": [
+				2.1,
+				-0.65,
+				3.6
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				0,
+				48
+			],
+			"type": "cube",
+			"uuid": "d4328256-318d-5cef-bacd-a10ce94c7f28"
+		},
+		{
+			"name": "toe_pick",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				1.5799999999999998,
+				-0.35,
+				-6.0
+			],
+			"to": [
+				2.2199999999999998,
+				0.5,
+				-4.7
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				48,
+				32
+			],
+			"type": "cube",
+			"uuid": "64a982e4-9ed2-5164-a04a-17d6f63627d5",
+			"rotation": [
+				-25,
+				0,
+				0
+			]
+		},
+		{
+			"name": "blade_tail",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				1.5999999999999999,
+				-0.55,
+				3.2
+			],
+			"to": [
+				2.1999999999999997,
+				0.1,
+				4.4
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				1.9,
+				12.0,
+				0.0
+			],
+			"uv_offset": [
+				0,
+				32
+			],
+			"type": "cube",
+			"uuid": "5cc4d262-5779-55b7-b4b7-b2a7e22b88a6"
+		}
+	],
+	"outliner": [
+		{
+			"name": "right_leg",
+			"origin": [
+				-1.9,
+				12.0,
+				0.0
+			],
+			"color": 0,
+			"uuid": "cba92689-269d-580e-9b5e-f37cd14c852b",
+			"export": true,
+			"isOpen": true,
+			"locked": false,
+			"visibility": true,
+			"autouv": 0,
+			"children": [
+				"f9e29ea8-43d1-599c-891d-94ccff9bf649",
+				"d9f7f8fc-6cda-56d7-82a5-cfbdd11cf85c",
+				"5ab3e224-323a-5f43-a2ba-9d86aa6e208c",
+				"68b9aa28-fbfa-5f6f-9ef8-ecb3ea0147aa",
+				"114faf55-fed1-5fde-9d4c-ebb505751ac9",
+				"52b2e5e4-8ad4-5cd7-a369-753f625f7d88",
+				"47cdf66b-75b1-5be7-aa98-bce76d21c24f",
+				"68f0b58a-6462-590a-a039-9f19c95ebb90",
+				"6a81992d-777f-5b63-95e5-ae2397903024",
+				"07841852-6db3-5cbb-8b89-82133c89b1ca",
+				"8c9dfca5-5296-5d3c-adcc-8fc798287ab4",
+				"a74828b8-6cd0-564f-83cc-459c03ee1948",
+				"ea3ff9c8-203d-5127-9fdd-27209800baa1",
+				"c7cae5ca-87d0-5b03-bbe2-a8de66419f1a"
+			]
+		},
+		{
+			"name": "left_leg",
+			"origin": [
+				1.9,
+				12.0,
+				0.0
+			],
+			"color": 0,
+			"uuid": "55ebf219-2766-5159-8dc3-49e845a70927",
+			"export": true,
+			"isOpen": true,
+			"locked": false,
+			"visibility": true,
+			"autouv": 0,
+			"children": [
+				"6206be72-9a04-5b73-baba-0e3173c3d190",
+				"b23fb00a-199a-5162-8ecc-a4c4765ae1bd",
+				"9ccdb29b-d7d9-5e75-926f-7e67fc38dbd4",
+				"ca4c3bb3-eabf-5f55-858b-5076bd9933a1",
+				"da00255a-403f-543c-9db7-0e5cb2c71ece",
+				"594d97d6-56e7-5beb-87db-25b17b3be285",
+				"5f317838-28e0-508d-86b5-aafa23bd9166",
+				"a297bf04-aca7-5599-ab3c-3d8d53d1f1fc",
+				"1abc82ca-2176-5bc2-94d5-7f6c6239e002",
+				"397a6f87-1079-5174-a850-b6fe34d8d11b",
+				"46e57c9a-965e-5be1-a57a-f8608b9996ee",
+				"d4328256-318d-5cef-bacd-a10ce94c7f28",
+				"64a982e4-9ed2-5164-a04a-17d6f63627d5",
+				"5cc4d262-5779-55b7-b4b7-b2a7e22b88a6"
+			]
+		}
+	],
+	"textures": [
+		{
+			"path": "textures/yellow_gogo_boot_figure_skate.png",
+			"name": "yellow_gogo_boot_figure_skate.png",
+			"folder": "entity",
+			"namespace": "totallyspies",
+			"id": "0",
+			"width": 64,
+			"height": 64,
+			"uv_width": 64,
+			"uv_height": 64,
+			"particle": false,
+			"visible": true,
+			"mode": "bitmap",
+			"saved": true,
+			"uuid": "54c84acf-8083-58c9-afe5-511b03780327",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABPUlEQVR42u3XIW/CQByG8WoEAsUn2MepRPcTIBFTE9NIQtAESRAEgZ6amJyYWgiSIAgCQXKkJBByNO2Wt+312kc8IW1C0/vln2su+HjrGJeZ39dCO3+FqQUA1BzAHBapXQF285d7jzqP95O6LUL5/8+oW2gAAAAAAAAAAAAAAFQVYNhrFVrjAf50GAKgRIBJ1M61rAUCAAAA1QKIN6b4xfP6zXrHrLyfAAAAAAAArwAq/xX4T0kAWVVyAsosbwD1sAQAAE0HGEyXxmWrz2+pzclIAeA7wPFspIL1dm9c9j6eSckT4DsAE1CnCQij/tMC7Xv2da0mIN7UbAD7nn3NHsAeIE6A+gA15xPgOwAToE6A+gC1+LOmJE+A7wDqWQQA159BFUANAAAAAAAAAAAAAAAAmgrg+2EIAAAAkLoAzQTQbkg4mEgAAAAASUVORK5CYII="
+		}
+	]
+}
