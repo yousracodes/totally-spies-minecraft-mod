@@ -6,6 +6,7 @@ import com.totallyspies.item.CashmereDeflectorShieldItem;
 import com.totallyspies.item.CatFightGloveItem;
 import com.totallyspies.item.DrillHeelBootsItem;
 import com.totallyspies.item.EmpDeviceItem;
+import com.totallyspies.item.FlashlightRingItem;
 import com.totallyspies.item.FreezeSprayItem;
 import com.totallyspies.item.GiantSoapBubbleBalloonItem;
 import com.totallyspies.item.GrapplingHookItem;
@@ -178,6 +179,11 @@ public final class ModItems {
     public static final RegistryObject<Item> GIANT_SOAP_BUBBLE_BALLOON = ITEMS.register(
             "giant_soap_bubble_balloon",
             () -> new GiantSoapBubbleBalloonItem(new Item.Properties().stacksTo(1).durability(48))
+    );
+
+    public static final RegistryObject<Item> FLASHLIGHT_RING = ITEMS.register(
+            "flashlight_ring",
+            () -> new FlashlightRingItem(new Item.Properties().stacksTo(1))
     );
 
     public static final RegistryObject<Item> METALLIC_COBWEB = ITEMS.register(

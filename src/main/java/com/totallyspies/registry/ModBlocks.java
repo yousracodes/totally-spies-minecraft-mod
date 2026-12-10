@@ -1,10 +1,12 @@
 package com.totallyspies.registry;
 
 import com.totallyspies.TotallySpies;
+import com.totallyspies.block.FlashlightLightBlock;
 import com.totallyspies.block.FreezeSprayBlock;
 import com.totallyspies.block.LaserLipstickBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -52,6 +54,19 @@ public final class ModBlocks {
     public static final RegistryObject<Block> FREEZE_SPRAY = BLOCKS.register(
             "freeze_spray",
             () -> new FreezeSprayBlock(Block.Properties.copy(Blocks.FLOWER_POT).noOcclusion().strength(0.2F))
+    );
+
+    public static final RegistryObject<Block> FLASHLIGHT_LIGHT = BLOCKS.register(
+            "flashlight_light",
+            () -> new FlashlightLightBlock(Block.Properties.of()
+                    .replaceable()
+                    .noCollission()
+                    .noLootTable()
+                    .air()
+                    .lightLevel(state -> 15)
+                    .strength(-1.0F, 3600000.0F)
+                    .noParticlesOnBreak()
+                    .pushReaction(PushReaction.DESTROY))
     );
 
     private ModBlocks() {

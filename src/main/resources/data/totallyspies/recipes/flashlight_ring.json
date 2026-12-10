@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "DLD",
+    "IGI",
+    " I "
+  ],
+  "key": {
+    "D": { "item": "minecraft:magenta_dye" },
+    "L": { "item": "minecraft:glass_pane" },
+    "G": { "item": "minecraft:glowstone_dust" },
+    "I": { "item": "minecraft:iron_ingot" }
+  },
+  "result": {
+    "item": "totallyspies:flashlight_ring"
+  }
+}

@@ -56,6 +56,8 @@ public final class ModClientEvents {
         event.registerLayerDefinition(IronFistModel.WIDE_LAYER, () -> IronFistModel.createLayer(false));
         event.registerLayerDefinition(IronFistModel.SLIM_LAYER, () -> IronFistModel.createLayer(true));
         event.registerLayerDefinition(IronFistProjectileModel.LAYER_LOCATION, IronFistProjectileModel::createBodyLayer);
+        event.registerLayerDefinition(FlashlightRingModel.WIDE_LAYER, () -> FlashlightRingModel.createLayer(false));
+        event.registerLayerDefinition(FlashlightRingModel.SLIM_LAYER, () -> FlashlightRingModel.createLayer(true));
     }
 
     @SubscribeEvent
@@ -89,6 +91,7 @@ public final class ModClientEvents {
             renderer.addLayer(new XRayGlassesRenderLayer(renderer));
             renderer.addLayer(new CatFightGloveRenderLayer(renderer));
             renderer.addLayer(new IronFistRenderLayer(renderer));
+            renderer.addLayer(new FlashlightRingRenderLayer(renderer));
         }
     }
 
