@@ -23,6 +23,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.COMPOWDER.get());
                         output.accept(ModItems.CAT_FIGHT_GLOVE.get());
                         output.accept(ModItems.CASHMERE_DEFLECTOR_SHIELD.get());
+                        output.accept(ModItems.SECOND_SKIN.get());
                         output.accept(ModItems.WOOHP_LETTER.get());
                         output.accept(ModItems.LASER_LIPSTICK.get());
                         output.accept(ModItems.GRAPPLING_HOOK.get());

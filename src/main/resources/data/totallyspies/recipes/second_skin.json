@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "P P",
+    "SCS",
+    "S S"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:pink_stained_glass_pane"
+    },
+    "S": {
+      "item": "minecraft:slime_ball"
+    },
+    "C": {
+      "item": "minecraft:leather_chestplate"
+    }
+  },
+  "result": {
+    "item": "totallyspies:second_skin",
+    "count": 1
+  }
+}

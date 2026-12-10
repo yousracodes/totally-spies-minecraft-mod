@@ -19,6 +19,7 @@ import com.totallyspies.item.IronFistItem;
 import com.totallyspies.item.JetpackItem;
 import com.totallyspies.item.lasergadget.LaserLipstickItem;
 import com.totallyspies.item.MiniDroneItem;
+import com.totallyspies.item.SecondSkinItem;
 import com.totallyspies.item.SpyWatchItem;
 import com.totallyspies.item.SpyScannerItem;
 import com.totallyspies.item.SonicDisintegratorBoomboxItem;
@@ -59,6 +60,11 @@ public final class ModItems {
     public static final RegistryObject<Item> CASHMERE_DEFLECTOR_SHIELD = ITEMS.register(
             "cashmere_deflector_shield",
             () -> new CashmereDeflectorShieldItem(new Item.Properties().durability(320))
+    );
+
+    public static final RegistryObject<Item> SECOND_SKIN = ITEMS.register(
+            "second_skin",
+            () -> new SecondSkinItem(new Item.Properties().durability(320))
     );
 
     public static final RegistryObject<Item> WOOHP_LETTER = ITEMS.register(
