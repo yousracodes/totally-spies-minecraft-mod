@@ -7,6 +7,7 @@ import com.totallyspies.item.CatFightGloveItem;
 import com.totallyspies.item.DrillHeelBootsItem;
 import com.totallyspies.item.EmpDeviceItem;
 import com.totallyspies.item.FreezeSprayItem;
+import com.totallyspies.item.GiantSoapBubbleBalloonItem;
 import com.totallyspies.item.GrapplingHookItem;
 import com.totallyspies.item.HairDryerItem;
 import com.totallyspies.item.HackingDeviceItem;
@@ -172,6 +173,11 @@ public final class ModItems {
     public static final RegistryObject<Item> IRON_FIST = ITEMS.register(
             "iron_fist",
             () -> new IronFistItem(new Item.Properties().stacksTo(1).durability(128))
+    );
+
+    public static final RegistryObject<Item> GIANT_SOAP_BUBBLE_BALLOON = ITEMS.register(
+            "giant_soap_bubble_balloon",
+            () -> new GiantSoapBubbleBalloonItem(new Item.Properties().stacksTo(1).durability(48))
     );
 
     public static final RegistryObject<Item> METALLIC_COBWEB = ITEMS.register(

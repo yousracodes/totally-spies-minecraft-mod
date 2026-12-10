@@ -27,6 +27,11 @@ public final class ModParticles {
             () -> new SimpleParticleType(false)
     );
 
+    public static final RegistryObject<SimpleParticleType> SOAP_BUBBLE_POP = PARTICLE_TYPES.register(
+            "soap_bubble_pop",
+            () -> new SimpleParticleType(false)
+    );
+
     private ModParticles() {
     }
 

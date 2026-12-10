@@ -1,0 +1,6 @@
+# soap bubble material - '#bubble' resolves to the texture in soap_bubble.json
+newmtl soap_bubble
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+d 1.0
+map_Kd #bubble

@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.client.event.RegisterShadersEvent;
 import net.minecraftforge.client.event.RenderLivingEvent;
@@ -65,6 +66,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(ModEntities.TITANIUM_WEB_FIELD.get(), TitaniumWebFieldRenderer::new);
         event.registerEntityRenderer(ModEntities.INFLATABLE_ANVIL.get(), InflatableAnvilRenderer::new);
         event.registerEntityRenderer(ModEntities.IRON_FIST.get(), IronFistRenderer::new);
+        event.registerEntityRenderer(ModEntities.SOAP_BUBBLE.get(), SoapBubbleRenderer::new);
         event.registerEntityRenderer(ModEntities.JERRY.get(), VillagerRenderer::new);
         event.registerEntityRenderer(ModEntities.VILLAIN_MINION.get(), VillainZombieRenderer::new);
         event.registerEntityRenderer(ModEntities.VELVET_VORTEX.get(), VillainZombieRenderer::new);
@@ -103,9 +105,15 @@ public final class ModClientEvents {
     }
 
     @SubscribeEvent
+    public static void registerAdditionalModels(ModelEvent.RegisterAdditional event) {
+        event.register(SoapBubbleModelRenderer.BUBBLE_MODEL_LOCATION);
+    }
+
+    @SubscribeEvent
     public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.SNOWFLAKE.get(), SnowflakeParticle.Provider::new);
         event.registerSpriteSet(ModParticles.AIRFLOW.get(), AirflowParticle.Provider::new);
         event.registerSpriteSet(ModParticles.SOUNDWAVE.get(), SoundwaveParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.SOAP_BUBBLE_POP.get(), SoapBubblePopParticle.Provider::new);
     }
 }

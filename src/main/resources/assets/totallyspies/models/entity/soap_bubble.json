@@ -1,0 +1,13 @@
+{
+  "loader": "forge:obj",
+  "model": "totallyspies:models/entity/soap_bubble.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "shade_quads": false,
+  "emissive_ambient": true,
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "bubble": "totallyspies:item/soap_bubble",
+    "particle": "totallyspies:item/soap_bubble"
+  }
+}

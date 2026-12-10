@@ -10,6 +10,7 @@ import com.totallyspies.entity.IronFistEntity;
 import com.totallyspies.entity.JerryEntity;
 import com.totallyspies.entity.LaserBoltEntity;
 import com.totallyspies.entity.MiniDroneEntity;
+import com.totallyspies.entity.SoapBubbleEntity;
 import com.totallyspies.entity.TitaniumWebFieldEntity;
 import com.totallyspies.entity.TitaniumWebProjectileEntity;
 import com.totallyspies.entity.VelvetVortexEntity;
@@ -77,6 +78,15 @@ public final class ModEntities {
                     .clientTrackingRange(64)
                     .updateInterval(1)
                     .build("iron_fist")
+    );
+
+    public static final RegistryObject<EntityType<SoapBubbleEntity>> SOAP_BUBBLE = ENTITY_TYPES.register(
+            "soap_bubble",
+            () -> EntityType.Builder.<SoapBubbleEntity>of(SoapBubbleEntity::new, MobCategory.MISC)
+                    .sized(1.0F, 1.0F)
+                    .clientTrackingRange(64)
+                    .updateInterval(1)
+                    .build("soap_bubble")
     );
 
     public static final RegistryObject<EntityType<JerryEntity>> JERRY = ENTITY_TYPES.register(
