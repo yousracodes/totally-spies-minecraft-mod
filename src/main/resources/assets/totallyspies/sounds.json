@@ -1,0 +1,11 @@
+{
+  "compowder_ring": {
+    "subtitle": "subtitle.totallyspies.compowder_ring",
+    "sounds": [
+      {
+        "name": "totallyspies:compowder_ring",
+        "stream": false
+      }
+    ]
+  }
+}

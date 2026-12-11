@@ -54,6 +54,8 @@
   "gui.totallyspies.jetpack.hint_keys": "E:Bag V:Fly",
   "gui.totallyspies.jetpack.open_inv": "Armor/Inv",
   "key.categories.totallyspies": "Totally Spies",
+  "key.totallyspies.open_compowder": "Open Compowder",
+  "subtitle.totallyspies.compowder_ring": "Compowder rings",
   "key.totallyspies.open_jetpack_backpack": "Open Jetpack Backpack",
   "key.totallyspies.toggle_jetpack_flight": "Toggle Jetpack Flight Mode",
   "message.totallyspies.jetpack.flight_on": "Jetpack Flight Mode: ON (Wings Deployed!)",

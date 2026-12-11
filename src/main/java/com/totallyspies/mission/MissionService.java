@@ -1,12 +1,27 @@
 package com.totallyspies.mission;
 
 import com.totallyspies.capability.AgentData;
+import com.totallyspies.network.AgentDataSync;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.Optional;
+
 public final class MissionService {
     private MissionService() {
+    }
+
+    public static Optional<Mission> nextAvailableMission(AgentData agentData) {
+        if (agentData == null) {
+            return Optional.empty();
+        }
+        for (Mission mission : MissionRegistry.all()) {
+            if (!agentData.hasCompletedMission(mission.id())) {
+                return Optional.of(mission);
+            }
+        }
+        return Optional.empty();
     }
 
     public static boolean assignMission(ServerPlayer player, AgentData agentData, Mission mission) {
@@ -14,8 +29,10 @@ public final class MissionService {
             return false;
         }
         agentData.startMission(mission.id());
+        agentData.setPendingJerryCall(false);
         player.displayClientMessage(Component.literal("Mission Assigned: " + mission.title()).withStyle(ChatFormatting.AQUA), false);
         player.displayClientMessage(Component.literal("Objective: " + mission.objective().description()).withStyle(ChatFormatting.WHITE), false);
+        AgentDataSync.sync(player, agentData);
         return true;
     }
 
@@ -39,6 +56,8 @@ public final class MissionService {
 
         if (state.isComplete()) {
             completeMission(player, agentData, mission);
+        } else {
+            AgentDataSync.sync(player, agentData);
         }
     }
 
@@ -58,6 +77,8 @@ public final class MissionService {
 
         if (state.isComplete()) {
             completeMission(player, agentData, mission);
+        } else {
+            AgentDataSync.sync(player, agentData);
         }
     }
 
@@ -70,10 +91,14 @@ public final class MissionService {
         agentData.completeActiveMission();
         agentData.addXp(reward.xp());
         agentData.addSpyCredits(reward.spyCredits());
+        if (nextAvailableMission(agentData).isPresent()) {
+            agentData.setPendingJerryCall(true);
+        }
 
         player.displayClientMessage(Component.literal("Mission Complete: " + mission.title()).withStyle(ChatFormatting.GREEN), false);
         player.displayClientMessage(Component.literal("Reward: " + reward.xp() + " XP, " + reward.spyCredits() + " Spy Credits").withStyle(ChatFormatting.GOLD), false);
         player.displayClientMessage(Component.literal("Rank: " + agentData.getRank().getDisplayName()).withStyle(ChatFormatting.AQUA), false);
+        AgentDataSync.sync(player, agentData);
         return true;
     }
 }

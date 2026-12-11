@@ -9,6 +9,7 @@ import com.totallyspies.registry.ModItems;
 import com.totallyspies.registry.ModMenus;
 import com.totallyspies.registry.ModParticles;
 import com.totallyspies.registry.ModRecipeSerializers;
+import com.totallyspies.registry.ModSounds;
 import com.totallyspies.effect.ModEffects;
 import com.totallyspies.network.ModNetworking;
 import net.minecraftforge.common.MinecraftForge;
@@ -34,6 +35,7 @@ public class TotallySpies {
         ModEntities.register(modEventBus);
         ModParticles.register(modEventBus);
         ModRecipeSerializers.register(modEventBus);
+        ModSounds.register(modEventBus);
         ModEffects.register(modEventBus);
 
         modEventBus.addListener(this::commonSetup);

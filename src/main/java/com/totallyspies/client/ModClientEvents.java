@@ -64,6 +64,7 @@ public final class ModClientEvents {
         event.registerLayerDefinition(ReversePolarisingHairclipModel.LAYER_LOCATION, ReversePolarisingHairclipModel::createLayer);
         event.registerLayerDefinition(SecondSkinModel.WIDE_LAYER, () -> SecondSkinModel.createLayer(false));
         event.registerLayerDefinition(SecondSkinModel.SLIM_LAYER, () -> SecondSkinModel.createLayer(true));
+        event.registerLayerDefinition(CompowderModel.LAYER_LOCATION, CompowderModel::createBodyLayer);
     }
 
     @SubscribeEvent
@@ -108,6 +109,7 @@ public final class ModClientEvents {
     public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(JetpackClientEvents.KEY_OPEN_BACKPACK);
         event.register(JetpackClientEvents.KEY_TOGGLE_FLIGHT);
+        event.register(CompowderClientEvents.KEY_OPEN_COMPOWDER);
     }
 
     @SubscribeEvent

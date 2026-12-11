@@ -7,7 +7,7 @@ import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetworking {
-    private static final String PROTOCOL_VERSION = "4";
+    private static final String PROTOCOL_VERSION = "5";
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(TotallySpies.MOD_ID, "main"))
             .networkProtocolVersion(() -> PROTOCOL_VERSION)
@@ -67,6 +67,24 @@ public final class ModNetworking {
                 .encoder(SyncJetpackStatePacket::encode)
                 .decoder(SyncJetpackStatePacket::decode)
                 .consumerMainThread(SyncJetpackStatePacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(SyncAgentDataPacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SyncAgentDataPacket::encode)
+                .decoder(SyncAgentDataPacket::decode)
+                .consumerMainThread(SyncAgentDataPacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(CompowderActionPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(CompowderActionPacket::encode)
+                .decoder(CompowderActionPacket::decode)
+                .consumerMainThread(CompowderActionPacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(WoohpTeleportPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(WoohpTeleportPacket::encode)
+                .decoder(WoohpTeleportPacket::decode)
+                .consumerMainThread(WoohpTeleportPacket::handle)
                 .add();
 
     }

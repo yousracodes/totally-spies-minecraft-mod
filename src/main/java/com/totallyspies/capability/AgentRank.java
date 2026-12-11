@@ -32,6 +32,12 @@ public enum AgentRank {
         return level;
     }
 
+    public AgentRank nextRank() {
+        AgentRank[] values = values();
+        int nextIndex = ordinal() + 1;
+        return nextIndex < values.length ? values[nextIndex] : null;
+    }
+
     public static AgentRank byXp(int xp) {
         AgentRank result = RECRUIT;
         for (AgentRank rank : values()) {

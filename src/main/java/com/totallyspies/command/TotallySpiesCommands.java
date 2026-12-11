@@ -12,7 +12,9 @@ import com.totallyspies.registry.ModEntities;
 import com.totallyspies.world.SecretBaseBuilder;
 import com.totallyspies.world.WoohpHeadquartersBuilder;
 import com.totallyspies.world.WoohpLandmarkGenerator;
+import com.totallyspies.world.WoohpTeleportService;
 import com.totallyspies.world.WoohpWorldData;
+import com.totallyspies.network.AgentDataSync;
 import net.minecraft.core.BlockPos;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -115,6 +117,7 @@ public final class TotallySpiesCommands {
                     + " | Level: " + agentData.getLevel()
                     + " | XP: " + agentData.getXp()
                     + " | Spy Credits: " + agentData.getSpyCredits()));
+            AgentDataSync.sync(player, agentData);
         });
         return amount;
     }
@@ -160,22 +163,7 @@ public final class TotallySpiesCommands {
 
     private static int teleportWoohp(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
-        ServerLevel overworld = player.getServer().getLevel(Level.OVERWORLD);
-        if (overworld == null) {
-            source.sendFailure(Component.literal("Overworld is not loaded."));
-            return 0;
-        }
-
-        Optional<BlockPos> headquarters = WoohpLandmarkGenerator.ensureGenerated(player.getServer());
-        if (headquarters.isEmpty()) {
-            source.sendFailure(Component.literal("WOOHP Headquarters is still locating a safe site. Try again shortly."));
-            return 0;
-        }
-
-        BlockPos pos = headquarters.get();
-        player.teleportTo(overworld, pos.getX() + 0.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D, player.getYRot(), player.getXRot());
-        source.sendSuccess(() -> Component.literal("Teleported to WOOHP Headquarters at " + formatPos(pos) + "."), true);
-        return 1;
+        return WoohpTeleportService.executeTeleport(player, false) ? 1 : 0;
     }
 
     private static String formatPos(BlockPos pos) {

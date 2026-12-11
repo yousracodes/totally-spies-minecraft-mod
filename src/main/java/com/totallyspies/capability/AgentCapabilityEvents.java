@@ -1,7 +1,8 @@
 package com.totallyspies.capability;
 
 import com.totallyspies.TotallySpies;
-import com.totallyspies.network.SpySuitSync;
+import com.totallyspies.mission.MissionService;
+import com.totallyspies.network.AgentDataSync;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -34,5 +35,31 @@ public final class AgentCapabilityEvents {
                 event.getEntity().getCapability(ModCapabilities.AGENT_DATA).ifPresent(newData -> newData.copyFrom(oldData))
         );
         event.getOriginal().invalidateCaps();
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            AgentDataHelper.get(serverPlayer).ifPresent(data -> {
+                if (!data.hasActiveMission() && MissionService.nextAvailableMission(data).isPresent()) {
+                    data.setPendingJerryCall(true);
+                }
+                AgentDataSync.sync(serverPlayer, data);
+            });
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            AgentDataSync.sync(serverPlayer);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            AgentDataSync.sync(serverPlayer);
+        }
     }
 }
