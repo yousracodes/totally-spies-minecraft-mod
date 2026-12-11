@@ -57,5 +57,17 @@ public final class ModNetworking {
                 .consumerMainThread(LaunchIronFistPacket::handle)
                 .add();
 
+        CHANNEL.messageBuilder(JetpackActionPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(JetpackActionPacket::encode)
+                .decoder(JetpackActionPacket::decode)
+                .consumerMainThread(JetpackActionPacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(SyncJetpackStatePacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SyncJetpackStatePacket::encode)
+                .decoder(SyncJetpackStatePacket::decode)
+                .consumerMainThread(SyncJetpackStatePacket::handle)
+                .add();
+
     }
 }

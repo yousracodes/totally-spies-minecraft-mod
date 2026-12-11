@@ -3,6 +3,7 @@ package com.totallyspies.registry;
 import com.totallyspies.TotallySpies;
 import com.totallyspies.block.FlashlightLightBlock;
 import com.totallyspies.block.FreezeSprayBlock;
+import com.totallyspies.block.JetpackBackpackBlock;
 import com.totallyspies.block.LaserLipstickBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Block;
@@ -54,6 +55,14 @@ public final class ModBlocks {
     public static final RegistryObject<Block> FREEZE_SPRAY = BLOCKS.register(
             "freeze_spray",
             () -> new FreezeSprayBlock(Block.Properties.copy(Blocks.FLOWER_POT).noOcclusion().strength(0.2F))
+    );
+
+    public static final RegistryObject<Block> JETPACK_BACKPACK = BLOCKS.register(
+            "jetpack_backpack",
+            () -> new JetpackBackpackBlock(Block.Properties.copy(Blocks.PINK_WOOL)
+                    .noOcclusion()
+                    .strength(0.6F)
+                    .noLootTable())
     );
 
     public static final RegistryObject<Block> FLASHLIGHT_LIGHT = BLOCKS.register(

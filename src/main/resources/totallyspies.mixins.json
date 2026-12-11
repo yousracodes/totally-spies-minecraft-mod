@@ -8,7 +8,8 @@
     "LivingEntityGoldenPetrificationMixin"
   ],
   "client": [
-    "client.LivingEntityRendererMixin"
+    "client.LivingEntityRendererMixin",
+    "client.JetpackPlayerModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

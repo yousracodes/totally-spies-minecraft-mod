@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "totallyspies:block/jetpack_backpack"
+    },
+    "facing=east": {
+      "model": "totallyspies:block/jetpack_backpack",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "totallyspies:block/jetpack_backpack",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "totallyspies:block/jetpack_backpack",
+      "y": 270
+    }
+  }
+}

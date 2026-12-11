@@ -1,6 +1,7 @@
 package com.totallyspies;
 
 import com.mojang.logging.LogUtils;
+import com.totallyspies.registry.ModBlockEntities;
 import com.totallyspies.registry.ModBlocks;
 import com.totallyspies.registry.ModCreativeModeTabs;
 import com.totallyspies.registry.ModEntities;
@@ -29,6 +30,7 @@ public class TotallySpies {
         ModItems.register(modEventBus);
         ModMenus.register(modEventBus);
         ModBlocks.register(modEventBus);
+        ModBlockEntities.register(modEventBus);
         ModEntities.register(modEventBus);
         ModParticles.register(modEventBus);
         ModRecipeSerializers.register(modEventBus);

@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.event.ModelEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.client.event.RegisterShadersEvent;
 import net.minecraftforge.client.event.RenderLivingEvent;
@@ -33,6 +34,7 @@ public final class ModClientEvents {
     public static void clientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             MenuScreens.register(ModMenus.HOVERBOARD.get(), HoverboardScreen::new);
+            MenuScreens.register(ModMenus.JETPACK.get(), JetpackScreen::new);
             ItemProperties.register(
                 ModItems.LASER_LIPSTICK.get(),
                 new ResourceLocation(TotallySpies.MOD_ID, "firing"),
@@ -45,6 +47,7 @@ public final class ModClientEvents {
     public static void registerReloadListeners(net.minecraftforge.client.event.RegisterClientReloadListenersEvent event) {
         event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) HoverboardModel::reload);
         event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) XRayGlassesModel::reload);
+        event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) JetpackModel::reload);
         event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)
                 resourceManager -> GoldenPetrificationRenderer.clearRenderTypeCache());
     }
@@ -97,7 +100,14 @@ public final class ModClientEvents {
             renderer.addLayer(new FlashlightRingRenderLayer(renderer));
             renderer.addLayer(new ReversePolarisingHairclipRenderLayer(renderer));
             renderer.addLayer(new SecondSkinRenderLayer(renderer));
+            renderer.addLayer(new JetpackRenderLayer(renderer));
         }
+    }
+
+    @SubscribeEvent
+    public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
+        event.register(JetpackClientEvents.KEY_OPEN_BACKPACK);
+        event.register(JetpackClientEvents.KEY_TOGGLE_FLIGHT);
     }
 
     @SubscribeEvent
