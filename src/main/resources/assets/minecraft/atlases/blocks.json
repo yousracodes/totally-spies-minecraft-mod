@@ -4,6 +4,11 @@
       "type": "minecraft:single",
       "resource": "totallyspies:entity/hoverboard",
       "sprite": "totallyspies:entity/hoverboard"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "totallyspies:entity/compowder_3d",
+      "sprite": "totallyspies:entity/compowder_3d"
     }
   ]
 }

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "totallyspies:block/woohp_glass"
+  },
+  "render_type": "translucent"
+}

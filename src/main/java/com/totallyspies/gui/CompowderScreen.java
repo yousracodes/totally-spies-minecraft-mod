@@ -2,20 +2,36 @@ package com.totallyspies.gui;
 
 import com.totallyspies.capability.AgentRank;
 import com.totallyspies.client.ClientAgentData;
+import com.totallyspies.client.ClientCommsData;
+import com.totallyspies.client.ClientCustomOutfitManager;
 import com.totallyspies.client.ClientSpySuitData;
+import com.totallyspies.client.ClientTrackerData;
 import com.totallyspies.mission.Mission;
 import com.totallyspies.mission.MissionRegistry;
 import com.totallyspies.network.CompowderActionPacket;
 import com.totallyspies.network.ModNetworking;
+import com.totallyspies.network.SendCompowderMessagePacket;
 import com.totallyspies.network.SetSpySuitPacket;
+import com.totallyspies.network.TrackerActionPacket;
 import com.totallyspies.network.WoohpTeleportPacket;
+import com.totallyspies.spy.CustomOutfitSlot;
+import com.totallyspies.spy.OutfitColor;
+import com.totallyspies.spy.OutfitHeadwear;
+import com.totallyspies.spy.OutfitOuterwear;
+import com.totallyspies.spy.SpyOutfit;
 import com.totallyspies.spy.SpySuit;
+import com.totallyspies.tracker.TrackerEntry;
+import com.totallyspies.tracker.TrackerKind;
+import com.totallyspies.tracker.TrackerStatus;
 import com.totallyspies.world.WoohpTeleportService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -31,12 +47,15 @@ import net.minecraft.world.phys.AABB;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public class CompowderScreen extends Screen {
     private static final Component TITLE = Component.literal("COMPowder OS v3.0");
     private static final ResourceLocation COMPOWDER_TEXTURE = new ResourceLocation("totallyspies", "textures/gui/compowder.png");
+    private static final ResourceLocation JERRY_SKIN_TEXTURE = new ResourceLocation("totallyspies", "textures/entity/jerry.png");
     private static final int VIRTUAL_SIZE = 2000;
     private static final int TEXTURE_PIXEL_SIZE = 512;
 
@@ -63,8 +82,15 @@ public class CompowderScreen extends Screen {
     private int guiSize;
 
     private App selectedApp = App.HOME;
-    private SpySuit selectedSpySuit = SpySuit.NONE;
+    private SpyOutfit selectedOutfit = SpyOutfit.EMPTY;
+    private WardrobeTab wardrobeTab = WardrobeTab.SUIT;
+    private int presetPage = 0;
     private int radarRangeIndex = 1;
+    private int commsTargetIndex = 0;
+    private int commsListPage = 0;
+    private String commsInput = "";
+    private int trackerPage = 0;
+    private long lastTrackerSyncMs = 0L;
     private long openedAtMs;
 
     // 3D Spy Suit drag-to-rotate state
@@ -74,6 +100,16 @@ public class CompowderScreen extends Screen {
 
     // Dynamic in-screen clickable buttons rebuilt each frame
     private final List<ScreenButton> activeButtons = new ArrayList<>();
+
+    // Cached radar entity scan (refreshed every 10 ticks instead of every render frame)
+    private long lastRadarScanTick = -100L;
+    private int lastRadarRange = -1;
+    private List<Entity> cachedRadarEntities = List.of();
+
+    // Cached sorted online player list for Comms tab
+    private long lastRecipientsScanTick = -100L;
+    private int lastOnlinePlayerCount = -1;
+    private List<PlayerInfo> cachedOnlineRecipients = List.of();
 
     public CompowderScreen() {
         super(TITLE);
@@ -85,11 +121,13 @@ public class CompowderScreen extends Screen {
         openedAtMs = System.currentTimeMillis();
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
-            selectedSpySuit = ClientSpySuitData.get(player.getUUID());
+            selectedOutfit = ClientSpySuitData.getOutfit(player.getUUID());
         }
-        if (ClientAgentData.hasPendingJerryCall()) {
+        if (ClientAgentData.isSpyAgentEnabled() && ClientAgentData.hasPendingJerryCall()) {
             selectedApp = App.JERRY_CALL;
         }
+        lastTrackerSyncMs = System.currentTimeMillis();
+        ModNetworking.CHANNEL.sendToServer(TrackerActionPacket.requestSync());
     }
 
     @Override
@@ -123,8 +161,10 @@ public class CompowderScreen extends Screen {
         SpySuit activeSuit = player != null ? ClientSpySuitData.get(player.getUUID()) : SpySuit.NONE;
         int themeRgb = ClientAgentData.getCompowderTheme().resolveRgb(activeSuit);
         int accent = 0xAA000000 | themeRgb;
-        graphics.fill(x(SCREEN_LEFT), y(SCREEN_TOP - 6), x(SCREEN_RIGHT), y(SCREEN_TOP), accent);
-        graphics.fill(x(SCREEN_LEFT), y(896), x(SCREEN_RIGHT), y(902), accent);
+        graphics.drawManaged(() -> {
+            graphics.fill(x(SCREEN_LEFT), y(SCREEN_TOP - 6), x(SCREEN_RIGHT), y(SCREEN_TOP), accent);
+            graphics.fill(x(SCREEN_LEFT), y(896), x(SCREEN_RIGHT), y(902), accent);
+        });
     }
 
     private void renderScanlines(GuiGraphics graphics) {
@@ -133,9 +173,11 @@ public class CompowderScreen extends Screen {
         int top = y(SCREEN_TOP);
         int bottom = y(SCREEN_BOTTOM);
         int step = Math.max(3, scaled(20));
-        for (int py = top; py < bottom; py += step) {
-            graphics.fill(left, py, right, py + 1, 0x18000824);
-        }
+        graphics.drawManaged(() -> {
+            for (int py = top; py < bottom; py += step) {
+                graphics.fill(left, py, right, py + 1, 0x18000824);
+            }
+        });
     }
 
     private void renderStatusBar(GuiGraphics graphics) {
@@ -143,23 +185,26 @@ public class CompowderScreen extends Screen {
         int barTop = y(844);
         int barRight = x(SCREEN_RIGHT);
         int barBottom = y(896);
-        graphics.fill(barLeft, barTop, barRight, barBottom, 0xAA06105A);
-
-        // Live signal bars
         int sigX = x(SCREEN_LEFT + 18);
         int sigBaseY = y(884);
-        for (int i = 0; i < 3; i++) {
-            int h = scaled(10 + i * 8);
-            int w = scaled(8);
-            graphics.fill(sigX + i * scaled(12), sigBaseY - h, sigX + i * scaled(12) + w, sigBaseY, TEXT_GREEN);
-        }
+        int sigStep = scaled(12);
+        int sigW = scaled(8);
+        graphics.drawManaged(() -> {
+            graphics.fill(barLeft, barTop, barRight, barBottom, 0xAA06105A);
+            // Live signal bars
+            for (int i = 0; i < 3; i++) {
+                int h = scaled(10 + i * 8);
+                graphics.fill(sigX + i * sigStep, sigBaseY - h, sigX + i * sigStep + sigW, sigBaseY, TEXT_GREEN);
+            }
+        });
 
         drawFittedString(graphics, "WOOHP OS", x(SCREEN_LEFT + 62), scaled(340), y(858), TEXT_GREEN, 0.72F, true);
 
-        // In-game clock + mute indicator
+        // In-game clock + vacation/mute indicator
         String clock = formatMinecraftTime();
+        String dutyTag = ClientAgentData.isSpyAgentEnabled() ? "" : " [VAC]";
         String muteTag = ClientAgentData.isAlertsMuted() ? " [MUTE]" : "";
-        String rightText = clock + muteTag;
+        String rightText = clock + dutyTag + muteTag;
         float rightScale = fittedScale(rightText, scaled(340), 0.72F);
         int rightW = Math.round(font.width(rightText) * rightScale);
         drawRawScaledString(graphics, rightText, x(SCREEN_RIGHT - 18) - rightW, y(858), TEXT_SOFT, rightScale, true);
@@ -184,6 +229,8 @@ public class CompowderScreen extends Screen {
             case PROFILE -> renderProfileApp(graphics);
             case SPY_SUIT -> renderSpySuitApp(graphics, mouseX, mouseY);
             case JERRY_CALL -> renderJerryCallApp(graphics, partialTick);
+            case COMMS -> renderCommsApp(graphics);
+            case TRACKERS -> renderTrackersApp(graphics);
             default -> renderHomeApp(graphics);
         }
     }
@@ -193,12 +240,24 @@ public class CompowderScreen extends Screen {
         int left = x(CONTENT_LEFT);
         int maxW = scaled(CONTENT_WIDTH);
         int top = y(SCREEN_TOP + 18);
-        drawFittedString(graphics, "COMPOWDER OS v3.0", left, maxW, top, TEXT_GREEN, 0.92F, true);
+        drawFittedString(graphics, "COMPOWDER OS v3.0", left, scaled(490), top, TEXT_GREEN, 0.92F, true);
+
+        boolean onDuty = ClientAgentData.isSpyAgentEnabled();
+        addButton(new TextureArea(1125, 360, 260, 56),
+                onDuty ? "DUTY: ON" : "VACATION",
+                onDuty ? 0xCC1E8A44 : 0xCC9E6B1A,
+                TEXT_MAIN,
+                () -> {
+                    boolean nextDuty = !ClientAgentData.isSpyAgentEnabled();
+                    playUiBeep(nextDuty ? 1.55F : 0.85F);
+                    ClientAgentData.setSpyAgentEnabledLocal(nextDuty);
+                    ModNetworking.CHANNEL.sendToServer(new CompowderActionPacket(CompowderActionPacket.Action.TOGGLE_SPY_DUTY));
+                });
 
         // Animated typewriter boot lines (~0.45s total)
         float elapsedSec = (System.currentTimeMillis() - openedAtMs) / 1000.0F;
         String[] bootLines = {
-                "> Uplink: WOOHP Secure [OK]",
+                onDuty ? "> Status: Spy Agent [ON DUTY]" : "> Status: VACATION [Missions Paused]",
                 "> Rank: " + ClientAgentData.getRank().getDisplayName() + " (Lv." + ClientAgentData.getLevel() + ")",
                 "> Credits: " + ClientAgentData.getSpyCredits(),
                 "> Mission: " + getActiveMissionTitleShort()
@@ -208,13 +267,16 @@ public class CompowderScreen extends Screen {
             float lineProgress = Mth.clamp((elapsedSec - i * 0.09F) / 0.14F, 0.0F, 1.0F);
             int chars = Math.round(bootLines[i].length() * lineProgress);
             if (chars > 0) {
-                int color = i == 0 ? TEXT_GREEN : TEXT_MAIN;
+                int color = i == 0 ? (onDuty ? TEXT_GREEN : TEXT_WARNING) : TEXT_MAIN;
                 drawFittedString(graphics, bootLines[i].substring(0, chars), left, maxW,
                         top + scaled(62 + i * 50), color, 0.76F, true);
             }
         }
 
-        if (ClientAgentData.hasPendingJerryCall()) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        boolean inWoohp = player != null && WoohpTeleportService.isAtWoohpHq(player, ClientAgentData.getWoohpHqPos());
+
+        if (onDuty && ClientAgentData.hasPendingJerryCall()) {
             boolean pulse = ((System.currentTimeMillis() / 350L) % 2L) == 0L;
             graphics.fill(x(CONTENT_LEFT), y(638), x(CONTENT_LEFT + CONTENT_WIDTH), y(706), pulse ? 0x88155E2A : 0x660E3B1C);
             drawCenteredFittedString(graphics, "INCOMING CALL FROM JERRY!", x(1000), maxW - scaled(20), y(656), TEXT_GREEN, 0.74F, true);
@@ -222,6 +284,9 @@ public class CompowderScreen extends Screen {
                 playUiBeep(1.5F);
                 selectedApp = App.JERRY_CALL;
             });
+        } else if (inWoohp) {
+            drawCenteredFittedString(graphics, "AT WOOHP HEADQUARTERS", x(1000), maxW, y(664), TEXT_CYAN, 0.70F, true);
+            addButton(new TextureArea(770, 720, 460, 78), "RETURN TO FIELD", 0xCC1B7E9E, TEXT_MAIN, this::triggerWoohpTeleport);
         } else {
             drawCenteredFittedString(graphics, "[1-5] Apps | [J] Jerry | [Esc] Close", x(1000), maxW, y(772), TEXT_SOFT, 0.64F, true);
         }
@@ -281,6 +346,19 @@ public class CompowderScreen extends Screen {
         }
 
         // No active mission
+        if (!ClientAgentData.isSpyAgentEnabled()) {
+            drawFittedString(graphics, "VACATION MODE ACTIVE", left, maxW, top + scaled(68), TEXT_WARNING, 0.82F, true);
+            drawFittedString(graphics, "Missions & surprise WOOHPing are paused.", left, maxW, top + scaled(124), TEXT_SOFT, 0.70F, true);
+            drawFittedString(graphics, "Return to duty whenever you're ready!", left, maxW, top + scaled(176), TEXT_MAIN, 0.70F, true);
+
+            addButton(new TextureArea(730, 720, 540, 86), "GO ON DUTY", 0xCC1E8A44, TEXT_MAIN, () -> {
+                playUiBeep(1.55F);
+                ClientAgentData.setSpyAgentEnabledLocal(true);
+                ModNetworking.CHANNEL.sendToServer(new CompowderActionPacket(CompowderActionPacket.Action.TOGGLE_SPY_DUTY));
+            });
+            return;
+        }
+
         drawFittedString(graphics, "No active mission assigned.", left, maxW, top + scaled(68), TEXT_SOFT, 0.78F, true);
         int done = ClientAgentData.getCompletedMissions().size();
         int total = MissionRegistry.all().size();
@@ -297,88 +375,110 @@ public class CompowderScreen extends Screen {
     }
 
     private void renderRadarApp(GuiGraphics graphics, float partialTick) {
-        graphics.fill(x(SCREEN_LEFT), y(SCREEN_TOP), x(SCREEN_RIGHT), y(SCREEN_BOTTOM), 0x88021226);
         int left = x(CONTENT_LEFT);
         int top = y(SCREEN_TOP + 16);
         int range = RADAR_RANGES[radarRangeIndex];
-        drawFittedString(graphics, "SPY RADAR", left, scaled(360), top, TEXT_GREEN, 0.84F, true);
 
         int cx = x(1000);
         int cy = y(595);
         int radius = scaled(195);
 
-        // Concentric radar rings
-        drawCircleOutline(graphics, cx, cy, radius, 0xAA2BFF8A);
-        drawCircleOutline(graphics, cx, cy, (int) (radius * 0.66F), 0x552BFF8A);
-        drawCircleOutline(graphics, cx, cy, (int) (radius * 0.33F), 0x442BFF8A);
-
-        // Crosshairs
-        graphics.fill(cx - radius, cy, cx + radius, cy + 1, 0x442BFF8A);
-        graphics.fill(cx, cy - radius, cx + 1, cy + radius, 0x442BFF8A);
-
-        // Rotating sweep beam
         Minecraft mc = Minecraft.getInstance();
         float timeSec = mc.level != null ? (mc.level.getGameTime() + partialTick) / 20.0F : 0.0F;
         double sweepAngle = (timeSec * 2.4D) % (Math.PI * 2.0D);
-        for (int step = 0; step < 5; step++) {
-            double a = sweepAngle - step * 0.09D;
-            int alpha = 150 - step * 28;
-            drawRadarRay(graphics, cx, cy, radius, a, (alpha << 24) | 0x38FF9C);
-        }
 
-        // Player center marker
-        graphics.fill(cx - 2, cy - 2, cx + 3, cy + 3, 0xFFFFFFFF);
-        drawCenteredFittedString(graphics, "N", cx, scaled(60), cy - radius - scaled(26), TEXT_CYAN, 0.58F, true);
-
-        int hostileCount = 0;
         LocalPlayer player = mc.player;
         if (player != null && mc.level != null) {
-            float yawRad = (float) Math.toRadians(player.getYRot());
-            double cos = Math.cos(yawRad);
-            double sin = Math.sin(yawRad);
-
-            AABB box = player.getBoundingBox().inflate(range);
-            for (Entity entity : mc.level.getEntities(player, box)) {
-                int blipColor;
-                if (entity instanceof Enemy) {
-                    blipColor = 0xFFFF4B5C;
-                    hostileCount++;
-                } else if (entity instanceof Player) {
-                    blipColor = 0xFF5BFF7F;
-                } else if (entity instanceof AbstractVillager) {
-                    blipColor = 0xFFE07BFF;
-                } else {
-                    continue;
-                }
-
-                double dx = entity.getX() - player.getX();
-                double dz = entity.getZ() - player.getZ();
-                double rx = (-dx * cos - dz * sin) / range;
-                double ry = (-dx * sin + dz * cos) / range;
-                if (rx * rx + ry * ry > 0.96D) {
-                    continue;
-                }
-                int bx = cx + (int) Math.round(rx * radius);
-                int by = cy + (int) Math.round(ry * radius);
-                graphics.fill(bx - 2, by - 2, bx + 2, by + 2, blipColor);
-            }
-
-            BlockPos hq = ClientAgentData.getWoohpHqPos();
-            if (hq != null) {
-                double dx = (hq.getX() + 0.5D) - player.getX();
-                double dz = (hq.getZ() + 0.5D) - player.getZ();
-                double rx = (-dx * cos - dz * sin) / range;
-                double ry = (-dx * sin + dz * cos) / range;
-                double len = Math.hypot(rx, ry);
-                if (len > 0.96D) {
-                    rx = (rx / len) * 0.96D;
-                    ry = (ry / len) * 0.96D;
-                }
-                int hx = cx + (int) Math.round(rx * radius);
-                int hy = cy + (int) Math.round(ry * radius);
-                graphics.fill(hx - 3, hy - 3, hx + 3, hy + 3, 0xFF4BE8FF);
+            long gameTick = mc.level.getGameTime();
+            if (gameTick - lastRadarScanTick >= 10L || lastRadarRange != range) {
+                AABB box = player.getBoundingBox().inflate(range);
+                cachedRadarEntities = mc.level.getEntities(player, box,
+                        e -> e instanceof Enemy || e instanceof Player || e instanceof AbstractVillager);
+                lastRadarScanTick = gameTick;
+                lastRadarRange = range;
             }
         }
+
+        final int[] hostileCountBox = {0};
+        // Batch all radar primitives (background, rings, crosshairs, sweep rays, blips) into a single draw call
+        graphics.drawManaged(() -> {
+            graphics.fill(x(SCREEN_LEFT), y(SCREEN_TOP), x(SCREEN_RIGHT), y(SCREEN_BOTTOM), 0x88021226);
+
+            // Concentric radar rings
+            drawCircleOutline(graphics, cx, cy, radius, 0xAA2BFF8A);
+            drawCircleOutline(graphics, cx, cy, (int) (radius * 0.66F), 0x552BFF8A);
+            drawCircleOutline(graphics, cx, cy, (int) (radius * 0.33F), 0x442BFF8A);
+
+            // Crosshairs
+            graphics.fill(cx - radius, cy, cx + radius, cy + 1, 0x442BFF8A);
+            graphics.fill(cx, cy - radius, cx + 1, cy + radius, 0x442BFF8A);
+
+            // Rotating sweep beam
+            for (int step = 0; step < 5; step++) {
+                double a = sweepAngle - step * 0.09D;
+                int alpha = 150 - step * 28;
+                drawRadarRay(graphics, cx, cy, radius, a, (alpha << 24) | 0x38FF9C);
+            }
+
+            // Player center marker
+            graphics.fill(cx - 2, cy - 2, cx + 3, cy + 3, 0xFFFFFFFF);
+
+            if (player != null && mc.level != null) {
+                float yawRad = (float) Math.toRadians(player.getYRot());
+                double cos = Math.cos(yawRad);
+                double sin = Math.sin(yawRad);
+
+                int hostiles = 0;
+                for (Entity entity : cachedRadarEntities) {
+                    if (entity.isRemoved()) {
+                        continue;
+                    }
+                    int blipColor;
+                    if (entity instanceof Enemy) {
+                        blipColor = 0xFFFF4B5C;
+                        hostiles++;
+                    } else if (entity instanceof Player) {
+                        blipColor = 0xFF5BFF7F;
+                    } else if (entity instanceof AbstractVillager) {
+                        blipColor = 0xFFE07BFF;
+                    } else {
+                        continue;
+                    }
+
+                    double dx = entity.getX() - player.getX();
+                    double dz = entity.getZ() - player.getZ();
+                    double rx = (-dx * cos - dz * sin) / range;
+                    double ry = (-dx * sin + dz * cos) / range;
+                    if (rx * rx + ry * ry > 0.96D) {
+                        continue;
+                    }
+                    int bx = cx + (int) Math.round(rx * radius);
+                    int by = cy + (int) Math.round(ry * radius);
+                    graphics.fill(bx - 2, by - 2, bx + 2, by + 2, blipColor);
+                }
+                hostileCountBox[0] = hostiles;
+
+                BlockPos hq = ClientAgentData.getWoohpHqPos();
+                if (hq != null) {
+                    double dx = (hq.getX() + 0.5D) - player.getX();
+                    double dz = (hq.getZ() + 0.5D) - player.getZ();
+                    double rx = (-dx * cos - dz * sin) / range;
+                    double ry = (-dx * sin + dz * cos) / range;
+                    double len = Math.hypot(rx, ry);
+                    if (len > 0.96D) {
+                        rx = (rx / len) * 0.96D;
+                        ry = (ry / len) * 0.96D;
+                    }
+                    int hx = cx + (int) Math.round(rx * radius);
+                    int hy = cy + (int) Math.round(ry * radius);
+                    graphics.fill(hx - 3, hy - 3, hx + 3, hy + 3, 0xFF4BE8FF);
+                }
+            }
+        });
+
+        int hostileCount = hostileCountBox[0];
+        drawFittedString(graphics, "SPY RADAR", left, scaled(360), top, TEXT_GREEN, 0.84F, true);
+        drawCenteredFittedString(graphics, "N", cx, scaled(60), cy - radius - scaled(26), TEXT_CYAN, 0.58F, true);
 
         // Compact legend strictly inside bottom-left
         drawFittedString(graphics, "Hostiles: " + hostileCount, left, scaled(260), y(734),
@@ -442,23 +542,26 @@ public class CompowderScreen extends Screen {
         graphics.fill(x(SCREEN_LEFT), y(SCREEN_TOP), x(SCREEN_RIGHT), y(SCREEN_BOTTOM), 0x77000630);
         int left = x(CONTENT_LEFT);
         int top = y(SCREEN_TOP + 16);
-        drawFittedString(graphics, "SPY SUIT", left, scaled(400), top, TEXT_WARNING, 0.88F, true);
+        drawFittedString(graphics, "WARDROBE", left, scaled(145), top, TEXT_WARNING, 0.80F, true);
 
-        boolean leftHover = TextureArea.SPY_SUIT_LEFT_ARROW.contains(this, mouseX, mouseY);
-        boolean rightHover = TextureArea.SPY_SUIT_RIGHT_ARROW.contains(this, mouseX, mouseY);
-        if (leftHover) {
-            TextureArea.SPY_SUIT_LEFT_ARROW.fill(this, graphics, 0x33FFFFFF);
-        }
-        if (rightHover) {
-            TextureArea.SPY_SUIT_RIGHT_ARROW.fill(this, graphics, 0x33FFFFFF);
-        }
-        drawCenteredFittedString(graphics, "<", TextureArea.SPY_SUIT_LEFT_ARROW.centerX(this), scaled(100),
-                TextureArea.SPY_SUIT_LEFT_ARROW.y(this) + scaled(40), leftHover ? TEXT_WARNING : TEXT_SOFT, 1.4F, true);
-        drawCenteredFittedString(graphics, ">", TextureArea.SPY_SUIT_RIGHT_ARROW.centerX(this), scaled(100),
-                TextureArea.SPY_SUIT_RIGHT_ARROW.y(this) + scaled(40), rightHover ? TEXT_WARNING : TEXT_SOFT, 1.4F, true);
+        // Sub-tabs: SUIT | LAYERS | STYLE | CUSTOM | PRESETS
+        addTabButton(new TextureArea(768, 360, 118, 44), "SUIT", wardrobeTab == WardrobeTab.SUIT, () -> wardrobeTab = WardrobeTab.SUIT);
+        addTabButton(new TextureArea(892, 360, 118, 44), "LAYERS", wardrobeTab == WardrobeTab.LAYERS, () -> wardrobeTab = WardrobeTab.LAYERS);
+        addTabButton(new TextureArea(1016, 360, 118, 44), "STYLE", wardrobeTab == WardrobeTab.STYLE, () -> wardrobeTab = WardrobeTab.STYLE);
+        addTabButton(new TextureArea(1140, 360, 118, 44), "CUSTOM", wardrobeTab == WardrobeTab.CUSTOM, () -> {
+            ClientCustomOutfitManager.ensureLoaded();
+            wardrobeTab = WardrobeTab.CUSTOM;
+        });
+        addTabButton(new TextureArea(1264, 360, 121, 44), "PRESETS", wardrobeTab == WardrobeTab.PRESETS, () -> wardrobeTab = WardrobeTab.PRESETS);
+
+        // Left Hologram Pedestal + Live 3D Draggable Preview
+        graphics.fill(x(618), y(416), x(906), y(762), 0x55061542);
+        int holoAccent = 0xAA000000 | selectedOutfit.resolveHologramRgb();
+        graphics.fill(x(618), y(756), x(906), y(762), holoAccent);
+        graphics.fill(x(650), y(746), x(874), y(752), 0x66000000 | selectedOutfit.resolveHologramRgb());
 
         LocalPlayer player = Minecraft.getInstance().player;
-        SpySuit equipped = player != null ? ClientSpySuitData.get(player.getUUID()) : SpySuit.NONE;
+        SpyOutfit equipped = player != null ? ClientSpySuitData.getOutfit(player.getUUID()) : SpyOutfit.EMPTY;
 
         if (player != null) {
             float oldBodyRot = player.yBodyRot;
@@ -467,7 +570,7 @@ public class CompowderScreen extends Screen {
             float oldHeadRotO = player.yHeadRotO;
             float oldBodyRotO = player.yBodyRotO;
 
-            ClientSpySuitData.setPreviewSuit(selectedSpySuit);
+            ClientSpySuitData.setPreviewOutfit(selectedOutfit);
             if (Math.abs(suitPreviewYawOffset) > 0.01F) {
                 float rot = 180.0F + suitPreviewYawOffset;
                 player.yBodyRot = rot;
@@ -476,10 +579,10 @@ public class CompowderScreen extends Screen {
                 player.yHeadRot = rot;
                 player.yHeadRotO = rot;
                 InventoryScreen.renderEntityInInventoryFollowsMouse(
-                        graphics, x(1000), y(695), scaled(195), 0.0F, 0.0F, player);
+                        graphics, x(762), y(730), scaled(168), 0.0F, 0.0F, player);
             } else {
                 InventoryScreen.renderEntityInInventoryFollowsMouse(
-                        graphics, x(1000), y(695), scaled(195), x(1000) - mouseX, y(545) - mouseY, player);
+                        graphics, x(762), y(730), scaled(168), x(762) - mouseX, y(585) - mouseY, player);
             }
             ClientSpySuitData.clearPreviewSuit();
 
@@ -490,17 +593,273 @@ public class CompowderScreen extends Screen {
             player.yHeadRotO = oldHeadRotO;
         }
 
-        drawCenteredFittedString(graphics, selectedSpySuit.getDisplayName(), x(1000), scaled(CONTENT_WIDTH), y(708), TEXT_MAIN, 0.78F, true);
-        drawCenteredFittedString(graphics, getSuitTagline(selectedSpySuit), x(1000), scaled(CONTENT_WIDTH), y(740), TEXT_SOFT, 0.62F, true);
+        drawCenteredFittedString(graphics, "Drag to rotate", x(762), scaled(270), y(776), TEXT_SOFT, 0.56F, true);
+        if (selectedOutfit.hideArmor()) {
+            drawCenteredFittedString(graphics, "[Armor Hidden]", x(762), scaled(270), y(802), TEXT_CYAN, 0.54F, true);
+        }
 
-        boolean isAlreadyEquipped = selectedSpySuit == equipped;
-        String btnLabel = isAlreadyEquipped ? "EQUIPPED" : (selectedSpySuit == SpySuit.NONE ? "REMOVE SUIT" : "EQUIP SUIT");
+        // Right Panel: Tab-specific controls
+        switch (wardrobeTab) {
+            case SUIT -> renderWardrobeSuitTab(graphics);
+            case LAYERS -> renderWardrobeLayersTab(graphics);
+            case STYLE -> renderWardrobeStyleTab(graphics);
+            case CUSTOM -> renderWardrobeCustomTab(graphics);
+            case PRESETS -> renderWardrobePresetsTab(graphics);
+        }
+
+        // Bottom Action Buttons: EQUIP OUTFIT + CLEAR
+        boolean isAlreadyEquipped = selectedOutfit.equals(equipped);
+        String btnLabel = isAlreadyEquipped ? "EQUIPPED" : (selectedOutfit.hasAnyVisualLayer() ? "EQUIP OUTFIT" : "REMOVE OUTFIT");
         int btnColor = isAlreadyEquipped ? 0x883A4A68 : 0xCC228C4C;
-        addButton(new TextureArea(810, 772, 380, 56), btnLabel, btnColor, TEXT_MAIN, () -> {
+        addButton(new TextureArea(922, 772, 315, 54), btnLabel, btnColor, TEXT_MAIN, () -> {
             if (!isAlreadyEquipped) {
-                equipSelectedSpySuit();
+                equipSelectedOutfit();
             }
         });
+        addButton(new TextureArea(1247, 772, 138, 54), "CLEAR", 0xAA6E3648, TEXT_MAIN, () -> {
+            playUiBeep(0.9F);
+            updateDraftOutfit(SpyOutfit.EMPTY);
+        });
+    }
+
+    private void addTabButton(TextureArea area, String label, boolean active, Runnable onClick) {
+        int bg = active ? 0xCC2D6AC4 : 0x8815234E;
+        int txt = active ? TEXT_WARNING : TEXT_SOFT;
+        addButton(area, label, bg, txt, () -> {
+            playUiBeep(1.3F);
+            onClick.run();
+        });
+    }
+
+    private void renderWardrobeSuitTab(GuiGraphics graphics) {
+        int rx = x(926);
+        int rw = scaled(456);
+        drawFittedString(graphics, "BASE SPY SUIT", rx, rw, y(424), TEXT_CYAN, 0.70F, true);
+
+        addButton(new TextureArea(922, 466, 74, 62), "<", 0xAA203670, TEXT_WARNING, () -> {
+            playUiBeep(1.15F);
+            updateDraftOutfit(selectedOutfit.withBaseSuit(selectedOutfit.baseSuit().previousForGui()));
+        });
+        graphics.fill(x(1002), y(466), x(1305), y(528), 0x77091746);
+        drawCenteredFittedString(graphics, selectedOutfit.baseSuit().getDisplayName(), x(1153), scaled(286), y(486), TEXT_MAIN, 0.72F, true);
+        addButton(new TextureArea(1311, 466, 74, 62), ">", 0xAA203670, TEXT_WARNING, () -> {
+            playUiBeep(1.3F);
+            updateDraftOutfit(selectedOutfit.withBaseSuit(selectedOutfit.baseSuit().nextForGui()));
+        });
+
+        drawFittedString(graphics, getSuitTagline(selectedOutfit.baseSuit()), rx, rw, y(546), TEXT_SOFT, 0.62F, true);
+
+        graphics.fill(x(922), y(596), x(1385), y(752), 0x55061542);
+        drawFittedString(graphics, "ACTIVE LAYERS", x(936), scaled(430), y(608), TEXT_WARNING, 0.62F, true);
+        drawFittedString(graphics, "Outer: " + selectedOutfit.outerwear().getDisplayName(), x(936), scaled(430), y(646), TEXT_MAIN, 0.62F, true);
+        drawFittedString(graphics, "Head:  " + selectedOutfit.headwear().getDisplayName(), x(936), scaled(430), y(680), TEXT_MAIN, 0.62F, true);
+        drawFittedString(graphics, "Tint:  " + selectedOutfit.accentColor().getDisplayName(), x(936), scaled(430), y(714), TEXT_CYAN, 0.62F, true);
+    }
+
+    private void renderWardrobeLayersTab(GuiGraphics graphics) {
+        int rx = x(926);
+        int rw = scaled(456);
+
+        drawFittedString(graphics, "OUTERWEAR LAYER (3D)", rx, rw, y(424), TEXT_CYAN, 0.68F, true);
+        addButton(new TextureArea(922, 466, 74, 62), "<", 0xAA203670, TEXT_WARNING, () -> {
+            playUiBeep(1.15F);
+            updateDraftOutfit(selectedOutfit.withOuterwear(selectedOutfit.outerwear().previous()));
+        });
+        graphics.fill(x(1002), y(466), x(1305), y(528), 0x77091746);
+        drawCenteredFittedString(graphics, selectedOutfit.outerwear().getDisplayName(), x(1153), scaled(286), y(486), TEXT_MAIN, 0.72F, true);
+        addButton(new TextureArea(1311, 466, 74, 62), ">", 0xAA203670, TEXT_WARNING, () -> {
+            playUiBeep(1.3F);
+            updateDraftOutfit(selectedOutfit.withOuterwear(selectedOutfit.outerwear().next()));
+        });
+
+        drawFittedString(graphics, "HEADWEAR & ACCESSORIES", rx, rw, y(568), TEXT_CYAN, 0.68F, true);
+        addButton(new TextureArea(922, 610, 74, 62), "<", 0xAA203670, TEXT_WARNING, () -> {
+            playUiBeep(1.15F);
+            updateDraftOutfit(selectedOutfit.withHeadwear(selectedOutfit.headwear().previous()));
+        });
+        graphics.fill(x(1002), y(610), x(1305), y(672), 0x77091746);
+        drawCenteredFittedString(graphics, selectedOutfit.headwear().getDisplayName(), x(1153), scaled(286), y(630), TEXT_MAIN, 0.72F, true);
+        addButton(new TextureArea(1311, 610, 74, 62), ">", 0xAA203670, TEXT_WARNING, () -> {
+            playUiBeep(1.3F);
+            updateDraftOutfit(selectedOutfit.withHeadwear(selectedOutfit.headwear().next()));
+        });
+
+        drawFittedString(graphics, "Tip: Cyber Jacket, Parka & Beret take Tint!", rx, rw, y(706), TEXT_SOFT, 0.56F, true);
+    }
+
+    private void renderWardrobeStyleTab(GuiGraphics graphics) {
+        int rx = x(926);
+        int rw = scaled(456);
+        drawFittedString(graphics, "COLOR TINT & HOLO BEAM: " + selectedOutfit.accentColor().getDisplayName(), rx, rw, y(424), TEXT_CYAN, 0.64F, true);
+
+        OutfitColor[] colors = OutfitColor.values();
+        int cols = 3;
+        int cellW = 148;
+        int cellH = 54;
+        int gapX = 9;
+        int gapY = 10;
+        for (int i = 0; i < colors.length; i++) {
+            OutfitColor color = colors[i];
+            int col = i % cols;
+            int row = i / cols;
+            int bx = 922 + col * (cellW + gapX);
+            int by = 466 + row * (cellH + gapY);
+            boolean active = selectedOutfit.accentColor() == color;
+            int swatchBg = 0xCC000000 | color.getBeamRgb();
+            int labelColor = color == OutfitColor.PEARL || color == OutfitColor.ALEX_GOLD || color == OutfitColor.CYBER_CYAN
+                    ? 0xFF101830 : TEXT_MAIN;
+            String label = active ? "[" + color.getDisplayName() + "]" : color.getDisplayName();
+            addButton(new TextureArea(bx, by, cellW, cellH), label, swatchBg, labelColor, () -> {
+                playUiBeep(1.45F);
+                updateDraftOutfit(selectedOutfit.withAccentColor(color));
+            });
+        }
+
+        boolean hideArmor = selectedOutfit.hideArmor();
+        addButton(new TextureArea(922, 676, 463, 62),
+                hideArmor ? "HIDE VANILLA ARMOR: ON" : "HIDE VANILLA ARMOR: OFF",
+                hideArmor ? 0xCC1E8A44 : 0xAA3A4A68,
+                TEXT_MAIN,
+                () -> {
+                    playUiBeep(hideArmor ? 0.9F : 1.5F);
+                    updateDraftOutfit(selectedOutfit.withHideArmor(!hideArmor));
+                });
+    }
+
+    private void renderWardrobeCustomTab(GuiGraphics graphics) {
+        ClientCustomOutfitManager.ensureLoaded();
+        int rx = x(926);
+        int rw = scaled(456);
+        List<String> localIds = ClientCustomOutfitManager.getLocalIds();
+        int count = localIds.size();
+
+        drawFittedString(graphics, "CUSTOM PNG (" + count + " / " + SpyOutfit.MAX_CUSTOM_IMPORTS + ")", rx, rw, y(424), TEXT_CYAN, 0.68F, true);
+
+        // Cycle through None + imported PNG files
+        addButton(new TextureArea(922, 462, 74, 58), "<", 0xAA203670, TEXT_WARNING, () -> {
+            playUiBeep(1.15F);
+            cycleCustomTexture(localIds, -1);
+        });
+        graphics.fill(x(1002), y(462), x(1305), y(520), 0x77091746);
+        String activeName = selectedOutfit.hasCustomLayer()
+                ? ClientCustomOutfitManager.getDisplayName(selectedOutfit.customTextureId())
+                : (count == 0 ? "No PNGs Imported" : "None");
+        drawCenteredFittedString(graphics, activeName, x(1153), scaled(286), y(480), TEXT_MAIN, 0.68F, true);
+        addButton(new TextureArea(1311, 462, 74, 58), ">", 0xAA203670, TEXT_WARNING, () -> {
+            playUiBeep(1.3F);
+            cycleCustomTexture(localIds, 1);
+        });
+
+        // Target layer selector (Base Suit / Outerwear 3D / Headwear)
+        drawFittedString(graphics, "RENDER LAYER", rx, rw, y(534), TEXT_CYAN, 0.62F, true);
+        String slotLabel = selectedOutfit.hasCustomLayer()
+                ? "LAYER: " + selectedOutfit.customSlot().getDisplayName()
+                : "LAYER: Select a PNG first";
+        int slotColor = selectedOutfit.hasCustomLayer() ? 0xCC2D6AC4 : 0x883A4A68;
+        addButton(new TextureArea(922, 568, 463, 52), slotLabel, slotColor, TEXT_MAIN, () -> {
+            if (!selectedOutfit.customTextureId().isEmpty()) {
+                playUiBeep(1.4F);
+                CustomOutfitSlot next = switch (selectedOutfit.customSlot()) {
+                    case BASE -> CustomOutfitSlot.OUTER;
+                    case OUTER -> CustomOutfitSlot.HEAD;
+                    case HEAD, NONE -> CustomOutfitSlot.BASE;
+                };
+                updateDraftOutfit(selectedOutfit.withCustomSlot(next));
+            }
+        });
+
+        // Open Folder & Reload buttons
+        addButton(new TextureArea(922, 634, 226, 56), "OPEN FOLDER", 0xCC1E8A44, TEXT_MAIN, () -> {
+            playUiBeep(1.45F);
+            ClientCustomOutfitManager.openOutfitsFolder();
+        });
+        addButton(new TextureArea(1159, 634, 226, 56), "RELOAD PNGS", 0xCC8A5E1E, TEXT_MAIN, () -> {
+            playUiBeep(1.6F);
+            ClientCustomOutfitManager.reloadLocalOutfits();
+        });
+
+        int skipped = ClientCustomOutfitManager.getLastSkippedCount();
+        String hint = skipped > 0
+                ? "Skipped " + skipped + " file(s) (must be 64x64 PNG, <=32KB, max 16)"
+                : "Drop 64x64 PNGs in totallyspies/outfits/ & hit Reload";
+        drawFittedString(graphics, hint, rx, rw, y(706), skipped > 0 ? TEXT_WARNING : TEXT_SOFT, 0.54F, true);
+    }
+
+    private void cycleCustomTexture(List<String> localIds, int delta) {
+        if (localIds.isEmpty()) {
+            updateDraftOutfit(selectedOutfit.withCustomLayer("", CustomOutfitSlot.NONE));
+            return;
+        }
+        int total = localIds.size() + 1; // index 0 = None
+        int currentIndex = 0;
+        if (!selectedOutfit.customTextureId().isEmpty()) {
+            int found = localIds.indexOf(selectedOutfit.customTextureId());
+            if (found >= 0) {
+                currentIndex = found + 1;
+            }
+        }
+        int nextIndex = (currentIndex + delta + total) % total;
+        if (nextIndex == 0) {
+            updateDraftOutfit(selectedOutfit.withCustomLayer("", CustomOutfitSlot.NONE));
+        } else {
+            String nextId = localIds.get(nextIndex - 1);
+            CustomOutfitSlot slot = selectedOutfit.customSlot() == CustomOutfitSlot.NONE
+                    ? CustomOutfitSlot.OUTER
+                    : selectedOutfit.customSlot();
+            updateDraftOutfit(selectedOutfit.withCustomLayer(nextId, slot));
+        }
+    }
+
+    private void renderWardrobePresetsTab(GuiGraphics graphics) {
+        int rx = x(926);
+        int totalPages = (SpyOutfit.PRESET_COUNT + 2) / 3;
+        presetPage = Mth.clamp(presetPage, 0, Math.max(0, totalPages - 1));
+
+        drawFittedString(graphics, "PRESETS (" + (presetPage + 1) + "/" + totalPages + ")", rx, scaled(260), y(424), TEXT_CYAN, 0.68F, true);
+        addButton(new TextureArea(1204, 416, 86, 42), "<", 0xAA203670, TEXT_WARNING, () -> {
+            playUiBeep(1.15F);
+            presetPage = (presetPage - 1 + totalPages) % totalPages;
+        });
+        addButton(new TextureArea(1299, 416, 86, 42), ">", 0xAA203670, TEXT_WARNING, () -> {
+            playUiBeep(1.3F);
+            presetPage = (presetPage + 1) % totalPages;
+        });
+
+        int startSlot = presetPage * 3;
+        for (int row = 0; row < 3; row++) {
+            int slot = startSlot + row;
+            if (slot >= SpyOutfit.PRESET_COUNT) {
+                break;
+            }
+            final int presetSlot = slot;
+            SpyOutfit preset = ClientAgentData.getOutfitPreset(slot);
+            int rowY = 470 + row * 94;
+            graphics.fill(x(922), y(rowY), x(1385), y(rowY + 82), 0x66091746);
+
+            String title = "SLOT " + (slot + 1) + ": " + preset.baseSuit().getDisplayName();
+            String customTag = preset.hasCustomLayer() ? " +PNG" : "";
+            String sub = preset.outerwear().getDisplayName() + " | " + preset.headwear().getDisplayName() + customTag;
+            drawFittedString(graphics, title, x(934), scaled(240), y(rowY + 12), TEXT_MAIN, 0.62F, true);
+            drawFittedString(graphics, sub, x(934), scaled(240), y(rowY + 46), TEXT_SOFT, 0.54F, true);
+
+            addButton(new TextureArea(1182, rowY + 13, 94, 56), "LOAD", 0xCC228C4C, TEXT_MAIN, () -> {
+                playUiBeep(1.55F);
+                updateDraftOutfit(ClientAgentData.getOutfitPreset(presetSlot));
+            });
+            addButton(new TextureArea(1284, rowY + 13, 94, 56), "SAVE", 0xCC2D6AC4, TEXT_MAIN, () -> {
+                playUiBeep(1.75F);
+                ClientAgentData.setOutfitPresetLocal(presetSlot, selectedOutfit);
+                ModNetworking.CHANNEL.sendToServer(new SetSpySuitPacket(selectedOutfit, presetSlot));
+            });
+        }
+    }
+
+    private void updateDraftOutfit(SpyOutfit next) {
+        SpyOutfit safe = next == null ? SpyOutfit.EMPTY : next;
+        if (!safe.equals(selectedOutfit)) {
+            ClientSpySuitData.triggerPreviewTransition(selectedOutfit, safe);
+            selectedOutfit = safe;
+        }
     }
 
     private void renderJerryCallApp(GuiGraphics graphics, float partialTick) {
@@ -517,30 +876,55 @@ public class CompowderScreen extends Screen {
         graphics.fill(px - 2, py - 2, px + pw + 2, py + ph + 2, 0xFF45FF8A);
         graphics.fill(px, py, px + pw, py + ph, 0xFF1A2252);
 
-        // Jerry pixel bust
-        graphics.fill(px + scaled(50), py + scaled(152), px + scaled(170), py + ph, 0xFF2B2D42);
-        graphics.fill(px + scaled(100), py + scaled(152), px + scaled(120), py + ph, 0xFFE63946);
-        graphics.fill(px + scaled(70), py + scaled(56), px + scaled(150), py + scaled(150), 0xFFF2C6A0);
-        graphics.fill(px + scaled(66), py + scaled(42), px + scaled(154), py + scaled(70), 0xFFD8DEE9);
-        graphics.fill(px + scaled(78), py + scaled(88), px + scaled(102), py + scaled(104), 0xFF1F2937);
-        graphics.fill(px + scaled(118), py + scaled(88), px + scaled(142), py + scaled(104), 0xFF1F2937);
-        graphics.fill(px + scaled(102), py + scaled(94), px + scaled(118), py + scaled(98), 0xFF1F2937);
+        // Jerry portrait rendered directly from textures/entity/jerry.png (64x64 player skin UV)
+        int headSize = scaled(128);
+        int headX = px + (pw - headSize) / 2;
+        int headY = py + scaled(18);
+        int bodyH = scaled(66);
+        int bodyY = headY + headSize;
+
+        // Upper suit torso + jacket overlay
+        graphics.blit(JERRY_SKIN_TEXTURE, headX, bodyY, headSize, bodyH, 20.0F, 20.0F, 8, 5, 64, 64);
+        graphics.blit(JERRY_SKIN_TEXTURE, headX, bodyY, headSize, bodyH, 20.0F, 36.0F, 8, 5, 64, 64);
+
+        // Head base + hat/glasses overlay
+        graphics.blit(JERRY_SKIN_TEXTURE, headX, headY, headSize, headSize, 8.0F, 8.0F, 8, 8, 64, 64);
+        int hatPad = scaled(4);
+        graphics.blit(JERRY_SKIN_TEXTURE, headX - hatPad, headY - hatPad, headSize + hatPad * 2, headSize + hatPad * 2, 40.0F, 8.0F, 8, 8, 64, 64);
 
         // Animated voice equalizer bars
         Minecraft mc = Minecraft.getInstance();
         float t = mc.level != null ? (mc.level.getGameTime() + partialTick) / 4.0F : 0.0F;
-        for (int i = 0; i < 6; i++) {
-            int eqH = scaled(10 + (int) (16 * (0.5F + 0.5F * Mth.sin(t + i * 1.1F))));
-            int bx = px + scaled(18 + i * 31);
-            graphics.fill(bx, py + ph - scaled(10) - eqH, bx + scaled(18), py + ph - scaled(10), 0xFF5BFF9A);
-        }
+        int eqBottom = py + ph - scaled(10);
+        int eqWidth = scaled(18);
+        graphics.drawManaged(() -> {
+            for (int i = 0; i < 6; i++) {
+                int eqH = scaled(10 + (int) (16 * (0.5F + 0.5F * Mth.sin(t + i * 1.1F))));
+                int bx = px + scaled(18 + i * 31);
+                graphics.fill(bx, eqBottom - eqH, bx + eqWidth, eqBottom, 0xFF5BFF9A);
+            }
+        });
 
         // Right-side dialogue strictly bounded to CONTENT_LEFT + 245 .. 1385 (width = 525)
         int dx = x(CONTENT_LEFT + 245);
         int dMaxW = scaled(525);
         int dy = y(420);
 
-        if (ClientAgentData.hasActiveMission() && ClientAgentData.isMissionComplete()) {
+        if (!ClientAgentData.isSpyAgentEnabled() && !ClientAgentData.hasActiveMission()) {
+            drawFittedString(graphics, "\"Enjoy your vacation, agent!\"", dx, dMaxW, dy, TEXT_WARNING, 0.76F, true);
+            drawFittedString(graphics, "Missions & WOOHPing are paused.", dx, dMaxW, dy + scaled(56), TEXT_MAIN, 0.68F, true);
+            drawFittedString(graphics, "Go On Duty when ready for action!", dx, dMaxW, dy + scaled(102), TEXT_SOFT, 0.66F, true);
+
+            addButton(new TextureArea(860, 720, 260, 80), "GO ON DUTY", 0xCC1E8A44, TEXT_MAIN, () -> {
+                playUiBeep(1.55F);
+                ClientAgentData.setSpyAgentEnabledLocal(true);
+                ModNetworking.CHANNEL.sendToServer(new CompowderActionPacket(CompowderActionPacket.Action.TOGGLE_SPY_DUTY));
+            });
+            addButton(new TextureArea(1135, 720, 245, 80), "END CALL", 0xAA4A3868, TEXT_MAIN, () -> {
+                playUiBeep(0.9F);
+                selectedApp = App.HOME;
+            });
+        } else if (ClientAgentData.hasActiveMission() && ClientAgentData.isMissionComplete()) {
             Mission mission = MissionRegistry.get(ClientAgentData.getActiveMissionId()).orElse(null);
             drawFittedString(graphics, "\"Splendid work, agent!\"", dx, dMaxW, dy, TEXT_WARNING, 0.78F, true);
             drawFittedString(graphics, mission != null ? mission.title() : "Mission Complete", dx, dMaxW, dy + scaled(52), TEXT_GREEN, 0.72F, true);
@@ -607,6 +991,303 @@ public class CompowderScreen extends Screen {
         }
     }
 
+    private void renderCommsApp(GuiGraphics graphics) {
+        graphics.fill(x(SCREEN_LEFT), y(SCREEN_TOP), x(SCREEN_RIGHT), y(SCREEN_BOTTOM), 0x88060B2E);
+        int left = x(CONTENT_LEFT);
+        int top = y(SCREEN_TOP + 12);
+        drawFittedString(graphics, "WOOHP COMMS", left, scaled(380), top, TEXT_CYAN, 0.80F, true);
+
+        List<PlayerInfo> recipients = getOnlineRecipients();
+        PlayerInfo selectedRecipient = null;
+        if (!recipients.isEmpty()) {
+            commsTargetIndex = ((commsTargetIndex % recipients.size()) + recipients.size()) % recipients.size();
+            selectedRecipient = recipients.get(commsTargetIndex);
+            UUID selectedId = selectedRecipient.getProfile().getId();
+            if (ClientCommsData.getUnreadCountFrom(selectedId) > 0) {
+                ClientCommsData.markReadFor(selectedId);
+            }
+        } else if (ClientCommsData.getUnreadCount() > 0) {
+            ClientCommsData.markAllRead();
+        }
+
+        UUID selfId = Minecraft.getInstance().player != null ? Minecraft.getInstance().player.getUUID() : null;
+        int otherOnlineCount = 0;
+        for (PlayerInfo info : recipients) {
+            if (selfId == null || !selfId.equals(info.getProfile().getId())) {
+                otherOnlineCount++;
+            }
+        }
+        String onlineTag = otherOnlineCount == 1 ? "1 AGENT ONLINE" : otherOnlineCount + " AGENTS ONLINE";
+        drawFittedString(graphics, onlineTag, x(1090), scaled(290), y(SCREEN_TOP + 16), otherOnlineCount > 0 ? TEXT_GREEN : TEXT_SOFT, 0.62F, true);
+
+        // Left Pane: Online Player Roster (x = 615 .. 838)
+        graphics.fill(x(615), y(408), x(838), y(822), 0x77040A24);
+        drawFittedString(graphics, "PLAYERS", x(625), scaled(130), y(416), TEXT_WARNING, 0.58F, true);
+
+        int perPage = 5;
+        int totalPages = Math.max(1, (recipients.size() + perPage - 1) / perPage);
+        commsListPage = Mth.clamp(commsListPage, 0, totalPages - 1);
+        if (totalPages > 1) {
+            addButton(new TextureArea(756, 412, 36, 30), "<", 0xAA203670, TEXT_WARNING, () -> {
+                playUiBeep(1.15F);
+                commsListPage = (commsListPage - 1 + totalPages) % totalPages;
+            });
+            addButton(new TextureArea(796, 412, 36, 30), ">", 0xAA203670, TEXT_WARNING, () -> {
+                playUiBeep(1.3F);
+                commsListPage = (commsListPage + 1) % totalPages;
+            });
+        }
+
+        if (recipients.isEmpty()) {
+            drawFittedString(graphics, "No players", x(626), scaled(200), y(470), TEXT_SOFT, 0.56F, true);
+        } else {
+            int startIdx = commsListPage * perPage;
+            for (int row = 0; row < perPage; row++) {
+                int idx = startIdx + row;
+                if (idx >= recipients.size()) {
+                    break;
+                }
+                final int targetIdx = idx;
+                PlayerInfo info = recipients.get(idx);
+                UUID id = info.getProfile().getId();
+                boolean isSelected = idx == commsTargetIndex;
+                boolean isSelf = selfId != null && selfId.equals(id);
+                int unread = ClientCommsData.getUnreadCountFrom(id);
+
+                int btnY = 450 + row * 72;
+                int bg = isSelected ? 0xCC245AA8 : (unread > 0 ? 0xAA195E38 : 0x88101C48);
+                String name = info.getProfile().getName();
+                String label = (isSelf ? name + " (Self)" : name) + (unread > 0 ? " [" + unread + "]" : "");
+                addButton(new TextureArea(622, btnY, 209, 64), label, bg, isSelected ? TEXT_WARNING : TEXT_MAIN, () -> {
+                    playUiBeep(1.35F);
+                    commsTargetIndex = targetIdx;
+                    ClientCommsData.markReadFor(id);
+                });
+                // Small green online indicator dot on left of row
+                graphics.fill(x(627), y(btnY + 26), x(635), y(btnY + 38), isSelf ? 0xFF7CEBFF : 0xFF45FF8A);
+            }
+        }
+
+        // Right Pane: Active Chat (x = 848 .. 1385)
+        graphics.fill(x(848), y(408), x(1385), y(452), 0x88091746);
+        String targetLabel = selectedRecipient == null
+                ? "Select an agent"
+                : "TO: " + selectedRecipient.getProfile().getName()
+                + (selfId != null && selectedRecipient.getProfile().getId().equals(selfId) ? " (Self)" : "");
+        drawFittedString(graphics, targetLabel, x(862), scaled(510), y(420), TEXT_MAIN, 0.68F, true);
+
+        // Message history feed
+        graphics.fill(x(848), y(458), x(1385), y(748), 0x77040A24);
+        UUID peerId = selectedRecipient != null ? selectedRecipient.getProfile().getId() : null;
+        List<ClientCommsData.CommsEntry> history = ClientCommsData.getMessagesFor(peerId);
+        if (history.isEmpty()) {
+            drawCenteredFittedString(graphics, "Encrypted channel ready. Type & press Enter!", x(1116), scaled(510), y(590), TEXT_SOFT, 0.58F, true);
+        } else {
+            int maxLines = 5;
+            int start = Math.max(0, history.size() - maxLines);
+            int lineY = y(472);
+            int lineStep = scaled(52);
+            for (int i = start; i < history.size(); i++) {
+                ClientCommsData.CommsEntry entry = history.get(i);
+                String prefix = entry.incoming() ? entry.senderName() + ": " : "You: ";
+                int color = entry.incoming() ? TEXT_CYAN : TEXT_SOFT;
+                drawFittedString(graphics, prefix + entry.message(), x(862), scaled(510), lineY, color, 0.60F, true);
+                lineY += lineStep;
+            }
+        }
+
+        // Input box + SEND button
+        graphics.fill(x(848), y(758), x(1246), y(822), 0xCC0C1844);
+        graphics.fill(x(848), y(758), x(1246), y(760), 0xFF4CEBFF);
+        graphics.fill(x(848), y(820), x(1246), y(822), 0xFF4CEBFF);
+        boolean cursorBlink = ((System.currentTimeMillis() / 450L) % 2L) == 0L;
+        String displayInput = commsInput.isEmpty()
+                ? (cursorBlink ? "| Type message..." : "  Type message...")
+                : commsInput + (cursorBlink ? "_" : "");
+        int inputColor = commsInput.isEmpty() ? 0xAA9BB0D8 : TEXT_MAIN;
+        drawFittedString(graphics, displayInput, x(860), scaled(376), y(778), inputColor, 0.64F, true);
+
+        final PlayerInfo sendTarget = selectedRecipient;
+        boolean canSend = sendTarget != null && !commsInput.trim().isEmpty();
+        addButton(new TextureArea(1254, 758, 131, 64), "SEND",
+                canSend ? 0xCC1E8A44 : 0x883A4A68, TEXT_MAIN, () -> sendCurrentCommsMessage(sendTarget));
+    }
+
+    private List<PlayerInfo> getOnlineRecipients() {
+        Minecraft mc = Minecraft.getInstance();
+        ClientPacketListener connection = mc.getConnection();
+        if (connection == null) {
+            return List.of();
+        }
+        var onlinePlayers = connection.getOnlinePlayers();
+        long gameTick = mc.level != null ? mc.level.getGameTime() : 0L;
+        if (onlinePlayers.size() == lastOnlinePlayerCount && gameTick - lastRecipientsScanTick < 10L) {
+            return cachedOnlineRecipients;
+        }
+        UUID selfId = mc.player != null ? mc.player.getUUID() : null;
+        List<PlayerInfo> others = new ArrayList<>();
+        PlayerInfo selfInfo = null;
+        for (PlayerInfo info : onlinePlayers) {
+            if (info.getProfile() == null || info.getProfile().getId() == null) {
+                continue;
+            }
+            if (selfId != null && selfId.equals(info.getProfile().getId())) {
+                selfInfo = info;
+            } else {
+                others.add(info);
+            }
+        }
+        others.sort(Comparator.comparing(i -> i.getProfile().getName().toLowerCase()));
+        cachedOnlineRecipients = !others.isEmpty() ? others : (selfInfo != null ? List.of(selfInfo) : List.of());
+        lastOnlinePlayerCount = onlinePlayers.size();
+        lastRecipientsScanTick = gameTick;
+        return cachedOnlineRecipients;
+    }
+
+    private void sendCurrentCommsMessage(PlayerInfo recipient) {
+        if (recipient == null || recipient.getProfile() == null) {
+            return;
+        }
+        String text = commsInput.trim();
+        if (text.isEmpty()) {
+            return;
+        }
+        playUiBeep(1.6F);
+        ModNetworking.CHANNEL.sendToServer(new SendCompowderMessagePacket(recipient.getProfile().getId(), text));
+        commsInput = "";
+    }
+
+    private void renderTrackersApp(GuiGraphics graphics) {
+        graphics.fill(x(SCREEN_LEFT), y(SCREEN_TOP), x(SCREEN_RIGHT), y(SCREEN_BOTTOM), 0x88060B2E);
+
+        long now = System.currentTimeMillis();
+        if (now - lastTrackerSyncMs >= 1000L) {
+            lastTrackerSyncMs = now;
+            ModNetworking.CHANNEL.sendToServer(TrackerActionPacket.requestSync());
+        }
+
+        int left = x(CONTENT_LEFT);
+        int top = y(SCREEN_TOP + 12);
+        List<TrackerEntry> trackers = ClientTrackerData.getTrackers();
+
+        drawFittedString(graphics, "TRACKING CHIPS (" + trackers.size() + ")", left, scaled(420), top, TEXT_CYAN, 0.80F, true);
+
+        int perPage = 4;
+        int totalPages = Math.max(1, (trackers.size() + perPage - 1) / perPage);
+        trackerPage = Mth.clamp(trackerPage, 0, totalPages - 1);
+
+        if (totalPages > 1) {
+            addButton(new TextureArea(1080, 358, 44, 38), "<", 0xAA203670, TEXT_WARNING, () -> {
+                playUiBeep(1.15F);
+                trackerPage = (trackerPage - 1 + totalPages) % totalPages;
+            });
+            drawCenteredFittedString(graphics, (trackerPage + 1) + "/" + totalPages, x(1164), scaled(70), y(368), TEXT_SOFT, 0.62F, true);
+            addButton(new TextureArea(1204, 358, 44, 38), ">", 0xAA203670, TEXT_WARNING, () -> {
+                playUiBeep(1.3F);
+                trackerPage = (trackerPage + 1) % totalPages;
+            });
+        }
+
+        addButton(new TextureArea(1260, 358, 125, 38), "SYNC", 0xAA1B6B7E, TEXT_MAIN, () -> {
+            playUiBeep(1.45F);
+            lastTrackerSyncMs = System.currentTimeMillis();
+            ModNetworking.CHANNEL.sendToServer(TrackerActionPacket.requestSync());
+        });
+
+        if (trackers.isEmpty()) {
+            graphics.fill(x(615), y(420), x(1385), y(816), 0x66040A24);
+            drawCenteredFittedString(graphics, "NO ACTIVE TRACKING CHIPS", x(1000), scaled(720), y(500), TEXT_WARNING, 0.78F, true);
+            drawCenteredFittedString(graphics, "Rename a Tracking Device on an Anvil, then:", x(1000), scaled(720), y(568), TEXT_MAIN, 0.64F, true);
+            drawCenteredFittedString(graphics, "- Right-click a MOB to implant it", x(1000), scaled(720), y(622), TEXT_CYAN, 0.62F, true);
+            drawCenteredFittedString(graphics, "- Right-click a BLOCK to plant a micro-tracker", x(1000), scaled(720), y(668), TEXT_CYAN, 0.62F, true);
+            drawCenteredFittedString(graphics, "- Right-click AIR to link, then put in a PLAYER's inventory", x(1000), scaled(720), y(714), TEXT_CYAN, 0.60F, true);
+            return;
+        }
+
+        LocalPlayer localPlayer = Minecraft.getInstance().player;
+        ResourceLocation playerDim = localPlayer != null ? localPlayer.level().dimension().location() : null;
+
+        int startIdx = trackerPage * perPage;
+        for (int row = 0; row < perPage; row++) {
+            int idx = startIdx + row;
+            if (idx >= trackers.size()) {
+                break;
+            }
+            TrackerEntry entry = trackers.get(idx);
+            int cardY = 412 + row * 102;
+            int cardBottom = cardY + 92;
+
+            int statusColor = switch (entry.status()) {
+                case ONLINE -> TEXT_GREEN;
+                case LAST_KNOWN -> TEXT_WARNING;
+                case LOST -> TEXT_DANGER;
+            };
+            int barColor = switch (entry.status()) {
+                case ONLINE -> 0xFF45FF8A;
+                case LAST_KNOWN -> 0xFFFFD56A;
+                case LOST -> 0xFFFF5566;
+            };
+            int badgeColor = switch (entry.kind()) {
+                case MOB -> 0xFFFF9E5E;
+                case PLAYER -> 0xFF7CEBFF;
+                case BLOCK -> 0xFFB89CFF;
+            };
+
+            // Card background + left status stripe
+            graphics.fill(x(615), y(cardY), x(1385), y(cardBottom), 0x77091438);
+            graphics.fill(x(615), y(cardY), x(625), y(cardBottom), barColor);
+
+            // Line 1: [TYPE] Name (holder) + status
+            String badge = "[" + entry.kind().getShortTag() + "]";
+            drawFittedString(graphics, badge, x(636), scaled(90), y(cardY + 12), badgeColor, 0.64F, true);
+
+            String title = entry.name();
+            if (entry.kind() == TrackerKind.PLAYER
+                    && entry.holderName() != null
+                    && !entry.holderName().isBlank()
+                    && !entry.holderName().equalsIgnoreCase(title)) {
+                title = title + " (" + entry.holderName() + ")";
+            }
+            drawFittedString(graphics, title, x(730), scaled(390), y(cardY + 12), TEXT_MAIN, 0.68F, true);
+            drawFittedString(graphics, entry.status().getLabel(), x(1130), scaled(165), y(cardY + 14), statusColor, 0.56F, true);
+
+            // Line 2: X, Y, Z + Dimension + Distance
+            String coords = "X: " + entry.x() + "  Y: " + entry.y() + "  Z: " + entry.z();
+            String dimName = formatDimensionName(entry.dimension());
+            String distStr = "";
+            if (localPlayer != null && playerDim != null && playerDim.equals(entry.dimension())) {
+                double dx = entry.x() + 0.5D - localPlayer.getX();
+                double dy = entry.y() + 0.5D - localPlayer.getY();
+                double dz = entry.z() + 0.5D - localPlayer.getZ();
+                int dist = (int) Math.round(Math.sqrt(dx * dx + dy * dy + dz * dz));
+                distStr = " (" + dist + "m)";
+            }
+            drawFittedString(graphics, coords + "  |  " + dimName + distStr, x(636), scaled(655), y(cardY + 52), TEXT_SOFT, 0.58F, true);
+
+            // Remove / Unlink button
+            UUID trackerId = entry.trackerId();
+            addButton(new TextureArea(1312, cardY + 20, 60, 52), "X", 0xAA8A2034, TEXT_MAIN, () -> {
+                playUiBeep(0.8F);
+                ClientTrackerData.removeLocal(trackerId);
+                ModNetworking.CHANNEL.sendToServer(TrackerActionPacket.removeTracker(trackerId));
+            });
+        }
+    }
+
+    private static String formatDimensionName(ResourceLocation dim) {
+        if (dim == null) {
+            return "Unknown";
+        }
+        String path = dim.getPath();
+        return switch (path) {
+            case "overworld" -> "Overworld";
+            case "the_nether" -> "Nether";
+            case "the_end" -> "The End";
+            case "woohp_hq" -> "WOOHP HQ";
+            default -> path.replace('_', ' ');
+        };
+    }
+
     private void renderLowerControls(GuiGraphics graphics, int mouseX, int mouseY) {
         // 5 Main yellow keypad keys
         for (App app : App.MAIN_APPS) {
@@ -620,14 +1301,20 @@ public class CompowderScreen extends Screen {
                     area.y(this) + scaled(48), TEXT_DARK, 0.72F, true);
         }
 
-        // Side blue keypad clusters -> JERRY, RADAR, THEME, SOUND/MUTED
+        // Side blue keypad clusters -> JERRY, COMMS (/msg), TRACK (chips), SOUND/MUTED
         drawSideKey(graphics, mouseX, mouseY, TextureArea.SIDE_JERRY, "JERRY",
                 selectedApp == App.JERRY_CALL || ClientAgentData.hasPendingJerryCall(),
                 ClientAgentData.hasPendingJerryCall() ? TEXT_GREEN : TEXT_SOFT);
-        drawSideKey(graphics, mouseX, mouseY, TextureArea.SIDE_RADAR, "RADAR",
-                selectedApp == App.RADAR, TEXT_CYAN);
-        drawSideKey(graphics, mouseX, mouseY, TextureArea.SIDE_THEME, "ACCENT",
-                false, TEXT_WARNING);
+        int unreadComms = ClientCommsData.getUnreadCount();
+        drawSideKey(graphics, mouseX, mouseY, TextureArea.SIDE_COMMS,
+                unreadComms > 0 ? "MSG(" + unreadComms + ")" : "COMMS",
+                selectedApp == App.COMMS || unreadComms > 0,
+                unreadComms > 0 ? TEXT_GREEN : TEXT_CYAN);
+        int trackerCount = ClientTrackerData.getCount();
+        drawSideKey(graphics, mouseX, mouseY, TextureArea.SIDE_TRACK,
+                trackerCount > 0 ? "TRK(" + trackerCount + ")" : "TRACK",
+                selectedApp == App.TRACKERS,
+                selectedApp == App.TRACKERS ? TEXT_GREEN : TEXT_WARNING);
         drawSideKey(graphics, mouseX, mouseY, TextureArea.SIDE_MUTE,
                 ClientAgentData.isAlertsMuted() ? "MUTED" : "SOUND",
                 ClientAgentData.isAlertsMuted(), ClientAgentData.isAlertsMuted() ? TEXT_DANGER : TEXT_SOFT);
@@ -657,10 +1344,9 @@ public class CompowderScreen extends Screen {
 
         LocalPlayer player = Minecraft.getInstance().player;
         boolean returnMode = player != null
-                && ClientAgentData.hasReturnPoint()
                 && WoohpTeleportService.isAtWoohpHq(player, ClientAgentData.getWoohpHqPos());
 
-        if (cdTicks > 0) {
+        if (!returnMode && cdTicks > 0) {
             area.fill(this, graphics, 0x66000000);
             int sec = Math.max(1, (cdTicks + 19) / 20);
             drawCenteredFittedString(graphics, sec + "s", x(575), scaled(240), y(1690), TEXT_WARNING, 0.78F, true);
@@ -674,20 +1360,31 @@ public class CompowderScreen extends Screen {
     }
 
     private void renderActiveButtons(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (activeButtons.isEmpty()) {
+            return;
+        }
+        // Pass 1: batch all button backgrounds and 1px borders into a single draw call
+        graphics.drawManaged(() -> {
+            for (ScreenButton btn : activeButtons) {
+                boolean hovered = btn.area.contains(this, mouseX, mouseY);
+                int bg = hovered ? brighten(btn.bgColor) : btn.bgColor;
+                int bx = btn.area.x(this);
+                int by = btn.area.y(this);
+                int bw = btn.area.width(this);
+                int bh = btn.area.height(this);
+                int border = hovered ? 0xFFFFFFFF : 0x88FFFFFF;
+                graphics.fill(bx, by, bx + bw, by + bh, bg);
+                graphics.fill(bx, by, bx + bw, by + 1, border);
+                graphics.fill(bx, by + bh - 1, bx + bw, by + bh, border);
+                graphics.fill(bx, by, bx + 1, by + bh, border);
+                graphics.fill(bx + bw - 1, by, bx + bw, by + bh, border);
+            }
+        });
+        // Pass 2: draw all button labels
         for (ScreenButton btn : activeButtons) {
-            boolean hovered = btn.area.contains(this, mouseX, mouseY);
-            int bg = hovered ? brighten(btn.bgColor) : btn.bgColor;
-            btn.area.fill(this, graphics, bg);
-            int bx = btn.area.x(this);
             int by = btn.area.y(this);
             int bw = btn.area.width(this);
             int bh = btn.area.height(this);
-            int border = hovered ? 0xFFFFFFFF : 0x88FFFFFF;
-            graphics.fill(bx, by, bx + bw, by + 1, border);
-            graphics.fill(bx, by + bh - 1, bx + bw, by + bh, border);
-            graphics.fill(bx, by, bx + 1, by + bh, border);
-            graphics.fill(bx + bw - 1, by, bx + bw, by + bh, border);
-
             float s = fittedScale(btn.label, bw - scaled(16), 0.72F);
             int textY = by + (bh - Math.round(font.lineHeight * s)) / 2;
             int textX = btn.area.centerX(this) - Math.round(font.width(btn.label) * s) / 2;
@@ -725,15 +1422,17 @@ public class CompowderScreen extends Screen {
                 selectedApp = App.JERRY_CALL;
                 return true;
             }
-            if (TextureArea.SIDE_RADAR.contains(this, mouseX, mouseY)) {
+            if (TextureArea.SIDE_COMMS.contains(this, mouseX, mouseY)) {
                 playUiBeep(1.35F);
-                selectedApp = App.RADAR;
+                selectedApp = App.COMMS;
+                ClientCommsData.markAllRead();
                 return true;
             }
-            if (TextureArea.SIDE_THEME.contains(this, mouseX, mouseY)) {
+            if (TextureArea.SIDE_TRACK.contains(this, mouseX, mouseY)) {
                 playUiBeep(1.55F);
-                ClientAgentData.setCompowderThemeLocal(ClientAgentData.getCompowderTheme().next());
-                ModNetworking.CHANNEL.sendToServer(new CompowderActionPacket(CompowderActionPacket.Action.CYCLE_THEME));
+                selectedApp = App.TRACKERS;
+                lastTrackerSyncMs = System.currentTimeMillis();
+                ModNetworking.CHANNEL.sendToServer(TrackerActionPacket.requestSync());
                 return true;
             }
             if (TextureArea.SIDE_MUTE.contains(this, mouseX, mouseY)) {
@@ -745,16 +1444,6 @@ public class CompowderScreen extends Screen {
             }
 
             if (selectedApp == App.SPY_SUIT) {
-                if (TextureArea.SPY_SUIT_LEFT_ARROW.contains(this, mouseX, mouseY)) {
-                    playUiBeep(1.15F);
-                    selectedSpySuit = selectedSpySuit.previousForGui();
-                    return true;
-                }
-                if (TextureArea.SPY_SUIT_RIGHT_ARROW.contains(this, mouseX, mouseY)) {
-                    playUiBeep(1.3F);
-                    selectedSpySuit = selectedSpySuit.nextForGui();
-                    return true;
-                }
                 if (TextureArea.SPY_SUIT_PREVIEW.contains(this, mouseX, mouseY)) {
                     draggingSuitPreview = true;
                     lastDragX = mouseX;
@@ -785,7 +1474,48 @@ public class CompowderScreen extends Screen {
     }
 
     @Override
+    public boolean charTyped(char codePoint, int modifiers) {
+        if (selectedApp == App.COMMS) {
+            if (SharedConstants.isAllowedChatCharacter(codePoint) && commsInput.length() < SendCompowderMessagePacket.MAX_MESSAGE_LENGTH) {
+                commsInput += codePoint;
+                return true;
+            }
+        }
+        return super.charTyped(codePoint, modifiers);
+    }
+
+    @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (selectedApp == App.COMMS) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                onClose();
+                return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_BACKSPACE) {
+                if (!commsInput.isEmpty()) {
+                    commsInput = commsInput.substring(0, commsInput.length() - 1);
+                }
+                return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+                List<PlayerInfo> recipients = getOnlineRecipients();
+                if (!recipients.isEmpty()) {
+                    int idx = ((commsTargetIndex % recipients.size()) + recipients.size()) % recipients.size();
+                    sendCurrentCommsMessage(recipients.get(idx));
+                }
+                return true;
+            }
+            if (commsInput.isEmpty() && (keyCode == GLFW.GLFW_KEY_LEFT || keyCode == GLFW.GLFW_KEY_RIGHT)) {
+                List<PlayerInfo> recipients = getOnlineRecipients();
+                if (!recipients.isEmpty()) {
+                    int delta = keyCode == GLFW.GLFW_KEY_LEFT ? -1 : 1;
+                    commsTargetIndex = (commsTargetIndex + delta + recipients.size()) % recipients.size();
+                    playUiBeep(1.25F);
+                }
+                return true;
+            }
+            return true;
+        }
         if (keyCode == GLFW.GLFW_KEY_1) {
             playUiBeep(1.2F);
             selectedApp = App.HOME;
@@ -816,19 +1546,26 @@ public class CompowderScreen extends Screen {
             selectedApp = App.JERRY_CALL;
             return true;
         }
+        if (keyCode == GLFW.GLFW_KEY_T) {
+            playUiBeep(1.55F);
+            selectedApp = App.TRACKERS;
+            lastTrackerSyncMs = System.currentTimeMillis();
+            ModNetworking.CHANNEL.sendToServer(TrackerActionPacket.requestSync());
+            return true;
+        }
         if (selectedApp == App.SPY_SUIT) {
             if (keyCode == GLFW.GLFW_KEY_LEFT) {
                 playUiBeep(1.15F);
-                selectedSpySuit = selectedSpySuit.previousForGui();
+                updateDraftOutfit(selectedOutfit.withBaseSuit(selectedOutfit.baseSuit().previousForGui()));
                 return true;
             }
             if (keyCode == GLFW.GLFW_KEY_RIGHT) {
                 playUiBeep(1.3F);
-                selectedSpySuit = selectedSpySuit.nextForGui();
+                updateDraftOutfit(selectedOutfit.withBaseSuit(selectedOutfit.baseSuit().nextForGui()));
                 return true;
             }
             if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_SPACE) {
-                equipSelectedSpySuit();
+                equipSelectedOutfit();
                 return true;
             }
         }
@@ -859,23 +1596,23 @@ public class CompowderScreen extends Screen {
         onClose();
     }
 
-    private void equipSelectedSpySuit() {
-        ModNetworking.CHANNEL.sendToServer(new SetSpySuitPacket(selectedSpySuit.getId()));
+    private void equipSelectedOutfit() {
+        byte[] customBytes = selectedOutfit.hasCustomLayer()
+                ? ClientCustomOutfitManager.getLocalPngBytes(selectedOutfit.customTextureId())
+                : new byte[0];
+        ModNetworking.CHANNEL.sendToServer(new SetSpySuitPacket(selectedOutfit, customBytes));
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
-            ClientSpySuitData.set(player.getUUID(), selectedSpySuit);
+            ClientSpySuitData.setOutfit(player.getUUID(), selectedOutfit, true);
             playUiBeep(1.75F);
-            if (Minecraft.getInstance().level != null) {
-                for (int i = 0; i < 16; i++) {
-                    double angle = (Math.PI * 2.0D * i) / 16.0D;
-                    Minecraft.getInstance().level.addParticle(ParticleTypes.END_ROD,
-                            player.getX() + Math.cos(angle) * 0.65D,
-                            player.getY() + 0.3D + (i % 5) * 0.35D,
-                            player.getZ() + Math.sin(angle) * 0.65D,
-                            0.0D, 0.04D, 0.0D);
-                }
-            }
         }
+    }
+
+    @Override
+    public void onClose() {
+        ClientSpySuitData.clearPreviewSuit();
+        ClientSpySuitData.clearPreviewTransition();
+        super.onClose();
     }
 
     private void playUiBeep(float pitch) {
@@ -909,17 +1646,41 @@ public class CompowderScreen extends Screen {
             case RED -> "Clover Suit - Speed & Style";
             case SAM -> "Sam Suit - Analysis & Precision";
             case ALEX -> "Alex Suit - Strength & Rescue";
-            case NONE -> "Civilian Attire (Drag to rotate)";
+            case STEALTH -> "Stealth Ops - Shadow Infiltration";
+            case ARCTIC -> "Arctic Ops - Sub-Zero Missions";
+            case CUSTOM -> "Custom Catsuit - Use Style tab to dye!";
+            case NONE -> "Civilian Attire - Mix layers or stay casual";
         };
     }
 
     private void drawCircleOutline(GuiGraphics graphics, int cx, int cy, int radius, int color) {
-        int steps = Math.max(24, radius * 2);
-        for (int i = 0; i < steps; i++) {
-            double a = (Math.PI * 2.0D * i) / steps;
-            int px = cx + (int) Math.round(Math.cos(a) * radius);
-            int py = cy + (int) Math.round(Math.sin(a) * radius);
-            graphics.fill(px, py, px + 1, py + 1, color);
+        if (radius <= 0) {
+            return;
+        }
+        // Integer midpoint circle algorithm (8-way symmetry, zero trig, no duplicate pixels)
+        int dx = radius;
+        int dy = 0;
+        int err = 1 - dx;
+        while (dx >= dy) {
+            graphics.fill(cx + dx, cy + dy, cx + dx + 1, cy + dy + 1, color);
+            graphics.fill(cx - dx, cy + dy, cx - dx + 1, cy + dy + 1, color);
+            if (dy != 0) {
+                graphics.fill(cx + dx, cy - dy, cx + dx + 1, cy - dy + 1, color);
+                graphics.fill(cx - dx, cy - dy, cx - dx + 1, cy - dy + 1, color);
+            }
+            if (dx != dy) {
+                graphics.fill(cx + dy, cy + dx, cx + dy + 1, cy + dx + 1, color);
+                graphics.fill(cx - dy, cy + dx, cx - dy + 1, cy + dx + 1, color);
+                graphics.fill(cx + dy, cy - dx, cx + dy + 1, cy - dx + 1, color);
+                graphics.fill(cx - dy, cy - dx, cx - dy + 1, cy - dx + 1, color);
+            }
+            dy++;
+            if (err < 0) {
+                err += 2 * dy + 1;
+            } else {
+                dx--;
+                err += 2 * (dy - dx + 1);
+            }
         }
     }
 
@@ -986,6 +1747,14 @@ public class CompowderScreen extends Screen {
         return false;
     }
 
+    private enum WardrobeTab {
+        SUIT,
+        LAYERS,
+        STYLE,
+        CUSTOM,
+        PRESETS
+    }
+
     private record ScreenButton(TextureArea area, String label, int bgColor, int textColor, Runnable onClick) {
     }
 
@@ -1026,6 +1795,18 @@ public class CompowderScreen extends Screen {
                 "Direct encrypted call with WOOHP HQ.",
                 null
         ),
+        COMMS(
+                "COMMS",
+                "WOOHP COMMS",
+                "Encrypted direct chat with online agents.",
+                null
+        ),
+        TRACKERS(
+                "TRACK",
+                "TRACKING CHIPS",
+                "Live coords for mob, player & block chips.",
+                null
+        ),
         WOOHP_TELEPORT(
                 "WOOHP",
                 "WOOHP BEAM",
@@ -1050,13 +1831,11 @@ public class CompowderScreen extends Screen {
 
     private static class TextureArea {
         private static final TextureArea CONTEXT = new TextureArea(700, 1520, 720, 100);
-        private static final TextureArea SPY_SUIT_LEFT_ARROW = new TextureArea(610, 500, 115, 160);
-        private static final TextureArea SPY_SUIT_RIGHT_ARROW = new TextureArea(1275, 500, 115, 160);
-        private static final TextureArea SPY_SUIT_PREVIEW = new TextureArea(740, 390, 520, 310);
+        private static final TextureArea SPY_SUIT_PREVIEW = new TextureArea(618, 416, 288, 346);
 
         private static final TextureArea SIDE_JERRY = new TextureArea(240, 1325, 285, 100);
-        private static final TextureArea SIDE_RADAR = new TextureArea(240, 1438, 285, 100);
-        private static final TextureArea SIDE_THEME = new TextureArea(1475, 1325, 285, 100);
+        private static final TextureArea SIDE_COMMS = new TextureArea(240, 1438, 285, 100);
+        private static final TextureArea SIDE_TRACK = new TextureArea(1475, 1325, 285, 100);
         private static final TextureArea SIDE_MUTE = new TextureArea(1475, 1438, 285, 100);
 
         private final int textureX;

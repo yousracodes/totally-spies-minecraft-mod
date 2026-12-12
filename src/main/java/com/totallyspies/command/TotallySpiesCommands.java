@@ -126,31 +126,25 @@ public final class TotallySpiesCommands {
         ServerLevel level = source.getLevel();
         BlockPos pos = source.getPlayerOrException().blockPosition();
         WoohpHeadquartersBuilder.create(level, pos);
-        if (level.dimension().equals(Level.OVERWORLD)) {
+        if (level.dimension().equals(com.totallyspies.world.ModDimensions.WOOHP_LEVEL)) {
             WoohpWorldData.get(level).markGenerated(pos);
-            source.sendSuccess(() -> Component.literal("WOOHP Headquarters created and saved at "
+            source.sendSuccess(() -> Component.literal("WOOHP Headquarters created in WOOHP dimension at "
                     + formatPos(pos) + "."), true);
         } else {
-            source.sendSuccess(() -> Component.literal("WOOHP Headquarters created in this dimension. Overworld landmark data was not changed."), true);
+            source.sendSuccess(() -> Component.literal("WOOHP Headquarters template placed at " + formatPos(pos) + "."), true);
         }
         return 1;
     }
 
     private static int locateHeadquarters(CommandSourceStack source) {
-        ServerLevel overworld = source.getServer().getLevel(Level.OVERWORLD);
-        if (overworld == null) {
-            source.sendFailure(Component.literal("Overworld is not loaded."));
+        Optional<BlockPos> hqOpt = WoohpLandmarkGenerator.ensureGenerated(source.getServer());
+        if (hqOpt.isEmpty()) {
+            source.sendFailure(Component.literal("WOOHP Headquarters dimension is not loaded."));
             return 0;
         }
 
-        WoohpWorldData data = WoohpWorldData.get(overworld);
-        if (!data.isGenerated()) {
-            source.sendFailure(Component.literal("WOOHP Headquarters has not been generated yet."));
-            return 0;
-        }
-
-        BlockPos pos = data.getHeadquartersPos();
-        source.sendSuccess(() -> Component.literal("WOOHP Headquarters is at " + formatPos(pos) + "."), false);
+        BlockPos pos = hqOpt.get();
+        source.sendSuccess(() -> Component.literal("WOOHP Headquarters is in dimension totallyspies:woohp at " + formatPos(pos) + " (use /totallyspies woohp to beam there)."), false);
         return 1;
     }
 

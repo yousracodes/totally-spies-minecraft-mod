@@ -2,6 +2,7 @@ package com.totallyspies.client;
 
 import com.totallyspies.capability.AgentRank;
 import com.totallyspies.item.CompowderTheme;
+import com.totallyspies.spy.SpyOutfit;
 import net.minecraft.core.BlockPos;
 
 import java.util.Collections;
@@ -21,10 +22,20 @@ public final class ClientAgentData {
     private static CompowderTheme compowderTheme = CompowderTheme.PINK;
     private static boolean alertsMuted;
     private static boolean pendingJerryCall;
+    private static boolean spyAgentEnabled = true;
     private static boolean hasReturnPoint;
     private static int teleportCooldownTicks;
     private static BlockPos woohpHqPos;
     private static boolean missionTracked = true;
+    private static final SpyOutfit[] OUTFIT_PRESETS = createDefaultPresets();
+
+    private static SpyOutfit[] createDefaultPresets() {
+        SpyOutfit[] presets = new SpyOutfit[SpyOutfit.PRESET_COUNT];
+        for (int i = 0; i < presets.length; i++) {
+            presets[i] = SpyOutfit.defaultPreset(i);
+        }
+        return presets;
+    }
 
     private ClientAgentData() {
     }
@@ -42,9 +53,11 @@ public final class ClientAgentData {
             CompowderTheme newTheme,
             boolean newAlertsMuted,
             boolean newPendingJerryCall,
+            boolean newSpyAgentEnabled,
             boolean newHasReturnPoint,
             int newTeleportCooldownTicks,
-            BlockPos newWoohpHqPos
+            BlockPos newWoohpHqPos,
+            SpyOutfit[] newOutfitPresets
     ) {
         level = newLevel;
         xp = newXp;
@@ -60,9 +73,17 @@ public final class ClientAgentData {
         compowderTheme = newTheme == null ? CompowderTheme.PINK : newTheme;
         alertsMuted = newAlertsMuted;
         pendingJerryCall = newPendingJerryCall;
+        spyAgentEnabled = newSpyAgentEnabled;
         hasReturnPoint = newHasReturnPoint;
         teleportCooldownTicks = Math.max(0, newTeleportCooldownTicks);
         woohpHqPos = newWoohpHqPos;
+        if (newOutfitPresets != null) {
+            for (int i = 0; i < OUTFIT_PRESETS.length; i++) {
+                OUTFIT_PRESETS[i] = i < newOutfitPresets.length && newOutfitPresets[i] != null
+                        ? newOutfitPresets[i]
+                        : SpyOutfit.defaultPreset(i);
+            }
+        }
     }
 
     public static void clear() {
@@ -78,10 +99,14 @@ public final class ClientAgentData {
         compowderTheme = CompowderTheme.PINK;
         alertsMuted = false;
         pendingJerryCall = false;
+        spyAgentEnabled = true;
         hasReturnPoint = false;
         teleportCooldownTicks = 0;
         woohpHqPos = null;
         missionTracked = true;
+        for (int i = 0; i < OUTFIT_PRESETS.length; i++) {
+            OUTFIT_PRESETS[i] = SpyOutfit.defaultPreset(i);
+        }
     }
 
     public static void tickClient() {
@@ -154,6 +179,17 @@ public final class ClientAgentData {
         pendingJerryCall = pending;
     }
 
+    public static boolean isSpyAgentEnabled() {
+        return spyAgentEnabled;
+    }
+
+    public static void setSpyAgentEnabledLocal(boolean enabled) {
+        spyAgentEnabled = enabled;
+        if (!enabled) {
+            pendingJerryCall = false;
+        }
+    }
+
     public static boolean hasReturnPoint() {
         return hasReturnPoint;
     }
@@ -172,5 +208,18 @@ public final class ClientAgentData {
 
     public static void toggleMissionTracked() {
         missionTracked = !missionTracked;
+    }
+
+    public static SpyOutfit getOutfitPreset(int slot) {
+        if (slot < 0 || slot >= OUTFIT_PRESETS.length) {
+            return SpyOutfit.EMPTY;
+        }
+        return OUTFIT_PRESETS[slot];
+    }
+
+    public static void setOutfitPresetLocal(int slot, SpyOutfit outfit) {
+        if (slot >= 0 && slot < OUTFIT_PRESETS.length) {
+            OUTFIT_PRESETS[slot] = outfit == null ? SpyOutfit.EMPTY : outfit;
+        }
     }
 }

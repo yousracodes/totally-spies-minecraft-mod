@@ -30,7 +30,7 @@ public class EmpDeviceItem extends Item {
                 mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 4));
                 mob.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 2));
                 mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0));
-                mob.hurt(player.damageSources().magic(), 2.0F);
+                mob.hurt(player.damageSources().indirectMagic(player, player), 2.0F);
                 disabled++;
             }
             player.displayClientMessage(Component.literal("EMP disabled " + disabled + " nearby systems.").withStyle(ChatFormatting.LIGHT_PURPLE), true);

@@ -44,8 +44,40 @@ public final class CompowderClientEvents {
     private static float prevHandOpenProgress;
     private static float handOpenProgress;
     private static int ringTicker;
+    private static int incomingMessageRingTick = -1;
+    private static boolean cachedHasCompowder;
+    private static int compowderCheckCooldown;
+    private static Boolean cachedHasCustomRingOgg;
 
     private CompowderClientEvents() {
+    }
+
+    public static void invalidateResourceCache() {
+        cachedHasCustomRingOgg = null;
+    }
+
+    private static boolean hasCustomRingOgg(Minecraft mc) {
+        if (cachedHasCustomRingOgg == null) {
+            cachedHasCustomRingOgg = mc.getResourceManager().getResource(CUSTOM_RING_OGG).isPresent();
+        }
+        return cachedHasCustomRingOgg;
+    }
+
+    public static void triggerIncomingMessageRing() {
+        if (ClientAgentData.isAlertsMuted()) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.level == null) {
+            return;
+        }
+        if (hasCustomRingOgg(mc)) {
+            mc.level.playLocalSound(player.getX(), player.getY(), player.getZ(),
+                    ModSounds.COMPOWDER_RING.get(), SoundSource.PLAYERS, 0.85F, 1.0F, false);
+        } else {
+            incomingMessageRingTick = 0;
+        }
     }
 
     public static float getHandOpenProgress(float partialTick) {
@@ -65,6 +97,19 @@ public final class CompowderClientEvents {
 
         ClientAgentData.tickClient();
 
+        // Cache Compowder ownership every 5 ticks (and immediately when held) so per-frame HUD never scans inventory/Curios
+        boolean heldCompowder = player.getMainHandItem().is(ModItems.COMPOWDER.get())
+                || player.getOffhandItem().is(ModItems.COMPOWDER.get());
+        if (heldCompowder) {
+            cachedHasCompowder = true;
+            compowderCheckCooldown = 5;
+        } else if (compowderCheckCooldown <= 0) {
+            cachedHasCompowder = WoohpTeleportService.hasCompowder(player);
+            compowderCheckCooldown = 5;
+        } else {
+            compowderCheckCooldown--;
+        }
+
         // Smooth hinge open/close animation driven by the held Compowder's Open NBT state
         prevHandOpenProgress = handOpenProgress;
         boolean heldOpen = (player.getMainHandItem().is(ModItems.COMPOWDER.get()) && CompowderItem.isOpen(player.getMainHandItem()))
@@ -77,23 +122,42 @@ public final class CompowderClientEvents {
 
         // Hotkey to open Compowder from Curios or anywhere in inventory
         while (KEY_OPEN_COMPOWDER.consumeClick()) {
-            if (mc.screen == null && WoohpTeleportService.hasCompowder(player)) {
+            if (mc.screen == null) {
+                cachedHasCompowder = WoohpTeleportService.hasCompowder(player);
+                compowderCheckCooldown = 5;
+                if (cachedHasCompowder) {
+                    mc.level.playLocalSound(player.getX(), player.getY(), player.getZ(),
+                            SoundEvents.NOTE_BLOCK_CHIME.get(), SoundSource.PLAYERS, 0.55F, 1.45F, false);
+                    ModNetworking.CHANNEL.sendToServer(new CompowderActionPacket(CompowderActionPacket.Action.OPEN_SYNC));
+                    mc.setScreen(new CompowderScreen());
+                }
+            }
+        }
+
+        if (incomingMessageRingTick >= 0) {
+            int noteIndex = incomingMessageRingTick / 3;
+            if (incomingMessageRingTick % 3 == 0 && noteIndex < FALLBACK_RING_PITCHES.length) {
+                float pitch = FALLBACK_RING_PITCHES[noteIndex];
                 mc.level.playLocalSound(player.getX(), player.getY(), player.getZ(),
-                        SoundEvents.NOTE_BLOCK_CHIME.get(), SoundSource.PLAYERS, 0.55F, 1.45F, false);
-                ModNetworking.CHANNEL.sendToServer(new CompowderActionPacket(CompowderActionPacket.Action.OPEN_SYNC));
-                mc.setScreen(new CompowderScreen());
+                        SoundEvents.NOTE_BLOCK_CHIME.get(), SoundSource.PLAYERS, 0.55F, pitch, false);
+                mc.level.playLocalSound(player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.NOTE_BLOCK_PLING.get(), SoundSource.PLAYERS, 0.30F, pitch, false);
+            }
+            incomingMessageRingTick++;
+            if (incomingMessageRingTick >= FALLBACK_RING_PITCHES.length * 3) {
+                incomingMessageRingTick = -1;
             }
         }
 
         // Periodic Compowder ringtone when a Jerry call is pending
         // Uses custom compowder_ring.ogg if present, otherwise plays a 6-note spy chime melody
-        if (ClientAgentData.hasPendingJerryCall()
+        if (ClientAgentData.isSpyAgentEnabled()
+                && ClientAgentData.hasPendingJerryCall()
                 && !ClientAgentData.isAlertsMuted()
                 && mc.screen == null
-                && WoohpTeleportService.hasCompowder(player)) {
+                && cachedHasCompowder) {
             int cycleTick = ringTicker % 160;
-            boolean hasCustomOgg = mc.getResourceManager().getResource(CUSTOM_RING_OGG).isPresent();
-            if (hasCustomOgg) {
+            if (hasCustomRingOgg(mc)) {
                 if (cycleTick == 0) {
                     mc.level.playLocalSound(player.getX(), player.getY(), player.getZ(),
                             ModSounds.COMPOWDER_RING.get(), SoundSource.PLAYERS, 0.75F, 1.0F, false);
@@ -116,12 +180,17 @@ public final class CompowderClientEvents {
         if (event.getOverlay() != VanillaGuiOverlay.HOTBAR.type()) {
             return;
         }
-        Minecraft mc = Minecraft.getInstance();
-        LocalPlayer player = mc.player;
-        if (player == null || mc.screen != null || mc.options.hideGui) {
+        boolean showJerryCall = ClientAgentData.isSpyAgentEnabled() && ClientAgentData.hasPendingJerryCall();
+        boolean showMissionTracker = ClientAgentData.hasActiveMission() && ClientAgentData.isMissionTracked();
+        if (!showJerryCall && !showMissionTracker) {
             return;
         }
-        if (!WoohpTeleportService.hasCompowder(player)) {
+        if (!cachedHasCompowder) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.level == null || mc.screen != null || mc.options.hideGui) {
             return;
         }
 
@@ -131,7 +200,7 @@ public final class CompowderClientEvents {
         int topY = 10;
 
         // 1. Incoming Jerry Call badge
-        if (ClientAgentData.hasPendingJerryCall()) {
+        if (showJerryCall) {
             float timeSec = (mc.level.getGameTime() + event.getPartialTick()) / 20.0F;
             float pulse = 0.5F + 0.5F * Mth.sin(timeSec * 7.0F);
             String keyName = KEY_OPEN_COMPOWDER.getTranslatedKeyMessage().getString().toUpperCase();
@@ -143,13 +212,15 @@ public final class CompowderClientEvents {
 
             int borderAlpha = 160 + (int) (95 * pulse);
             int borderColor = (borderAlpha << 24) | 0x45FF8A;
-            graphics.fill(boxX - 1, topY - 1, boxX + boxW + 1, topY + boxH + 1, borderColor);
-            graphics.fill(boxX, topY, boxX + boxW, topY + boxH, 0xCC1B0A38);
-
-            // Pulsing green orb icon
             int orbColor = 0xFF000000 | (pulse > 0.5F ? 0x6BFF9B : 0x22C85E);
-            graphics.fill(boxX + 6, topY + 7, boxX + 18, topY + 19, orbColor);
-            graphics.fill(boxX + 8, topY + 9, boxX + 12, topY + 13, 0xFFE6FFEE);
+            final int callTopY = topY;
+            graphics.drawManaged(() -> {
+                graphics.fill(boxX - 1, callTopY - 1, boxX + boxW + 1, callTopY + boxH + 1, borderColor);
+                graphics.fill(boxX, callTopY, boxX + boxW, callTopY + boxH, 0xCC1B0A38);
+                // Pulsing green orb icon
+                graphics.fill(boxX + 6, callTopY + 7, boxX + 18, callTopY + 19, orbColor);
+                graphics.fill(boxX + 8, callTopY + 9, boxX + 12, callTopY + 13, 0xFFE6FFEE);
+            });
 
             graphics.drawString(font, title, boxX + 23, topY + 4, 0xFF9DFF9D, true);
             graphics.drawString(font, sub, boxX + 23, topY + 14, 0xFFE9D7FF, true);
@@ -157,7 +228,7 @@ public final class CompowderClientEvents {
         }
 
         // 2. Pinned Mission Tracker pill
-        if (ClientAgentData.hasActiveMission() && ClientAgentData.isMissionTracked()) {
+        if (showMissionTracker) {
             Mission mission = MissionRegistry.get(ClientAgentData.getActiveMissionId()).orElse(null);
             if (mission != null) {
                 int progress = ClientAgentData.getObjectiveProgress();
@@ -168,17 +239,19 @@ public final class CompowderClientEvents {
                 int boxW = Math.min(200, Math.max(font.width(line1), font.width(line2)) + 14);
                 int boxH = 28;
                 int boxX = screenWidth - boxW - 10;
-
-                graphics.fill(boxX - 1, topY - 1, boxX + boxW + 1, topY + boxH + 1, done ? 0xCC9DFF9D : 0xAA6B4CFF);
-                graphics.fill(boxX, topY, boxX + boxW, topY + boxH, 0xBB0D123A);
-                graphics.drawString(font, font.plainSubstrByWidth(line1, boxW - 10), boxX + 6, topY + 4, 0xFFFFD56A, true);
-                graphics.drawString(font, font.plainSubstrByWidth(line2, boxW - 10), boxX + 6, topY + 14, done ? 0xFF9DFF9D : 0xFFE9D7FF, true);
-
-                // Mini progress bar
                 int barW = boxW - 12;
                 int filled = Math.round(barW * Mth.clamp(progress / (float) req, 0.0F, 1.0F));
-                graphics.fill(boxX + 6, topY + 24, boxX + 6 + barW, topY + 26, 0x66FFFFFF);
-                graphics.fill(boxX + 6, topY + 24, boxX + 6 + filled, topY + 26, done ? 0xFF6BFF9B : 0xFF5CE1FF);
+                final int trackerTopY = topY;
+
+                graphics.drawManaged(() -> {
+                    graphics.fill(boxX - 1, trackerTopY - 1, boxX + boxW + 1, trackerTopY + boxH + 1, done ? 0xCC9DFF9D : 0xAA6B4CFF);
+                    graphics.fill(boxX, trackerTopY, boxX + boxW, trackerTopY + boxH, 0xBB0D123A);
+                    // Mini progress bar
+                    graphics.fill(boxX + 6, trackerTopY + 24, boxX + 6 + barW, trackerTopY + 26, 0x66FFFFFF);
+                    graphics.fill(boxX + 6, trackerTopY + 24, boxX + 6 + filled, trackerTopY + 26, done ? 0xFF6BFF9B : 0xFF5CE1FF);
+                });
+                graphics.drawString(font, font.plainSubstrByWidth(line1, boxW - 10), boxX + 6, topY + 4, 0xFFFFD56A, true);
+                graphics.drawString(font, font.plainSubstrByWidth(line2, boxW - 10), boxX + 6, topY + 14, done ? 0xFF9DFF9D : 0xFFE9D7FF, true);
             }
         }
     }
@@ -189,5 +262,8 @@ public final class CompowderClientEvents {
         prevHandOpenProgress = 0.0F;
         handOpenProgress = 0.0F;
         ringTicker = 0;
+        incomingMessageRingTick = -1;
+        cachedHasCompowder = false;
+        compowderCheckCooldown = 0;
     }
 }

@@ -1,6 +1,7 @@
 package com.totallyspies.client;
 
 import com.totallyspies.TotallySpies;
+import com.totallyspies.registry.ModBlockEntities;
 import com.totallyspies.registry.ModEntities;
 import com.totallyspies.registry.ModItems;
 import com.totallyspies.registry.ModMenus;
@@ -8,7 +9,6 @@ import com.totallyspies.registry.ModParticles;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
-import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.event.ModelEvent;
@@ -49,7 +49,11 @@ public final class ModClientEvents {
         event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) XRayGlassesModel::reload);
         event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) JetpackModel::reload);
         event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)
-                resourceManager -> GoldenPetrificationRenderer.clearRenderTypeCache());
+                resourceManager -> {
+                    GoldenPetrificationRenderer.clearRenderTypeCache();
+                    CompowderClientEvents.invalidateResourceCache();
+                    CompowderModel.invalidateCache();
+                });
     }
 
     @SubscribeEvent
@@ -64,6 +68,11 @@ public final class ModClientEvents {
         event.registerLayerDefinition(ReversePolarisingHairclipModel.LAYER_LOCATION, ReversePolarisingHairclipModel::createLayer);
         event.registerLayerDefinition(SecondSkinModel.WIDE_LAYER, () -> SecondSkinModel.createLayer(false));
         event.registerLayerDefinition(SecondSkinModel.SLIM_LAYER, () -> SecondSkinModel.createLayer(true));
+        event.registerLayerDefinition(SpyOutfitModel.BASE_WIDE, () -> SpyOutfitModel.createBodyLayer(false, 0.08F));
+        event.registerLayerDefinition(SpyOutfitModel.BASE_SLIM, () -> SpyOutfitModel.createBodyLayer(true, 0.08F));
+        event.registerLayerDefinition(SpyOutfitModel.OUTER_WIDE, () -> SpyOutfitModel.createBodyLayer(false, 0.30F));
+        event.registerLayerDefinition(SpyOutfitModel.OUTER_SLIM, () -> SpyOutfitModel.createBodyLayer(true, 0.30F));
+        event.registerLayerDefinition(SpyOutfitModel.HEAD_LAYER, () -> SpyOutfitModel.createHeadLayer(0.55F));
         event.registerLayerDefinition(CompowderModel.LAYER_LOCATION, CompowderModel::createBodyLayer);
     }
 
@@ -76,13 +85,14 @@ public final class ModClientEvents {
         event.registerEntityRenderer(ModEntities.INFLATABLE_ANVIL.get(), InflatableAnvilRenderer::new);
         event.registerEntityRenderer(ModEntities.IRON_FIST.get(), IronFistRenderer::new);
         event.registerEntityRenderer(ModEntities.SOAP_BUBBLE.get(), SoapBubbleRenderer::new);
-        event.registerEntityRenderer(ModEntities.JERRY.get(), VillagerRenderer::new);
+        event.registerEntityRenderer(ModEntities.JERRY.get(), JerryRenderer::new);
         event.registerEntityRenderer(ModEntities.VILLAIN_MINION.get(), VillainZombieRenderer::new);
         event.registerEntityRenderer(ModEntities.VELVET_VORTEX.get(), VillainZombieRenderer::new);
         event.registerEntityRenderer(ModEntities.DR_GLOSS.get(), VillainZombieRenderer::new);
         event.registerEntityRenderer(ModEntities.CHROME_DUCHESS.get(), VillainZombieRenderer::new);
         event.registerEntityRenderer(ModEntities.MINI_DRONE.get(), EmptyEntityRenderer::new);
         event.registerEntityRenderer(ModEntities.HOVERBOARD.get(), HoverboardRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.COMPOWDER.get(), CompowderBlockEntityRenderer::new);
     }
 
     @SubscribeEvent
@@ -127,6 +137,16 @@ public final class ModClientEvents {
     @SubscribeEvent
     public static void registerAdditionalModels(ModelEvent.RegisterAdditional event) {
         event.register(SoapBubbleModelRenderer.BUBBLE_MODEL_LOCATION);
+        event.register(CompowderModel.BASE_MODEL_LOCATION);
+        event.register(CompowderModel.BASE_INTERIOR_MODEL_LOCATION);
+        event.register(CompowderModel.LID_MODEL_LOCATION);
+        event.register(CompowderModel.ORB_MODEL_LOCATION);
+        event.register(CompowderModel.SCREEN_MODEL_LOCATION);
+    }
+
+    @SubscribeEvent
+    public static void onModelsBaked(ModelEvent.BakingCompleted event) {
+        CompowderModel.invalidateCache();
     }
 
     @SubscribeEvent

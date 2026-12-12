@@ -3,6 +3,7 @@ package com.totallyspies.network;
 import com.totallyspies.capability.AgentRank;
 import com.totallyspies.client.ClientAgentData;
 import com.totallyspies.item.CompowderTheme;
+import com.totallyspies.spy.SpyOutfit;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.api.distmarker.Dist;
@@ -26,10 +27,12 @@ public record SyncAgentDataPacket(
         String compowderThemeId,
         boolean alertsMuted,
         boolean pendingJerryCall,
+        boolean spyAgentEnabled,
         boolean hasReturnPoint,
         int teleportCooldownTicks,
         boolean hasWoohpHqPos,
-        BlockPos woohpHqPos
+        BlockPos woohpHqPos,
+        SpyOutfit[] outfitPresets
 ) {
     public static void encode(SyncAgentDataPacket packet, FriendlyByteBuf buf) {
         buf.writeVarInt(packet.level);
@@ -53,11 +56,19 @@ public record SyncAgentDataPacket(
         buf.writeUtf(packet.compowderThemeId);
         buf.writeBoolean(packet.alertsMuted);
         buf.writeBoolean(packet.pendingJerryCall);
+        buf.writeBoolean(packet.spyAgentEnabled);
         buf.writeBoolean(packet.hasReturnPoint);
         buf.writeVarInt(packet.teleportCooldownTicks);
         buf.writeBoolean(packet.hasWoohpHqPos);
         if (packet.hasWoohpHqPos && packet.woohpHqPos != null) {
             buf.writeBlockPos(packet.woohpHqPos);
+        }
+        SpyOutfit[] presets = packet.outfitPresets;
+        buf.writeVarInt(presets == null ? 0 : presets.length);
+        if (presets != null) {
+            for (SpyOutfit preset : presets) {
+                (preset == null ? SpyOutfit.EMPTY : preset).encode(buf);
+            }
         }
     }
 
@@ -85,15 +96,24 @@ public record SyncAgentDataPacket(
         String themeId = buf.readUtf();
         boolean alertsMuted = buf.readBoolean();
         boolean pendingJerryCall = buf.readBoolean();
+        boolean spyAgentEnabled = buf.readBoolean();
         boolean hasReturnPoint = buf.readBoolean();
         int teleportCooldownTicks = buf.readVarInt();
         boolean hasWoohpHqPos = buf.readBoolean();
         BlockPos woohpHqPos = hasWoohpHqPos ? buf.readBlockPos() : null;
+        int presetCount = buf.readVarInt();
+        SpyOutfit[] outfitPresets = new SpyOutfit[SpyOutfit.PRESET_COUNT];
+        for (int i = 0; i < SpyOutfit.PRESET_COUNT; i++) {
+            outfitPresets[i] = i < presetCount ? SpyOutfit.decode(buf) : SpyOutfit.defaultPreset(i);
+        }
+        for (int i = SpyOutfit.PRESET_COUNT; i < presetCount; i++) {
+            SpyOutfit.decode(buf);
+        }
 
         return new SyncAgentDataPacket(
                 level, xp, spyCredits, rankName, activeMissionId, objectiveProgress, missionComplete,
-                completedMissions, unlockedGadgets, themeId, alertsMuted, pendingJerryCall,
-                hasReturnPoint, teleportCooldownTicks, hasWoohpHqPos, woohpHqPos
+                completedMissions, unlockedGadgets, themeId, alertsMuted, pendingJerryCall, spyAgentEnabled,
+                hasReturnPoint, teleportCooldownTicks, hasWoohpHqPos, woohpHqPos, outfitPresets
         );
     }
 
@@ -112,9 +132,11 @@ public record SyncAgentDataPacket(
                 CompowderTheme.byId(packet.compowderThemeId),
                 packet.alertsMuted,
                 packet.pendingJerryCall,
+                packet.spyAgentEnabled,
                 packet.hasReturnPoint,
                 packet.teleportCooldownTicks,
-                packet.hasWoohpHqPos ? packet.woohpHqPos : null
+                packet.hasWoohpHqPos ? packet.woohpHqPos : null,
+                packet.outfitPresets
         ));
         context.setPacketHandled(true);
     }

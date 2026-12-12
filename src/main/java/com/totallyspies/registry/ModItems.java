@@ -270,6 +270,76 @@ public final class ModItems {
             () -> new BlockItem(ModBlocks.HACKING_TERMINAL.get(), new Item.Properties())
     );
 
+    public static final RegistryObject<Item> WOOHP_PANEL = ITEMS.register(
+            "woohp_panel",
+            () -> new BlockItem(ModBlocks.WOOHP_PANEL.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_TRIM = ITEMS.register(
+            "woohp_trim",
+            () -> new BlockItem(ModBlocks.WOOHP_TRIM.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_FLOOR_TILE = ITEMS.register(
+            "woohp_floor_tile",
+            () -> new BlockItem(ModBlocks.WOOHP_FLOOR_TILE.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_GLASS = ITEMS.register(
+            "woohp_glass",
+            () -> new BlockItem(ModBlocks.WOOHP_GLASS.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_LIGHT_STRIP = ITEMS.register(
+            "woohp_light_strip",
+            () -> new BlockItem(ModBlocks.WOOHP_LIGHT_STRIP.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_LOGO_BLOCK = ITEMS.register(
+            "woohp_logo_block",
+            () -> new BlockItem(ModBlocks.WOOHP_LOGO_BLOCK.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_BLAST_DOOR = ITEMS.register(
+            "woohp_blast_door",
+            () -> new BlockItem(ModBlocks.WOOHP_BLAST_DOOR.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_TUBE_GLASS = ITEMS.register(
+            "woohp_tube_glass",
+            () -> new BlockItem(ModBlocks.WOOHP_TUBE_GLASS.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_TUBE_PAD = ITEMS.register(
+            "woohp_tube_pad",
+            () -> new BlockItem(ModBlocks.WOOHP_TUBE_PAD.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> MISSION_TERMINAL = ITEMS.register(
+            "mission_terminal",
+            () -> new BlockItem(ModBlocks.MISSION_TERMINAL.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> GADGET_WORKBENCH = ITEMS.register(
+            "gadget_workbench",
+            () -> new BlockItem(ModBlocks.GADGET_WORKBENCH.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> SUIT_WARDROBE = ITEMS.register(
+            "suit_wardrobe",
+            () -> new BlockItem(ModBlocks.SUIT_WARDROBE.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> TRAINING_CONSOLE = ITEMS.register(
+            "training_console",
+            () -> new BlockItem(ModBlocks.TRAINING_CONSOLE.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> TROPHY_PEDESTAL = ITEMS.register(
+            "trophy_pedestal",
+            () -> new BlockItem(ModBlocks.TROPHY_PEDESTAL.get(), new Item.Properties())
+    );
+
     public static final RegistryObject<Item> JERRY_SPAWN_EGG = ITEMS.register(
             "jerry_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.JERRY, 0x6B4A3A, 0xD9D9D9, new Item.Properties())

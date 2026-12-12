@@ -6,12 +6,7 @@
       "biome": "minecraft:the_void",
       "features": false,
       "lakes": false,
-      "layers": [
-        {
-          "block": "minecraft:smooth_quartz",
-          "height": 1
-        }
-      ],
+      "layers": [],
       "structure_overrides": []
     }
   }

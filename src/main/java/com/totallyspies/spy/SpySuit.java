@@ -6,21 +6,30 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.Arrays;
 
 public enum SpySuit {
-    NONE("none", "No Spy Suit", null),
-    RED("red", "Red Spy Suit", new ResourceLocation(TotallySpies.MOD_ID, "textures/entity/spysuit/red_spysuit.png")),
-    SAM("sam", "Sam Spy Suit", new ResourceLocation(TotallySpies.MOD_ID, "textures/entity/spysuit/sam_spysuit.png")),
-    ALEX("alex", "Alex Spy Suit", new ResourceLocation(TotallySpies.MOD_ID, "textures/entity/spysuit/alex_spysuit.png"));
+    NONE("none", "No Spy Suit", null, false),
+    RED("red", "Clover Suit", new ResourceLocation(TotallySpies.MOD_ID, "textures/entity/spysuit/red_spysuit.png"), false),
+    SAM("sam", "Sam Suit", new ResourceLocation(TotallySpies.MOD_ID, "textures/entity/spysuit/sam_spysuit.png"), false),
+    ALEX("alex", "Alex Suit", new ResourceLocation(TotallySpies.MOD_ID, "textures/entity/spysuit/alex_spysuit.png"), false),
+    STEALTH("stealth", "Stealth Ops Suit", new ResourceLocation(TotallySpies.MOD_ID, "textures/entity/spysuit/stealth_spysuit.png"), false),
+    ARCTIC("arctic", "Arctic Spy Suit", new ResourceLocation(TotallySpies.MOD_ID, "textures/entity/spysuit/arctic_spysuit.png"), false),
+    CUSTOM("custom", "Custom Catsuit", new ResourceLocation(TotallySpies.MOD_ID, "textures/entity/spysuit/custom_spysuit.png"), true);
 
-    private static final SpySuit[] GUI_VALUES = {NONE, RED, SAM, ALEX};
+    private static final SpySuit[] GUI_VALUES = {NONE, RED, SAM, ALEX, STEALTH, ARCTIC, CUSTOM};
 
     private final String id;
     private final String displayName;
     private final ResourceLocation texture;
+    private final boolean tintable;
 
-    SpySuit(String id, String displayName, ResourceLocation texture) {
+    SpySuit(String id, String displayName, ResourceLocation texture, boolean tintable) {
         this.id = id;
         this.displayName = displayName;
         this.texture = texture;
+        this.tintable = tintable;
+    }
+
+    public boolean isTintable() {
+        return tintable;
     }
 
     public String getId() {

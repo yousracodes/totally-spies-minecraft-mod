@@ -1,0 +1,6 @@
+# Totally Spies Compowder material - '#compowder' resolves via model json
+newmtl compowder
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+d 1.0
+map_Kd #compowder

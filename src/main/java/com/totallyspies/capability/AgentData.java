@@ -2,6 +2,7 @@ package com.totallyspies.capability;
 
 import com.totallyspies.item.CompowderTheme;
 import com.totallyspies.mission.MissionState;
+import com.totallyspies.spy.SpyOutfit;
 import com.totallyspies.spy.SpySuit;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -21,7 +22,16 @@ public class AgentData {
     private int xp;
     private int spyCredits;
     private String activeHackCode = "";
-    private SpySuit activeSpySuit = SpySuit.NONE;
+    private SpyOutfit activeOutfit = SpyOutfit.EMPTY;
+    private final SpyOutfit[] outfitPresets = createDefaultPresets();
+
+    private static SpyOutfit[] createDefaultPresets() {
+        SpyOutfit[] presets = new SpyOutfit[SpyOutfit.PRESET_COUNT];
+        for (int i = 0; i < presets.length; i++) {
+            presets[i] = SpyOutfit.defaultPreset(i);
+        }
+        return presets;
+    }
     private AgentRank rank = AgentRank.RECRUIT;
     private final MissionState missionState = new MissionState();
     private final Set<String> unlockedGadgets = new LinkedHashSet<>();
@@ -30,6 +40,8 @@ public class AgentData {
     private CompowderTheme compowderTheme = CompowderTheme.PINK;
     private boolean alertsMuted;
     private boolean pendingJerryCall;
+    private boolean spyAgentEnabled = true;
+    private long lastSurpriseWoohpTick;
     private String returnDimension = "";
     private BlockPos returnPos;
     private long woohpTeleportCooldownUntil;
@@ -79,11 +91,36 @@ public class AgentData {
     }
 
     public SpySuit getActiveSpySuit() {
-        return activeSpySuit;
+        return activeOutfit.baseSuit();
     }
 
     public void setActiveSpySuit(SpySuit activeSpySuit) {
-        this.activeSpySuit = activeSpySuit == null ? SpySuit.NONE : activeSpySuit;
+        this.activeOutfit = this.activeOutfit.withBaseSuit(activeSpySuit == null ? SpySuit.NONE : activeSpySuit);
+    }
+
+    public SpyOutfit getActiveOutfit() {
+        return activeOutfit;
+    }
+
+    public void setActiveOutfit(SpyOutfit outfit) {
+        this.activeOutfit = outfit == null ? SpyOutfit.EMPTY : outfit;
+    }
+
+    public SpyOutfit getOutfitPreset(int slot) {
+        if (slot < 0 || slot >= outfitPresets.length) {
+            return SpyOutfit.EMPTY;
+        }
+        return outfitPresets[slot];
+    }
+
+    public void setOutfitPreset(int slot, SpyOutfit outfit) {
+        if (slot >= 0 && slot < outfitPresets.length) {
+            outfitPresets[slot] = outfit == null ? SpyOutfit.EMPTY : outfit;
+        }
+    }
+
+    public SpyOutfit[] getOutfitPresets() {
+        return outfitPresets.clone();
     }
 
     public void startHack(String code) {
@@ -188,6 +225,22 @@ public class AgentData {
         this.pendingJerryCall = pendingJerryCall;
     }
 
+    public boolean isSpyAgentEnabled() {
+        return spyAgentEnabled;
+    }
+
+    public void setSpyAgentEnabled(boolean spyAgentEnabled) {
+        this.spyAgentEnabled = spyAgentEnabled;
+    }
+
+    public long getLastSurpriseWoohpTick() {
+        return lastSurpriseWoohpTick;
+    }
+
+    public void setLastSurpriseWoohpTick(long gameTick) {
+        this.lastSurpriseWoohpTick = Math.max(0L, gameTick);
+    }
+
     public boolean hasReturnPoint() {
         return returnPos != null && !returnDimension.isBlank();
     }
@@ -231,7 +284,10 @@ public class AgentData {
         xp = other.xp;
         spyCredits = other.spyCredits;
         activeHackCode = other.activeHackCode;
-        activeSpySuit = other.activeSpySuit;
+        activeOutfit = other.activeOutfit;
+        for (int i = 0; i < outfitPresets.length; i++) {
+            outfitPresets[i] = other.outfitPresets[i];
+        }
         rank = other.rank;
         missionState.copyFrom(other.missionState);
         unlockedGadgets.clear();
@@ -243,6 +299,8 @@ public class AgentData {
         compowderTheme = other.compowderTheme;
         alertsMuted = other.alertsMuted;
         pendingJerryCall = other.pendingJerryCall;
+        spyAgentEnabled = other.spyAgentEnabled;
+        lastSurpriseWoohpTick = other.lastSurpriseWoohpTick;
         returnDimension = other.returnDimension;
         returnPos = other.returnPos == null ? null : other.returnPos.immutable();
         woohpTeleportCooldownUntil = other.woohpTeleportCooldownUntil;
@@ -254,7 +312,13 @@ public class AgentData {
         tag.putInt("Xp", xp);
         tag.putInt("SpyCredits", spyCredits);
         tag.putString("ActiveHackCode", activeHackCode);
-        tag.putString("ActiveSpySuit", activeSpySuit.getId());
+        tag.putString("ActiveSpySuit", activeOutfit.baseSuit().getId());
+        tag.put("ActiveOutfit", activeOutfit.save());
+        ListTag presetsTag = new ListTag();
+        for (SpyOutfit preset : outfitPresets) {
+            presetsTag.add(preset.save());
+        }
+        tag.put("OutfitPresets", presetsTag);
         tag.putString("Rank", rank.getSerializedName());
         tag.put("MissionState", missionState.save());
 
@@ -278,6 +342,8 @@ public class AgentData {
         tag.putString("CompowderTheme", compowderTheme.getId());
         tag.putBoolean("AlertsMuted", alertsMuted);
         tag.putBoolean("PendingJerryCall", pendingJerryCall);
+        tag.putBoolean("SpyAgentEnabled", spyAgentEnabled);
+        tag.putLong("LastSurpriseWoohpTick", lastSurpriseWoohpTick);
         tag.putLong("WoohpTeleportCooldownUntil", woohpTeleportCooldownUntil);
         if (hasReturnPoint()) {
             tag.putString("ReturnDimension", returnDimension);
@@ -293,7 +359,25 @@ public class AgentData {
         xp = tag.getInt("Xp");
         spyCredits = tag.getInt("SpyCredits");
         activeHackCode = tag.getString("ActiveHackCode");
-        activeSpySuit = SpySuit.byId(tag.getString("ActiveSpySuit"));
+        if (tag.contains("ActiveOutfit", Tag.TAG_COMPOUND)) {
+            activeOutfit = SpyOutfit.load(tag.getCompound("ActiveOutfit"));
+        } else {
+            activeOutfit = SpyOutfit.ofSuit(SpySuit.byId(tag.getString("ActiveSpySuit")));
+        }
+        if (tag.contains("OutfitPresets", Tag.TAG_LIST)) {
+            ListTag presetsTag = tag.getList("OutfitPresets", Tag.TAG_COMPOUND);
+            for (int i = 0; i < outfitPresets.length; i++) {
+                if (i < presetsTag.size()) {
+                    outfitPresets[i] = SpyOutfit.load(presetsTag.getCompound(i));
+                } else {
+                    outfitPresets[i] = SpyOutfit.defaultPreset(i);
+                }
+            }
+        } else {
+            for (int i = 0; i < outfitPresets.length; i++) {
+                outfitPresets[i] = SpyOutfit.defaultPreset(i);
+            }
+        }
         rank = AgentRank.bySerializedName(tag.getString("Rank"));
         level = tag.contains("Level") ? tag.getInt("Level") : rank.getLevel();
         if (tag.contains("MissionState", Tag.TAG_COMPOUND)) {
@@ -322,6 +406,8 @@ public class AgentData {
         compowderTheme = CompowderTheme.byId(tag.getString("CompowderTheme"));
         alertsMuted = tag.getBoolean("AlertsMuted");
         pendingJerryCall = tag.getBoolean("PendingJerryCall");
+        spyAgentEnabled = !tag.contains("SpyAgentEnabled") || tag.getBoolean("SpyAgentEnabled");
+        lastSurpriseWoohpTick = tag.getLong("LastSurpriseWoohpTick");
         woohpTeleportCooldownUntil = tag.getLong("WoohpTeleportCooldownUntil");
         if (tag.contains("ReturnDimension", Tag.TAG_STRING) && tag.contains("ReturnPosX", Tag.TAG_INT)) {
             returnDimension = tag.getString("ReturnDimension");

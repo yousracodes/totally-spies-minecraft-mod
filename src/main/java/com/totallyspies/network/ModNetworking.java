@@ -7,7 +7,7 @@ import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetworking {
-    private static final String PROTOCOL_VERSION = "5";
+    private static final String PROTOCOL_VERSION = "10";
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(TotallySpies.MOD_ID, "main"))
             .networkProtocolVersion(() -> PROTOCOL_VERSION)
@@ -85,6 +85,42 @@ public final class ModNetworking {
                 .encoder(WoohpTeleportPacket::encode)
                 .decoder(WoohpTeleportPacket::decode)
                 .consumerMainThread(WoohpTeleportPacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(OpenJerryBriefingPacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(OpenJerryBriefingPacket::encode)
+                .decoder(OpenJerryBriefingPacket::decode)
+                .consumerMainThread(OpenJerryBriefingPacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(JerryActionPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(JerryActionPacket::encode)
+                .decoder(JerryActionPacket::decode)
+                .consumerMainThread(JerryActionPacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(SendCompowderMessagePacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SendCompowderMessagePacket::encode)
+                .decoder(SendCompowderMessagePacket::decode)
+                .consumerMainThread(SendCompowderMessagePacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(ReceiveCompowderMessagePacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(ReceiveCompowderMessagePacket::encode)
+                .decoder(ReceiveCompowderMessagePacket::decode)
+                .consumerMainThread(ReceiveCompowderMessagePacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(SyncTrackersPacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SyncTrackersPacket::encode)
+                .decoder(SyncTrackersPacket::decode)
+                .consumerMainThread(SyncTrackersPacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(TrackerActionPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(TrackerActionPacket::encode)
+                .decoder(TrackerActionPacket::decode)
+                .consumerMainThread(TrackerActionPacket::handle)
                 .add();
 
     }

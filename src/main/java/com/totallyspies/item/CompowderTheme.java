@@ -38,7 +38,9 @@ public enum CompowderTheme {
             case RED -> 0xFF5E73;
             case SAM -> GREEN.rgb;
             case ALEX -> YELLOW.rgb;
-            case NONE -> PINK.rgb;
+            case STEALTH -> 0x4CEBFF;
+            case ARCTIC -> 0xB8E6FF;
+            case CUSTOM, NONE -> PINK.rgb;
         };
     }
 

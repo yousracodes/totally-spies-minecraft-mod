@@ -2,6 +2,7 @@ package com.totallyspies.network;
 
 import com.totallyspies.capability.AgentData;
 import com.totallyspies.capability.AgentDataHelper;
+import com.totallyspies.world.ModDimensions;
 import com.totallyspies.world.WoohpWorldData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -23,21 +24,22 @@ public final class AgentDataSync {
     }
 
     public static void sync(ServerPlayer player, AgentData data) {
-        if (player == null || data == null) {
+        if (player == null || player.connection == null || data == null) {
             return;
         }
-        long now = player.level().getGameTime();
-        int cooldownRemaining = (int) Math.max(0L, data.getWoohpTeleportCooldownUntil() - now);
+        ServerLevel overworld = player.getServer() != null ? player.getServer().getLevel(Level.OVERWORLD) : null;
+        long now = overworld != null ? overworld.getGameTime() : player.level().getGameTime();
+        boolean inWoohp = player.level().dimension().equals(ModDimensions.WOOHP_LEVEL);
+        int cooldownRemaining = inWoohp ? 0 : (int) Math.max(0L, data.getWoohpTeleportCooldownUntil() - now);
 
         BlockPos hqPos = null;
-        if (player.getServer() != null) {
-            ServerLevel overworld = player.getServer().getLevel(Level.OVERWORLD);
-            if (overworld != null) {
-                WoohpWorldData worldData = WoohpWorldData.get(overworld);
-                if (worldData.isGenerated()) {
-                    hqPos = worldData.getHeadquartersPos();
-                }
+        boolean hasSavedWorldReturn = false;
+        if (overworld != null) {
+            WoohpWorldData worldData = WoohpWorldData.get(overworld);
+            if (worldData.isGenerated()) {
+                hqPos = worldData.getHeadquartersPos();
             }
+            hasSavedWorldReturn = worldData.getReturnPoint(player.getUUID()).isPresent();
         }
 
         SyncAgentDataPacket packet = new SyncAgentDataPacket(
@@ -53,10 +55,12 @@ public final class AgentDataSync {
                 data.getCompowderTheme().getId(),
                 data.isAlertsMuted(),
                 data.hasPendingJerryCall(),
-                data.hasReturnPoint(),
+                data.isSpyAgentEnabled(),
+                data.hasReturnPoint() || hasSavedWorldReturn,
                 cooldownRemaining,
                 hqPos != null,
-                hqPos
+                hqPos,
+                data.getOutfitPresets()
         );
         ModNetworking.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
     }

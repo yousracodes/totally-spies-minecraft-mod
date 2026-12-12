@@ -1,7 +1,9 @@
 package com.totallyspies.registry;
 
 import com.totallyspies.TotallySpies;
+import com.totallyspies.blockentity.CompowderBlockEntity;
 import com.totallyspies.blockentity.JetpackBackpackBlockEntity;
+import com.totallyspies.blockentity.TrackingDeviceBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -18,6 +20,24 @@ public final class ModBlockEntities {
                     () -> BlockEntityType.Builder.of(
                             JetpackBackpackBlockEntity::new,
                             ModBlocks.JETPACK_BACKPACK.get()
+                    ).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<CompowderBlockEntity>> COMPOWDER =
+            BLOCK_ENTITIES.register(
+                    "compowder",
+                    () -> BlockEntityType.Builder.of(
+                            CompowderBlockEntity::new,
+                            ModBlocks.COMPOWDER.get()
+                    ).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<TrackingDeviceBlockEntity>> TRACKING_DEVICE =
+            BLOCK_ENTITIES.register(
+                    "tracking_device",
+                    () -> BlockEntityType.Builder.of(
+                            TrackingDeviceBlockEntity::new,
+                            ModBlocks.TRACKING_DEVICE.get()
                     ).build(null)
             );
 

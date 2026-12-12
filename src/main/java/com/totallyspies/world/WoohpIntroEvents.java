@@ -6,10 +6,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -26,20 +24,8 @@ public final class WoohpIntroEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-
-        ServerLevel overworld = player.getServer().getLevel(Level.OVERWORLD);
-        if (overworld == null) {
-            return;
-        }
-
-        WoohpWorldData data = WoohpWorldData.get(overworld);
-        if (data.isGenerated()) {
-            giveLetterIfNeeded(player);
-        } else {
-            giveLetterIfNeeded(player);
-            WoohpLandmarkGenerator.ensureGenerated(player.getServer());
-            player.sendSystemMessage(Component.literal("WOOHP is locating a safe headquarters site. Check your briefing letter shortly."));
-        }
+        WoohpLandmarkGenerator.ensureGenerated(player.getServer());
+        giveLetterIfNeeded(player);
     }
 
     public static void giveLetterToOnlinePlayers(MinecraftServer server, BlockPos headquartersPos) {
@@ -60,6 +46,6 @@ public final class WoohpIntroEvents {
         }
 
         persistentData.putBoolean(LETTER_RECEIVED_KEY, true);
-        player.sendSystemMessage(Component.literal("A confidential WOOHP briefing has arrived."));
+        player.sendSystemMessage(Component.literal("A confidential WOOHP briefing has arrived! Right-click it to WOOHP-beam to Headquarters."));
     }
 }

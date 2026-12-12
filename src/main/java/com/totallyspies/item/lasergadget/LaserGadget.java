@@ -47,7 +47,7 @@ public interface LaserGadget {
         Optional<EntityHitResult> entityHit = findEntityHit(level, player, aimStart, hitLocation);
         if (entityHit.isPresent()) {
             Entity target = entityHit.get().getEntity();
-            target.hurt(player.damageSources().magic(), laserDamage(stack));
+            target.hurt(player.damageSources().indirectMagic(player, player), laserDamage(stack));
             hitLocation = entityHit.get().getLocation();
         } else if (blockHit.getType() == HitResult.Type.BLOCK) {
             breakGlassBlock(level, blockHit.getBlockPos(), player);

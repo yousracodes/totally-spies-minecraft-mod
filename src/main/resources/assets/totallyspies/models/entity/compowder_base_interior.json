@@ -1,0 +1,13 @@
+{
+  "loader": "forge:obj",
+  "model": "totallyspies:models/entity/compowder_base_interior.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "shade_quads": true,
+  "emissive_ambient": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "compowder": "totallyspies:entity/compowder_3d",
+    "particle": "totallyspies:entity/compowder_3d"
+  }
+}

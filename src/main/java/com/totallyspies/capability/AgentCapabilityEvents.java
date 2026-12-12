@@ -3,6 +3,7 @@ package com.totallyspies.capability;
 import com.totallyspies.TotallySpies;
 import com.totallyspies.mission.MissionService;
 import com.totallyspies.network.AgentDataSync;
+import com.totallyspies.world.WoohpWorldData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -41,8 +42,13 @@ public final class AgentCapabilityEvents {
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
             AgentDataHelper.get(serverPlayer).ifPresent(data -> {
-                if (!data.hasActiveMission() && MissionService.nextAvailableMission(data).isPresent()) {
+                WoohpWorldData.get(serverPlayer.serverLevel())
+                        .getReturnPoint(serverPlayer.getUUID())
+                        .ifPresent(point -> data.setReturnPoint(point.dimension(), point.blockPos()));
+                if (data.isSpyAgentEnabled() && !data.hasActiveMission() && MissionService.nextAvailableMission(data).isPresent()) {
                     data.setPendingJerryCall(true);
+                } else if (!data.isSpyAgentEnabled()) {
+                    data.setPendingJerryCall(false);
                 }
                 AgentDataSync.sync(serverPlayer, data);
             });

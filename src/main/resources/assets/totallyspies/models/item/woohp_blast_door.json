@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "totallyspies:block/woohp_blast_door_top"
+  }
+}

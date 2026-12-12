@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "totallyspies:block/tracking_device"
+    },
+    "facing=down": {
+      "model": "totallyspies:block/tracking_device",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "totallyspies:block/tracking_device",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "totallyspies:block/tracking_device",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "totallyspies:block/tracking_device",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "totallyspies:block/tracking_device",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

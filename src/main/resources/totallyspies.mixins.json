@@ -9,7 +9,8 @@
   ],
   "client": [
     "client.LivingEntityRendererMixin",
-    "client.JetpackPlayerModelMixin"
+    "client.JetpackPlayerModelMixin",
+    "client.HumanoidArmorLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
