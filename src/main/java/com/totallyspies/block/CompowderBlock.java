@@ -2,11 +2,14 @@ package com.totallyspies.block;
 
 import com.totallyspies.blockentity.CompowderBlockEntity;
 import com.totallyspies.client.ClientHooks;
+import com.totallyspies.item.TrackingDeviceItem;
 import com.totallyspies.network.CompowderActionPacket;
 import com.totallyspies.network.ModNetworking;
 import com.totallyspies.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -102,6 +105,17 @@ public class CompowderBlock extends HorizontalDirectionalBlock implements Entity
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
+        ItemStack held = player.getItemInHand(hand);
+        // Right-clicking a placed Compowder with a Tracking Chip pairs the chip to this Compowder's frequency
+        if (held.getItem() instanceof TrackingDeviceItem) {
+            if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer
+                    && level.getBlockEntity(pos) instanceof CompowderBlockEntity be) {
+                String freq = be.getOrCreateFrequency();
+                TrackingDeviceItem.pairChipToFrequency(serverLevel, serverPlayer, held, freq);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+
         boolean open = state.getValue(OPEN);
 
         // Shift + Right-Click closes the Compowder if it is open
@@ -126,12 +140,12 @@ public class CompowderBlock extends HorizontalDirectionalBlock implements Entity
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
-        // 2nd Right-Click when already open: open the Compowder OS GUI
+        // 2nd Right-Click when already open: open the Compowder OS GUI bound to this placed Compowder
         if (level.isClientSide) {
             level.playLocalSound(pos.getX() + 0.5D, pos.getY() + 0.25D, pos.getZ() + 0.5D,
                     SoundEvents.NOTE_BLOCK_CHIME.get(), SoundSource.BLOCKS, 0.55F, 1.45F, false);
             ModNetworking.CHANNEL.sendToServer(new CompowderActionPacket(CompowderActionPacket.Action.OPEN_SYNC));
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> ClientHooks::openCompowderScreen);
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.openCompowderScreen(pos));
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

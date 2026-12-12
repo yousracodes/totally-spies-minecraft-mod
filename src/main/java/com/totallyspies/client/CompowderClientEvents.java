@@ -259,6 +259,7 @@ public final class CompowderClientEvents {
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientAgentData.clear();
+        ClientTrackerData.clear();
         prevHandOpenProgress = 0.0F;
         handOpenProgress = 0.0F;
         ringTicker = 0;

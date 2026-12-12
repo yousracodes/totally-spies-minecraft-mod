@@ -6,6 +6,7 @@ import com.totallyspies.client.ClientCommsData;
 import com.totallyspies.client.ClientCustomOutfitManager;
 import com.totallyspies.client.ClientSpySuitData;
 import com.totallyspies.client.ClientTrackerData;
+import com.totallyspies.item.CompowderItem;
 import com.totallyspies.mission.Mission;
 import com.totallyspies.mission.MissionRegistry;
 import com.totallyspies.network.CompowderActionPacket;
@@ -92,6 +93,9 @@ public class CompowderScreen extends Screen {
     private int trackerPage = 0;
     private long lastTrackerSyncMs = 0L;
     private long openedAtMs;
+    private final BlockPos compowderPos;
+    private boolean editingFrequency = false;
+    private String frequencyInput = "";
 
     // 3D Spy Suit drag-to-rotate state
     private float suitPreviewYawOffset;
@@ -112,7 +116,12 @@ public class CompowderScreen extends Screen {
     private List<PlayerInfo> cachedOnlineRecipients = List.of();
 
     public CompowderScreen() {
+        this(null);
+    }
+
+    public CompowderScreen(BlockPos compowderPos) {
         super(TITLE);
+        this.compowderPos = compowderPos;
     }
 
     @Override
@@ -127,7 +136,7 @@ public class CompowderScreen extends Screen {
             selectedApp = App.JERRY_CALL;
         }
         lastTrackerSyncMs = System.currentTimeMillis();
-        ModNetworking.CHANNEL.sendToServer(TrackerActionPacket.requestSync());
+        ModNetworking.CHANNEL.sendToServer(TrackerActionPacket.requestSync(compowderPos));
     }
 
     @Override
@@ -1163,44 +1172,77 @@ public class CompowderScreen extends Screen {
         long now = System.currentTimeMillis();
         if (now - lastTrackerSyncMs >= 1000L) {
             lastTrackerSyncMs = now;
-            ModNetworking.CHANNEL.sendToServer(TrackerActionPacket.requestSync());
+            ModNetworking.CHANNEL.sendToServer(TrackerActionPacket.requestSync(compowderPos));
         }
 
         int left = x(CONTENT_LEFT);
         int top = y(SCREEN_TOP + 12);
         List<TrackerEntry> trackers = ClientTrackerData.getTrackers();
+        String activeFreq = ClientTrackerData.getActiveFrequency();
+        String freqDisplay = CompowderItem.isValidFrequency(activeFreq) ? "CH-" + activeFreq : "CH-----";
 
-        drawFittedString(graphics, "TRACKING CHIPS (" + trackers.size() + ")", left, scaled(420), top, TEXT_CYAN, 0.80F, true);
+        drawFittedString(graphics, "TRACKERS (" + trackers.size() + ")", left, scaled(290), top, TEXT_CYAN, 0.78F, true);
+
+        if (editingFrequency) {
+            boolean blink = ((System.currentTimeMillis() / 450L) % 2L) == 0L;
+            String editText = "CH-" + frequencyInput + (frequencyInput.length() < 4 && blink ? "_" : "");
+            graphics.fill(x(912), y(358), x(1070), y(396), 0xCC0C1844);
+            graphics.fill(x(912), y(358), x(1070), y(360), 0xFF4CEBFF);
+            graphics.fill(x(912), y(394), x(1070), y(396), 0xFF4CEBFF);
+            drawCenteredFittedString(graphics, editText, x(991), scaled(146), y(368), TEXT_WARNING, 0.64F, true);
+
+            boolean valid = CompowderItem.isValidFrequency(frequencyInput);
+            addButton(new TextureArea(1076, 358, 86, 38), "SET", valid ? 0xCC1E8A44 : 0x883A4A68, TEXT_MAIN, this::commitFrequencyEdit);
+            addButton(new TextureArea(1168, 358, 86, 38), "RND", 0xAA245A9E, TEXT_CYAN, () -> {
+                playUiBeep(1.5F);
+                frequencyInput = CompowderItem.generateRandomFrequency();
+            });
+        } else {
+            addButton(new TextureArea(912, 358, 160, 38), freqDisplay, 0xAA24488A, TEXT_WARNING, () -> {
+                playUiBeep(1.4F);
+                editingFrequency = true;
+                frequencyInput = CompowderItem.isValidFrequency(activeFreq) ? activeFreq : "";
+            });
+
+            int perPage = 4;
+            int totalPages = Math.max(1, (trackers.size() + perPage - 1) / perPage);
+            trackerPage = Mth.clamp(trackerPage, 0, totalPages - 1);
+
+            if (totalPages > 1) {
+                addButton(new TextureArea(1080, 358, 44, 38), "<", 0xAA203670, TEXT_WARNING, () -> {
+                    playUiBeep(1.15F);
+                    trackerPage = (trackerPage - 1 + totalPages) % totalPages;
+                });
+                drawCenteredFittedString(graphics, (trackerPage + 1) + "/" + totalPages, x(1164), scaled(70), y(368), TEXT_SOFT, 0.62F, true);
+                addButton(new TextureArea(1204, 358, 44, 38), ">", 0xAA203670, TEXT_WARNING, () -> {
+                    playUiBeep(1.3F);
+                    trackerPage = (trackerPage + 1) % totalPages;
+                });
+            }
+        }
+
+        addButton(new TextureArea(1260, 358, 125, 38), editingFrequency ? "BACK" : "SYNC", 0xAA1B6B7E, TEXT_MAIN, () -> {
+            if (editingFrequency) {
+                playUiBeep(0.9F);
+                editingFrequency = false;
+            } else {
+                playUiBeep(1.45F);
+                lastTrackerSyncMs = System.currentTimeMillis();
+                ModNetworking.CHANNEL.sendToServer(TrackerActionPacket.requestSync(compowderPos));
+            }
+        });
 
         int perPage = 4;
         int totalPages = Math.max(1, (trackers.size() + perPage - 1) / perPage);
         trackerPage = Mth.clamp(trackerPage, 0, totalPages - 1);
 
-        if (totalPages > 1) {
-            addButton(new TextureArea(1080, 358, 44, 38), "<", 0xAA203670, TEXT_WARNING, () -> {
-                playUiBeep(1.15F);
-                trackerPage = (trackerPage - 1 + totalPages) % totalPages;
-            });
-            drawCenteredFittedString(graphics, (trackerPage + 1) + "/" + totalPages, x(1164), scaled(70), y(368), TEXT_SOFT, 0.62F, true);
-            addButton(new TextureArea(1204, 358, 44, 38), ">", 0xAA203670, TEXT_WARNING, () -> {
-                playUiBeep(1.3F);
-                trackerPage = (trackerPage + 1) % totalPages;
-            });
-        }
-
-        addButton(new TextureArea(1260, 358, 125, 38), "SYNC", 0xAA1B6B7E, TEXT_MAIN, () -> {
-            playUiBeep(1.45F);
-            lastTrackerSyncMs = System.currentTimeMillis();
-            ModNetworking.CHANNEL.sendToServer(TrackerActionPacket.requestSync());
-        });
-
         if (trackers.isEmpty()) {
             graphics.fill(x(615), y(420), x(1385), y(816), 0x66040A24);
-            drawCenteredFittedString(graphics, "NO ACTIVE TRACKING CHIPS", x(1000), scaled(720), y(500), TEXT_WARNING, 0.78F, true);
-            drawCenteredFittedString(graphics, "Rename a Tracking Device on an Anvil, then:", x(1000), scaled(720), y(568), TEXT_MAIN, 0.64F, true);
-            drawCenteredFittedString(graphics, "- Right-click a MOB to implant it", x(1000), scaled(720), y(622), TEXT_CYAN, 0.62F, true);
-            drawCenteredFittedString(graphics, "- Right-click a BLOCK to plant a micro-tracker", x(1000), scaled(720), y(668), TEXT_CYAN, 0.62F, true);
-            drawCenteredFittedString(graphics, "- Right-click AIR to link, then put in a PLAYER's inventory", x(1000), scaled(720), y(714), TEXT_CYAN, 0.60F, true);
+            drawCenteredFittedString(graphics, "NO CHIPS ON " + freqDisplay, x(1000), scaled(720), y(490), TEXT_WARNING, 0.78F, true);
+            drawCenteredFittedString(graphics, "Click " + freqDisplay + " above to tune to a squad channel!", x(1000), scaled(720), y(556), TEXT_MAIN, 0.64F, true);
+            drawCenteredFittedString(graphics, "- R-Click AIR or a placed Compowder to pair a Chip", x(1000), scaled(720), y(614), TEXT_CYAN, 0.62F, true);
+            drawCenteredFittedString(graphics, "- R-Click a MOB or BLOCK to plant, or slip in a PLAYER's bag", x(1000), scaled(720), y(662), TEXT_CYAN, 0.60F, true);
+            drawCenteredFittedString(graphics, "- All agents tuned to " + freqDisplay + " share live signals!", x(1000), scaled(720), y(710), TEXT_GREEN, 0.60F, true);
             return;
         }
 
@@ -1269,9 +1311,21 @@ public class CompowderScreen extends Screen {
             addButton(new TextureArea(1312, cardY + 20, 60, 52), "X", 0xAA8A2034, TEXT_MAIN, () -> {
                 playUiBeep(0.8F);
                 ClientTrackerData.removeLocal(trackerId);
-                ModNetworking.CHANNEL.sendToServer(TrackerActionPacket.removeTracker(trackerId));
+                ModNetworking.CHANNEL.sendToServer(TrackerActionPacket.removeTracker(trackerId, compowderPos));
             });
         }
+    }
+
+    private void commitFrequencyEdit() {
+        if (!CompowderItem.isValidFrequency(frequencyInput)) {
+            playUiBeep(0.65F);
+            return;
+        }
+        playUiBeep(1.65F);
+        editingFrequency = false;
+        ClientTrackerData.setActiveFrequencyLocal(frequencyInput);
+        lastTrackerSyncMs = System.currentTimeMillis();
+        ModNetworking.CHANNEL.sendToServer(TrackerActionPacket.setFrequency(frequencyInput, compowderPos));
     }
 
     private static String formatDimensionName(ResourceLocation dim) {
@@ -1431,8 +1485,9 @@ public class CompowderScreen extends Screen {
             if (TextureArea.SIDE_TRACK.contains(this, mouseX, mouseY)) {
                 playUiBeep(1.55F);
                 selectedApp = App.TRACKERS;
+                editingFrequency = false;
                 lastTrackerSyncMs = System.currentTimeMillis();
-                ModNetworking.CHANNEL.sendToServer(TrackerActionPacket.requestSync());
+                ModNetworking.CHANNEL.sendToServer(TrackerActionPacket.requestSync(compowderPos));
                 return true;
             }
             if (TextureArea.SIDE_MUTE.contains(this, mouseX, mouseY)) {
@@ -1475,6 +1530,14 @@ public class CompowderScreen extends Screen {
 
     @Override
     public boolean charTyped(char codePoint, int modifiers) {
+        if (selectedApp == App.TRACKERS && editingFrequency) {
+            if (codePoint >= '0' && codePoint <= '9' && frequencyInput.length() < 4) {
+                frequencyInput += codePoint;
+                playUiBeep(1.3F + frequencyInput.length() * 0.08F);
+                return true;
+            }
+            return true;
+        }
         if (selectedApp == App.COMMS) {
             if (SharedConstants.isAllowedChatCharacter(codePoint) && commsInput.length() < SendCompowderMessagePacket.MAX_MESSAGE_LENGTH) {
                 commsInput += codePoint;
@@ -1486,6 +1549,23 @@ public class CompowderScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (selectedApp == App.TRACKERS && editingFrequency) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                editingFrequency = false;
+                return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_BACKSPACE) {
+                if (!frequencyInput.isEmpty()) {
+                    frequencyInput = frequencyInput.substring(0, frequencyInput.length() - 1);
+                }
+                return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+                commitFrequencyEdit();
+                return true;
+            }
+            return true;
+        }
         if (selectedApp == App.COMMS) {
             if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
                 onClose();
@@ -1549,8 +1629,9 @@ public class CompowderScreen extends Screen {
         if (keyCode == GLFW.GLFW_KEY_T) {
             playUiBeep(1.55F);
             selectedApp = App.TRACKERS;
+            editingFrequency = false;
             lastTrackerSyncMs = System.currentTimeMillis();
-            ModNetworking.CHANNEL.sendToServer(TrackerActionPacket.requestSync());
+            ModNetworking.CHANNEL.sendToServer(TrackerActionPacket.requestSync(compowderPos));
             return true;
         }
         if (selectedApp == App.SPY_SUIT) {

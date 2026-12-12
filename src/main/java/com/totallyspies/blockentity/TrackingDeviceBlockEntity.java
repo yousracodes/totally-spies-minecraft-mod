@@ -11,15 +11,17 @@ import java.util.UUID;
 public class TrackingDeviceBlockEntity extends BlockEntity {
     private UUID trackerId;
     private UUID ownerId;
+    private String frequency = "";
     private String trackerName = "";
 
     public TrackingDeviceBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TRACKING_DEVICE.get(), pos, state);
     }
 
-    public void setTrackerData(UUID trackerId, UUID ownerId, String trackerName) {
+    public void setTrackerData(UUID trackerId, UUID ownerId, String frequency, String trackerName) {
         this.trackerId = trackerId;
         this.ownerId = ownerId;
+        this.frequency = frequency == null ? "" : frequency;
         this.trackerName = trackerName == null ? "" : trackerName;
         setChanged();
     }
@@ -30,6 +32,10 @@ public class TrackingDeviceBlockEntity extends BlockEntity {
 
     public UUID getOwnerId() {
         return ownerId;
+    }
+
+    public String getFrequency() {
+        return frequency;
     }
 
     public String getTrackerName() {
@@ -45,6 +51,9 @@ public class TrackingDeviceBlockEntity extends BlockEntity {
         if (ownerId != null) {
             tag.putUUID("OwnerId", ownerId);
         }
+        if (frequency != null && !frequency.isEmpty()) {
+            tag.putString("Frequency", frequency);
+        }
         if (trackerName != null && !trackerName.isEmpty()) {
             tag.putString("TrackerName", trackerName);
         }
@@ -55,6 +64,7 @@ public class TrackingDeviceBlockEntity extends BlockEntity {
         super.load(tag);
         trackerId = tag.hasUUID("TrackerId") ? tag.getUUID("TrackerId") : null;
         ownerId = tag.hasUUID("OwnerId") ? tag.getUUID("OwnerId") : null;
+        frequency = tag.getString("Frequency");
         trackerName = tag.getString("TrackerName");
     }
 }

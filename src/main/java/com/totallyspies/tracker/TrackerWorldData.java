@@ -1,6 +1,7 @@
 package com.totallyspies.tracker;
 
 import com.totallyspies.TotallySpies;
+import com.totallyspies.item.CompowderItem;
 import com.totallyspies.item.TrackingDeviceItem;
 import com.totallyspies.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
@@ -36,6 +37,7 @@ public class TrackerWorldData extends SavedData {
     public static class StoredTracker {
         public UUID trackerId;
         public UUID ownerId;
+        public String frequency = "";
         public String name;
         public TrackerKind kind;
         public UUID targetEntityId;
@@ -51,6 +53,9 @@ public class TrackerWorldData extends SavedData {
             CompoundTag tag = new CompoundTag();
             tag.putUUID("TrackerId", trackerId);
             tag.putUUID("OwnerId", ownerId);
+            if (frequency != null && !frequency.isEmpty()) {
+                tag.putString("Frequency", frequency);
+            }
             tag.putString("Name", name == null ? "Tracker" : name);
             tag.putString("Kind", kind.name());
             if (targetEntityId != null) {
@@ -73,6 +78,8 @@ public class TrackerWorldData extends SavedData {
             StoredTracker entry = new StoredTracker();
             entry.trackerId = tag.getUUID("TrackerId");
             entry.ownerId = tag.getUUID("OwnerId");
+            String savedFreq = tag.getString("Frequency");
+            entry.frequency = CompowderItem.isValidFrequency(savedFreq) ? savedFreq : "";
             entry.name = tag.getString("Name");
             if (entry.name.isBlank()) {
                 entry.name = "Tracker";
@@ -133,11 +140,12 @@ public class TrackerWorldData extends SavedData {
         return tag;
     }
 
-    public UUID addMobTracker(UUID existingId, UUID ownerId, String name, LivingEntity mob) {
+    public UUID addMobTracker(UUID existingId, UUID ownerId, String frequency, String name, LivingEntity mob) {
         UUID id = existingId != null ? existingId : UUID.randomUUID();
         StoredTracker entry = new StoredTracker();
         entry.trackerId = id;
         entry.ownerId = ownerId;
+        entry.frequency = CompowderItem.isValidFrequency(frequency) ? frequency : "";
         entry.name = sanitizeName(name, mob.getDisplayName().getString());
         entry.kind = TrackerKind.MOB;
         entry.targetEntityId = mob.getUUID();
@@ -154,11 +162,12 @@ public class TrackerWorldData extends SavedData {
         return id;
     }
 
-    public UUID addBlockTracker(UUID existingId, UUID ownerId, String name, ServerLevel level, BlockPos pos) {
+    public UUID addBlockTracker(UUID existingId, UUID ownerId, String frequency, String name, ServerLevel level, BlockPos pos) {
         UUID id = existingId != null ? existingId : UUID.randomUUID();
         StoredTracker entry = new StoredTracker();
         entry.trackerId = id;
         entry.ownerId = ownerId;
+        entry.frequency = CompowderItem.isValidFrequency(frequency) ? frequency : "";
         entry.name = sanitizeName(name, "Block Tracker");
         entry.kind = TrackerKind.BLOCK;
         entry.targetEntityId = null;
@@ -174,12 +183,13 @@ public class TrackerWorldData extends SavedData {
         return id;
     }
 
-    public UUID registerPlayerChip(UUID existingId, UUID ownerId, String name, ServerPlayer holder) {
+    public UUID registerPlayerChip(UUID existingId, UUID ownerId, String frequency, String name, ServerPlayer holder) {
         UUID id = existingId != null ? existingId : UUID.randomUUID();
         StoredTracker existing = trackers.get(id);
         StoredTracker entry = existing != null ? existing : new StoredTracker();
         entry.trackerId = id;
         entry.ownerId = ownerId;
+        entry.frequency = CompowderItem.isValidFrequency(frequency) ? frequency : "";
         entry.name = sanitizeName(name, "Player Chip");
         entry.kind = TrackerKind.PLAYER;
         entry.targetEntityId = null;
@@ -198,14 +208,22 @@ public class TrackerWorldData extends SavedData {
         return id;
     }
 
-    public boolean removeTracker(UUID ownerId, UUID trackerId) {
+    public boolean removeTracker(String frequency, UUID ownerId, UUID trackerId) {
         StoredTracker entry = trackers.get(trackerId);
-        if (entry != null && entry.ownerId.equals(ownerId)) {
+        if (entry != null && matchesChannel(entry, frequency, ownerId)) {
             trackers.remove(trackerId);
             setDirty();
             return true;
         }
         return false;
+    }
+
+    private static boolean matchesChannel(StoredTracker entry, String frequency, UUID ownerId) {
+        if (CompowderItem.isValidFrequency(entry.frequency)) {
+            return CompowderItem.isValidFrequency(frequency) && entry.frequency.equals(frequency);
+        }
+        // Backwards compatibility for legacy trackers saved before frequency channels
+        return ownerId != null && ownerId.equals(entry.ownerId);
     }
 
     public void removeTrackerById(UUID trackerId) {
@@ -278,10 +296,11 @@ public class TrackerWorldData extends SavedData {
         }
     }
 
-    public List<TrackerEntry> resolveTrackersFor(MinecraftServer server, UUID ownerId) {
+    public List<TrackerEntry> resolveTrackersFor(MinecraftServer server, String frequency, UUID ownerId) {
         boolean dirty = false;
+        boolean hasFreq = CompowderItem.isValidFrequency(frequency);
 
-        // 1. Scan all online players' inventories for linked tracking chips owned by ownerId
+        // 1. Scan all online players' inventories for linked tracking chips matching this frequency
         Set<UUID> livePlayerChipIds = new HashSet<>();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             List<ItemStack> stacks = collectPlayerStacks(player);
@@ -289,8 +308,15 @@ public class TrackerWorldData extends SavedData {
                 if (!(stack.getItem() instanceof TrackingDeviceItem)) {
                     continue;
                 }
+                String chipFreq = TrackingDeviceItem.getFrequency(stack);
                 UUID chipOwner = TrackingDeviceItem.getOwnerId(stack);
-                if (!ownerId.equals(chipOwner)) {
+                boolean matches;
+                if (chipFreq != null) {
+                    matches = hasFreq && chipFreq.equals(frequency);
+                } else {
+                    matches = ownerId != null && ownerId.equals(chipOwner);
+                }
+                if (!matches) {
                     continue;
                 }
                 UUID chipId = TrackingDeviceItem.getTrackerId(stack);
@@ -302,10 +328,14 @@ public class TrackerWorldData extends SavedData {
                 if (stored == null) {
                     stored = new StoredTracker();
                     stored.trackerId = chipId;
-                    stored.ownerId = ownerId;
+                    stored.ownerId = chipOwner != null ? chipOwner : ownerId;
+                    stored.frequency = chipFreq != null ? chipFreq : "";
                     stored.kind = TrackerKind.PLAYER;
                     stored.createdAt = System.currentTimeMillis();
                     trackers.put(chipId, stored);
+                } else if (chipFreq != null && !chipFreq.equals(stored.frequency)) {
+                    stored.frequency = chipFreq;
+                    dirty = true;
                 }
                 if (stored.kind == TrackerKind.PLAYER) {
                     String chipName = stack.hasCustomHoverName()
@@ -334,10 +364,10 @@ public class TrackerWorldData extends SavedData {
             }
         }
 
-        // 2. Build resolved entries for all trackers owned by ownerId
+        // 2. Build resolved entries for all trackers on this frequency
         List<StoredTracker> owned = new ArrayList<>();
         for (StoredTracker stored : trackers.values()) {
-            if (ownerId.equals(stored.ownerId)) {
+            if (matchesChannel(stored, frequency, ownerId)) {
                 owned.add(stored);
             }
         }

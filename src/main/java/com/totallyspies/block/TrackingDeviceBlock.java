@@ -27,12 +27,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.UUID;
 
 public class TrackingDeviceBlock extends DirectionalBlock implements EntityBlock {
-    private static final VoxelShape SHAPE_UP = Block.box(6.0D, 0.0D, 6.0D, 10.0D, 1.5D, 10.0D);
-    private static final VoxelShape SHAPE_DOWN = Block.box(6.0D, 14.5D, 6.0D, 10.0D, 16.0D, 10.0D);
-    private static final VoxelShape SHAPE_NORTH = Block.box(6.0D, 6.0D, 14.5D, 10.0D, 10.0D, 16.0D);
-    private static final VoxelShape SHAPE_SOUTH = Block.box(6.0D, 6.0D, 0.0D, 10.0D, 10.0D, 1.5D);
-    private static final VoxelShape SHAPE_WEST = Block.box(14.5D, 6.0D, 6.0D, 16.0D, 10.0D, 10.0D);
-    private static final VoxelShape SHAPE_EAST = Block.box(0.0D, 6.0D, 6.0D, 1.5D, 10.0D, 10.0D);
+    private static final VoxelShape SHAPE_UP = Block.box(5.0D, 0.0D, 5.0D, 11.0D, 2.0D, 11.0D);
+    private static final VoxelShape SHAPE_DOWN = Block.box(5.0D, 14.0D, 5.0D, 11.0D, 16.0D, 11.0D);
+    private static final VoxelShape SHAPE_NORTH = Block.box(5.0D, 5.0D, 14.0D, 11.0D, 11.0D, 16.0D);
+    private static final VoxelShape SHAPE_SOUTH = Block.box(5.0D, 5.0D, 0.0D, 11.0D, 11.0D, 2.0D);
+    private static final VoxelShape SHAPE_WEST = Block.box(14.0D, 5.0D, 5.0D, 16.0D, 11.0D, 11.0D);
+    private static final VoxelShape SHAPE_EAST = Block.box(0.0D, 5.0D, 5.0D, 2.0D, 11.0D, 11.0D);
 
     public TrackingDeviceBlock(Properties properties) {
         super(properties);
@@ -86,9 +86,11 @@ public class TrackingDeviceBlock extends DirectionalBlock implements EntityBlock
         if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel) {
             UUID ownerId = null;
             UUID trackerId = null;
+            String frequency = "";
             if (level.getBlockEntity(pos) instanceof TrackingDeviceBlockEntity be) {
                 ownerId = be.getOwnerId();
                 trackerId = be.getTrackerId();
+                frequency = be.getFrequency();
             }
             TrackerWorldData data = TrackerWorldData.get(serverLevel);
             if (trackerId != null) {
@@ -96,10 +98,14 @@ public class TrackingDeviceBlock extends DirectionalBlock implements EntityBlock
             } else {
                 data.removeBlockTrackerAt(serverLevel.dimension().location(), pos);
             }
-            if (ownerId != null && serverLevel.getServer() != null) {
-                ServerPlayer owner = serverLevel.getServer().getPlayerList().getPlayer(ownerId);
-                if (owner != null) {
-                    TrackerEvents.syncToPlayer(owner);
+            if (serverLevel.getServer() != null) {
+                if (frequency != null && !frequency.isEmpty()) {
+                    TrackerEvents.syncFrequency(serverLevel.getServer(), frequency);
+                } else if (ownerId != null) {
+                    ServerPlayer owner = serverLevel.getServer().getPlayerList().getPlayer(ownerId);
+                    if (owner != null) {
+                        TrackerEvents.syncToPlayer(owner);
+                    }
                 }
             }
         }

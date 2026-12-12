@@ -18,6 +18,7 @@ import javax.annotation.Nullable;
 public class CompowderBlockEntity extends BlockEntity {
     @Nullable
     private Component customName;
+    private String frequency = "";
 
     private boolean initializedAnimation;
     private float openProgress;
@@ -51,9 +52,33 @@ public class CompowderBlockEntity extends BlockEntity {
         return Mth.lerp(partialTick, prevOpenProgress, openProgress);
     }
 
+    public String getOrCreateFrequency() {
+        if (!CompowderItem.isValidFrequency(frequency)) {
+            frequency = CompowderItem.generateRandomFrequency();
+            setChanged();
+        }
+        return frequency;
+    }
+
+    public void setFrequency(String newFrequency) {
+        if (CompowderItem.isValidFrequency(newFrequency)) {
+            this.frequency = newFrequency;
+            setChanged();
+        }
+    }
+
     public void loadFromItemStack(ItemStack stack) {
+        boolean dirty = false;
         if (stack.hasCustomHoverName()) {
             this.customName = stack.getHoverName();
+            dirty = true;
+        }
+        String stackFreq = CompowderItem.getOrCreateFrequency(stack);
+        if (!stackFreq.equals(this.frequency)) {
+            this.frequency = stackFreq;
+            dirty = true;
+        }
+        if (dirty) {
             setChanged();
         }
     }
@@ -62,6 +87,9 @@ public class CompowderBlockEntity extends BlockEntity {
         ItemStack stack = createDefaultItemStack(state);
         if (customName != null) {
             stack.setHoverName(customName);
+        }
+        if (CompowderItem.isValidFrequency(frequency)) {
+            CompowderItem.setFrequency(stack, frequency);
         }
         return stack;
     }
@@ -79,6 +107,9 @@ public class CompowderBlockEntity extends BlockEntity {
         if (customName != null) {
             tag.putString("CustomName", Component.Serializer.toJson(customName));
         }
+        if (CompowderItem.isValidFrequency(frequency)) {
+            tag.putString(CompowderItem.TAG_FREQUENCY, frequency);
+        }
     }
 
     @Override
@@ -87,5 +118,7 @@ public class CompowderBlockEntity extends BlockEntity {
         if (tag.contains("CustomName", 8)) {
             customName = Component.Serializer.fromJson(tag.getString("CustomName"));
         }
+        String savedFreq = tag.getString(CompowderItem.TAG_FREQUENCY);
+        frequency = CompowderItem.isValidFrequency(savedFreq) ? savedFreq : "";
     }
 }

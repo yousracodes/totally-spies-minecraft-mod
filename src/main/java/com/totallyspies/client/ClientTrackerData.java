@@ -8,13 +8,23 @@ import java.util.List;
 import java.util.UUID;
 
 public final class ClientTrackerData {
+    private static String activeFrequency = "";
     private static List<TrackerEntry> trackers = List.of();
 
     private ClientTrackerData() {
     }
 
-    public static void setTrackers(List<TrackerEntry> entries) {
+    public static void setTrackers(String frequency, List<TrackerEntry> entries) {
+        activeFrequency = frequency == null ? "" : frequency;
         trackers = entries == null ? List.of() : List.copyOf(entries);
+    }
+
+    public static String getActiveFrequency() {
+        return activeFrequency;
+    }
+
+    public static void setActiveFrequencyLocal(String frequency) {
+        activeFrequency = frequency == null ? "" : frequency;
     }
 
     public static List<TrackerEntry> getTrackers() {
@@ -39,6 +49,7 @@ public final class ClientTrackerData {
     }
 
     public static void clear() {
+        activeFrequency = "";
         trackers = List.of();
     }
 }

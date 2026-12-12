@@ -30,20 +30,33 @@ public final class WoohpTeleportService {
     private WoohpTeleportService() {
     }
 
-    public static boolean hasCompowder(Player player) {
+    public static ItemStack findCompowder(Player player) {
         if (player == null) {
-            return false;
+            return ItemStack.EMPTY;
         }
-        if (CuriosIntegration.hasCurioEquipped(player, ModItems.COMPOWDER.get())) {
-            return true;
+        ItemStack main = player.getMainHandItem();
+        if (!main.isEmpty() && main.is(ModItems.COMPOWDER.get())) {
+            return main;
+        }
+        ItemStack off = player.getOffhandItem();
+        if (!off.isEmpty() && off.is(ModItems.COMPOWDER.get())) {
+            return off;
+        }
+        Optional<ItemStack> curio = CuriosIntegration.findEquippedCurio(player, ModItems.COMPOWDER.get());
+        if (curio.isPresent() && !curio.get().isEmpty()) {
+            return curio.get();
         }
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);
             if (!stack.isEmpty() && stack.is(ModItems.COMPOWDER.get())) {
-                return true;
+                return stack;
             }
         }
-        return false;
+        return ItemStack.EMPTY;
+    }
+
+    public static boolean hasCompowder(Player player) {
+        return !findCompowder(player).isEmpty();
     }
 
     public static boolean isAtWoohpHq(Player player, BlockPos hqPos) {
