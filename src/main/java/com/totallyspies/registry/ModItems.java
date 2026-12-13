@@ -30,6 +30,7 @@ import com.totallyspies.item.TrackingDeviceItem;
 import com.totallyspies.item.TrampolineBootsItem;
 import com.totallyspies.item.TitaniumSpiderWebItem;
 import com.totallyspies.item.TurboShovelItem;
+import com.totallyspies.item.UpwatiItem;
 import com.totallyspies.item.WoohpLetterItem;
 import com.totallyspies.item.XRayGlassesItem;
 import net.minecraft.world.item.BlockItem;
@@ -213,6 +214,11 @@ public final class ModItems {
     public static final RegistryObject<Item> REVERSE_POLARISING_HAIRCLIP = ITEMS.register(
             "reverse_polarising_hairclip",
             () -> new ReversePolarisingHairclipItem(new Item.Properties().stacksTo(1).durability(256))
+    );
+
+    public static final RegistryObject<Item> UPWATI = ITEMS.register(
+            "upwati",
+            () -> new UpwatiItem(new Item.Properties().stacksTo(1).durability(360))
     );
 
     public static final RegistryObject<Item> TURBO_SHOVEL = ITEMS.register(

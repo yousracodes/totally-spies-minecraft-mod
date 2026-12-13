@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PIP",
+    "MGD",
+    "PPP"
+  ],
+  "key": {
+    "P": { "item": "minecraft:purple_wool" },
+    "I": { "item": "minecraft:iron_ingot" },
+    "M": { "item": "minecraft:magenta_dye" },
+    "G": { "item": "minecraft:light_blue_stained_glass" },
+    "D": { "item": "minecraft:dried_kelp" }
+  },
+  "result": {
+    "item": "totallyspies:upwati",
+    "count": 1
+  }
+}

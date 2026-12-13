@@ -53,6 +53,7 @@ public final class ModClientEvents {
                     GoldenPetrificationRenderer.clearRenderTypeCache();
                     CompowderClientEvents.invalidateResourceCache();
                     CompowderModel.invalidateCache();
+                    UpwatiModel.invalidateCache();
                 });
     }
 
@@ -66,6 +67,7 @@ public final class ModClientEvents {
         event.registerLayerDefinition(FlashlightRingModel.WIDE_LAYER, () -> FlashlightRingModel.createLayer(false));
         event.registerLayerDefinition(FlashlightRingModel.SLIM_LAYER, () -> FlashlightRingModel.createLayer(true));
         event.registerLayerDefinition(ReversePolarisingHairclipModel.LAYER_LOCATION, ReversePolarisingHairclipModel::createLayer);
+        event.registerLayerDefinition(UpwatiModel.LAYER_LOCATION, UpwatiModel::createLayer);
         event.registerLayerDefinition(SecondSkinModel.WIDE_LAYER, () -> SecondSkinModel.createLayer(false));
         event.registerLayerDefinition(SecondSkinModel.SLIM_LAYER, () -> SecondSkinModel.createLayer(true));
         event.registerLayerDefinition(SpyOutfitModel.BASE_WIDE, () -> SpyOutfitModel.createBodyLayer(false, 0.08F));
@@ -110,6 +112,7 @@ public final class ModClientEvents {
             renderer.addLayer(new IronFistRenderLayer(renderer));
             renderer.addLayer(new FlashlightRingRenderLayer(renderer));
             renderer.addLayer(new ReversePolarisingHairclipRenderLayer(renderer));
+            renderer.addLayer(new UpwatiRenderLayer(renderer));
             renderer.addLayer(new SecondSkinRenderLayer(renderer));
             renderer.addLayer(new JetpackRenderLayer(renderer));
         }
