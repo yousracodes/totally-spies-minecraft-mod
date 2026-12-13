@@ -1,6 +1,7 @@
 package com.totallyspies.registry;
 
 import com.totallyspies.TotallySpies;
+import com.totallyspies.item.BinocularsItem;
 import com.totallyspies.item.CompowderItem;
 import com.totallyspies.item.CashmereDeflectorShieldItem;
 import com.totallyspies.item.CatFightGloveItem;
@@ -224,6 +225,11 @@ public final class ModItems {
     public static final RegistryObject<Item> TURBO_SHOVEL = ITEMS.register(
             "turbo_shovel",
             () -> new TurboShovelItem(Tiers.DIAMOND, 1.5F, -3.0F, new Item.Properties().stacksTo(1).durability(750))
+    );
+
+    public static final RegistryObject<Item> BINOCULARS = ITEMS.register(
+            "binoculars",
+            () -> new BinocularsItem(new Item.Properties().stacksTo(1))
     );
 
     public static final RegistryObject<Item> METALLIC_COBWEB = ITEMS.register(

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "DMD",
+    "SGS",
+    "C C"
+  ],
+  "key": {
+    "D": { "item": "minecraft:purple_dye" },
+    "M": { "item": "minecraft:magenta_dye" },
+    "S": { "item": "minecraft:spyglass" },
+    "G": { "item": "minecraft:cyan_stained_glass_pane" },
+    "C": { "item": "minecraft:copper_ingot" }
+  },
+  "result": {
+    "item": "totallyspies:binoculars"
+  }
+}

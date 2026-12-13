@@ -10,7 +10,10 @@
   "client": [
     "client.LivingEntityRendererMixin",
     "client.JetpackPlayerModelMixin",
-    "client.HumanoidArmorLayerMixin"
+    "client.HumanoidArmorLayerMixin",
+    "client.BinocularsMouseHandlerMixin",
+    "client.BinocularsPlayerItemInHandLayerMixin",
+    "client.BinocularsPlayerModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1
