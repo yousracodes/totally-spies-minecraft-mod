@@ -112,6 +112,7 @@ public final class ModClientEvents {
             renderer.addLayer(new IronFistRenderLayer(renderer));
             renderer.addLayer(new FlashlightRingRenderLayer(renderer));
             renderer.addLayer(new ReversePolarisingHairclipRenderLayer(renderer));
+            renderer.addLayer(new ButterflyBarretteBombRenderLayer(renderer));
             renderer.addLayer(new UpwatiRenderLayer(renderer));
             renderer.addLayer(new SecondSkinRenderLayer(renderer));
             renderer.addLayer(new JetpackRenderLayer(renderer));

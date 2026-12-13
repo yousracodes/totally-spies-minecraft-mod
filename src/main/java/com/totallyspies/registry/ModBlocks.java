@@ -1,6 +1,7 @@
 package com.totallyspies.registry;
 
 import com.totallyspies.TotallySpies;
+import com.totallyspies.block.ButterflyBarretteBombBlock;
 import com.totallyspies.block.CompowderBlock;
 import com.totallyspies.block.FlashlightLightBlock;
 import com.totallyspies.block.FreezeSprayBlock;
@@ -175,6 +176,17 @@ public final class ModBlocks {
                     .instabreak()
                     .sound(SoundType.METAL)
                     .lightLevel(state -> 3)
+                    .noLootTable()
+                    .pushReaction(PushReaction.DESTROY))
+    );
+
+    public static final RegistryObject<Block> BUTTERFLY_BARRETTE_BOMB = BLOCKS.register(
+            "butterfly_barrette_bomb",
+            () -> new ButterflyBarretteBombBlock(Block.Properties.copy(Blocks.PINK_WOOL)
+                    .noOcclusion()
+                    .instabreak()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> 4)
                     .noLootTable()
                     .pushReaction(PushReaction.DESTROY))
     );

@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "totallyspies:block/butterfly_barrette_bomb"
+    },
+    "facing=south": {
+      "model": "totallyspies:block/butterfly_barrette_bomb",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "totallyspies:block/butterfly_barrette_bomb",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "totallyspies:block/butterfly_barrette_bomb",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "totallyspies:block/butterfly_barrette_bomb",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "totallyspies:block/butterfly_barrette_bomb",
+      "x": 90
+    }
+  }
+}

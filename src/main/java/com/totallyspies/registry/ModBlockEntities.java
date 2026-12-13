@@ -1,6 +1,7 @@
 package com.totallyspies.registry;
 
 import com.totallyspies.TotallySpies;
+import com.totallyspies.blockentity.ButterflyBarretteBombBlockEntity;
 import com.totallyspies.blockentity.CompowderBlockEntity;
 import com.totallyspies.blockentity.JetpackBackpackBlockEntity;
 import com.totallyspies.blockentity.TrackingDeviceBlockEntity;
@@ -38,6 +39,15 @@ public final class ModBlockEntities {
                     () -> BlockEntityType.Builder.of(
                             TrackingDeviceBlockEntity::new,
                             ModBlocks.TRACKING_DEVICE.get()
+                    ).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<ButterflyBarretteBombBlockEntity>> BUTTERFLY_BARRETTE_BOMB =
+            BLOCK_ENTITIES.register(
+                    "butterfly_barrette_bomb",
+                    () -> BlockEntityType.Builder.of(
+                            ButterflyBarretteBombBlockEntity::new,
+                            ModBlocks.BUTTERFLY_BARRETTE_BOMB.get()
                     ).build(null)
             );
 

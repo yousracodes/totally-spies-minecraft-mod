@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PMP",
+    "RGR",
+    "PIP"
+  ],
+  "key": {
+    "P": { "item": "minecraft:pink_dye" },
+    "M": { "item": "minecraft:magenta_dye" },
+    "R": { "item": "minecraft:redstone" },
+    "G": { "item": "minecraft:gunpowder" },
+    "I": { "item": "minecraft:iron_nugget" }
+  },
+  "result": {
+    "item": "totallyspies:butterfly_barrette_bomb",
+    "count": 3
+  }
+}
