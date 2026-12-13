@@ -7,7 +7,7 @@ import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetworking {
-    private static final String PROTOCOL_VERSION = "10";
+    private static final String PROTOCOL_VERSION = "11";
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(TotallySpies.MOD_ID, "main"))
             .networkProtocolVersion(() -> PROTOCOL_VERSION)
@@ -121,6 +121,12 @@ public final class ModNetworking {
                 .encoder(TrackerActionPacket::encode)
                 .decoder(TrackerActionPacket::decode)
                 .consumerMainThread(TrackerActionPacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(ProjectHologramPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(ProjectHologramPacket::encode)
+                .decoder(ProjectHologramPacket::decode)
+                .consumerMainThread(ProjectHologramPacket::handle)
                 .add();
 
     }

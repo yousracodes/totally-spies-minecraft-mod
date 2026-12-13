@@ -15,6 +15,7 @@ import com.totallyspies.item.GogoBootFigureSkateItem;
 import com.totallyspies.item.GrapplingHookItem;
 import com.totallyspies.item.HairDryerItem;
 import com.totallyspies.item.HackingDeviceItem;
+import com.totallyspies.item.HologramProjectingMoodRingItem;
 import com.totallyspies.item.HoverboardItem;
 import com.totallyspies.item.InflatableLeadAnvilItem;
 import com.totallyspies.item.ImmobilizingStunTanLotionItem;
@@ -211,6 +212,11 @@ public final class ModItems {
     public static final RegistryObject<Item> FLASHLIGHT_RING = ITEMS.register(
             "flashlight_ring",
             () -> new FlashlightRingItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> HOLOGRAM_PROJECTING_MOOD_RING = ITEMS.register(
+            "hologram_projecting_mood_ring",
+            () -> new HologramProjectingMoodRingItem(new Item.Properties().stacksTo(1).durability(64))
     );
 
     public static final RegistryObject<Item> REVERSE_POLARISING_HAIRCLIP = ITEMS.register(

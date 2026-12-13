@@ -1,0 +1,40 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "totallyspies:item/hologram_projecting_mood_ring"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "scale": [0, 0, 0]
+    },
+    "thirdperson_lefthand": {
+      "scale": [0, 0, 0]
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "totallyspies:mood": 0.25
+      },
+      "model": "totallyspies:item/hologram_projecting_mood_ring_blue"
+    },
+    {
+      "predicate": {
+        "totallyspies:mood": 0.5
+      },
+      "model": "totallyspies:item/hologram_projecting_mood_ring_green"
+    },
+    {
+      "predicate": {
+        "totallyspies:mood": 0.75
+      },
+      "model": "totallyspies:item/hologram_projecting_mood_ring_pink"
+    },
+    {
+      "predicate": {
+        "totallyspies:mood": 1.0
+      },
+      "model": "totallyspies:item/hologram_projecting_mood_ring_orange"
+    }
+  ]
+}

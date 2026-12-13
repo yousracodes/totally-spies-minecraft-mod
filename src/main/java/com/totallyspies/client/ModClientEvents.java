@@ -1,6 +1,7 @@
 package com.totallyspies.client;
 
 import com.totallyspies.TotallySpies;
+import com.totallyspies.item.HologramProjectingMoodRingItem;
 import com.totallyspies.registry.ModBlockEntities;
 import com.totallyspies.registry.ModEntities;
 import com.totallyspies.registry.ModItems;
@@ -40,6 +41,11 @@ public final class ModClientEvents {
                 new ResourceLocation(TotallySpies.MOD_ID, "firing"),
                 (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F
             );
+            ItemProperties.register(
+                ModItems.HOLOGRAM_PROJECTING_MOOD_RING.get(),
+                new ResourceLocation(TotallySpies.MOD_ID, "mood"),
+                (stack, level, entity, seed) -> HologramProjectingMoodRingItem.resolveMood(entity).propertyValue()
+            );
         });
     }
 
@@ -66,6 +72,8 @@ public final class ModClientEvents {
         event.registerLayerDefinition(IronFistProjectileModel.LAYER_LOCATION, IronFistProjectileModel::createBodyLayer);
         event.registerLayerDefinition(FlashlightRingModel.WIDE_LAYER, () -> FlashlightRingModel.createLayer(false));
         event.registerLayerDefinition(FlashlightRingModel.SLIM_LAYER, () -> FlashlightRingModel.createLayer(true));
+        event.registerLayerDefinition(HologramMoodRingModel.WIDE_LAYER, () -> HologramMoodRingModel.createLayer(false));
+        event.registerLayerDefinition(HologramMoodRingModel.SLIM_LAYER, () -> HologramMoodRingModel.createLayer(true));
         event.registerLayerDefinition(ReversePolarisingHairclipModel.LAYER_LOCATION, ReversePolarisingHairclipModel::createLayer);
         event.registerLayerDefinition(UpwatiModel.LAYER_LOCATION, UpwatiModel::createLayer);
         event.registerLayerDefinition(SecondSkinModel.WIDE_LAYER, () -> SecondSkinModel.createLayer(false));
@@ -94,6 +102,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(ModEntities.CHROME_DUCHESS.get(), VillainZombieRenderer::new);
         event.registerEntityRenderer(ModEntities.MINI_DRONE.get(), EmptyEntityRenderer::new);
         event.registerEntityRenderer(ModEntities.HOVERBOARD.get(), HoverboardRenderer::new);
+        event.registerEntityRenderer(ModEntities.HOLOGRAM_CLONE.get(), HologramCloneRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.COMPOWDER.get(), CompowderBlockEntityRenderer::new);
     }
 
@@ -111,6 +120,7 @@ public final class ModClientEvents {
             renderer.addLayer(new CatFightGloveRenderLayer(renderer));
             renderer.addLayer(new IronFistRenderLayer(renderer));
             renderer.addLayer(new FlashlightRingRenderLayer(renderer));
+            renderer.addLayer(new HologramMoodRingRenderLayer(renderer));
             renderer.addLayer(new ReversePolarisingHairclipRenderLayer(renderer));
             renderer.addLayer(new ButterflyBarretteBombRenderLayer(renderer));
             renderer.addLayer(new UpwatiRenderLayer(renderer));
@@ -124,6 +134,7 @@ public final class ModClientEvents {
         event.register(JetpackClientEvents.KEY_OPEN_BACKPACK);
         event.register(JetpackClientEvents.KEY_TOGGLE_FLIGHT);
         event.register(CompowderClientEvents.KEY_OPEN_COMPOWDER);
+        event.register(HologramMoodRingFirstPersonEvents.KEY_PROJECT_HOLOGRAM);
     }
 
     @SubscribeEvent

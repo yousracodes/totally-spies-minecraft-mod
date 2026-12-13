@@ -19,5 +19,6 @@ public final class ModEntityAttributeEvents {
         event.put(ModEntities.DR_GLOSS.get(), BaseVillainBossEntity.createBossAttributes().build());
         event.put(ModEntities.CHROME_DUCHESS.get(), BaseVillainBossEntity.createBossAttributes().build());
         event.put(ModEntities.MINI_DRONE.get(), MiniDroneEntity.createAttributes().build());
+        event.put(ModEntities.HOLOGRAM_CLONE.get(), HologramCloneEntity.createAttributes().build());
     }
 }

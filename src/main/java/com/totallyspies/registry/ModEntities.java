@@ -4,6 +4,7 @@ import com.totallyspies.TotallySpies;
 import com.totallyspies.entity.ChromeDuchessEntity;
 import com.totallyspies.entity.DrGlossEntity;
 import com.totallyspies.entity.GrapplingHookEntity;
+import com.totallyspies.entity.HologramCloneEntity;
 import com.totallyspies.entity.HoverboardEntity;
 import com.totallyspies.entity.InflatableAnvilEntity;
 import com.totallyspies.entity.IronFistEntity;
@@ -145,6 +146,15 @@ public final class ModEntities {
                     .updateInterval(1)
                     .fireImmune()
                     .build("hoverboard")
+    );
+
+    public static final RegistryObject<EntityType<HologramCloneEntity>> HOLOGRAM_CLONE = ENTITY_TYPES.register(
+            "hologram_clone",
+            () -> EntityType.Builder.<HologramCloneEntity>of(HologramCloneEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.8F)
+                    .clientTrackingRange(64)
+                    .updateInterval(2)
+                    .build("hologram_clone")
     );
 
     private ModEntities() {
