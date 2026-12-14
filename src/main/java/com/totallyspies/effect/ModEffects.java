@@ -16,6 +16,11 @@ public final class ModEffects {
             GoldenPetrificationEffect::new
     );
 
+    public static final RegistryObject<MobEffect> SLIPPED = EFFECTS.register(
+            "slipped",
+            SlippedEffect::new
+    );
+
     private ModEffects() {
     }
 

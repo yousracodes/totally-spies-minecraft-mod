@@ -3,6 +3,7 @@ package com.totallyspies.registry;
 import com.totallyspies.TotallySpies;
 import com.totallyspies.entity.ChromeDuchessEntity;
 import com.totallyspies.entity.DrGlossEntity;
+import com.totallyspies.entity.EjectabeaMarbleEntity;
 import com.totallyspies.entity.GrapplingHookEntity;
 import com.totallyspies.entity.HologramCloneEntity;
 import com.totallyspies.entity.HoverboardEntity;
@@ -155,6 +156,15 @@ public final class ModEntities {
                     .clientTrackingRange(64)
                     .updateInterval(2)
                     .build("hologram_clone")
+    );
+
+    public static final RegistryObject<EntityType<EjectabeaMarbleEntity>> EJECTABEA_MARBLE = ENTITY_TYPES.register(
+            "ejectabea_marble",
+            () -> EntityType.Builder.<EjectabeaMarbleEntity>of(EjectabeaMarbleEntity::new, MobCategory.MISC)
+                    .sized(0.22F, 0.22F)
+                    .clientTrackingRange(48)
+                    .updateInterval(1)
+                    .build("ejectabea_marble")
     );
 
     private ModEntities() {

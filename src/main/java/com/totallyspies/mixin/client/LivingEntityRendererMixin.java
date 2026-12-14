@@ -1,6 +1,7 @@
 package com.totallyspies.mixin.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.totallyspies.client.EjectabeaSlipRenderer;
 import com.totallyspies.client.GoldenPetrificationRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -36,5 +37,12 @@ abstract class LivingEntityRendererMixin {
                                            PoseStack poseStack, MultiBufferSource buffers,
                                            int packedLight, CallbackInfo callback) {
         GoldenPetrificationRenderer.endRender(entity);
+    }
+
+    @Inject(method = "setupRotations(Lnet/minecraft/world/entity/LivingEntity;Lcom/mojang/blaze3d/vertex/PoseStack;FFF)V", at = @At("TAIL"))
+    private void totallyspies$applySlipRotations(LivingEntity entity, PoseStack poseStack,
+                                                 float ageInTicks, float rotationYaw,
+                                                 float partialTick, CallbackInfo callback) {
+        EjectabeaSlipRenderer.applySlipRotations(entity, poseStack, partialTick);
     }
 }

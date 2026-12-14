@@ -7,6 +7,7 @@ import com.totallyspies.item.CompowderItem;
 import com.totallyspies.item.CashmereDeflectorShieldItem;
 import com.totallyspies.item.CatFightGloveItem;
 import com.totallyspies.item.DrillHeelBootsItem;
+import com.totallyspies.item.EjectabeaBraceletItem;
 import com.totallyspies.item.EmpDeviceItem;
 import com.totallyspies.item.FlashlightRingItem;
 import com.totallyspies.item.FreezeSprayItem;
@@ -217,6 +218,11 @@ public final class ModItems {
     public static final RegistryObject<Item> HOLOGRAM_PROJECTING_MOOD_RING = ITEMS.register(
             "hologram_projecting_mood_ring",
             () -> new HologramProjectingMoodRingItem(new Item.Properties().stacksTo(1).durability(64))
+    );
+
+    public static final RegistryObject<Item> EJECTABEA_BRACELET = ITEMS.register(
+            "ejectabea_bracelet",
+            () -> new EjectabeaBraceletItem(new Item.Properties().stacksTo(1).durability(EjectabeaBraceletItem.MAX_DURABILITY))
     );
 
     public static final RegistryObject<Item> REVERSE_POLARISING_HAIRCLIP = ITEMS.register(

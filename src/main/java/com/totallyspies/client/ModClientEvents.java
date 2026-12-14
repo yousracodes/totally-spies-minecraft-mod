@@ -74,6 +74,9 @@ public final class ModClientEvents {
         event.registerLayerDefinition(FlashlightRingModel.SLIM_LAYER, () -> FlashlightRingModel.createLayer(true));
         event.registerLayerDefinition(HologramMoodRingModel.WIDE_LAYER, () -> HologramMoodRingModel.createLayer(false));
         event.registerLayerDefinition(HologramMoodRingModel.SLIM_LAYER, () -> HologramMoodRingModel.createLayer(true));
+        event.registerLayerDefinition(EjectabeaBraceletModel.WIDE_LAYER, () -> EjectabeaBraceletModel.createLayer(false));
+        event.registerLayerDefinition(EjectabeaBraceletModel.SLIM_LAYER, () -> EjectabeaBraceletModel.createLayer(true));
+        event.registerLayerDefinition(EjectabeaMarbleRenderer.LAYER_LOCATION, EjectabeaMarbleRenderer::createBodyLayer);
         event.registerLayerDefinition(ReversePolarisingHairclipModel.LAYER_LOCATION, ReversePolarisingHairclipModel::createLayer);
         event.registerLayerDefinition(UpwatiModel.LAYER_LOCATION, UpwatiModel::createLayer);
         event.registerLayerDefinition(SecondSkinModel.WIDE_LAYER, () -> SecondSkinModel.createLayer(false));
@@ -103,6 +106,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(ModEntities.MINI_DRONE.get(), EmptyEntityRenderer::new);
         event.registerEntityRenderer(ModEntities.HOVERBOARD.get(), HoverboardRenderer::new);
         event.registerEntityRenderer(ModEntities.HOLOGRAM_CLONE.get(), HologramCloneRenderer::new);
+        event.registerEntityRenderer(ModEntities.EJECTABEA_MARBLE.get(), EjectabeaMarbleRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.COMPOWDER.get(), CompowderBlockEntityRenderer::new);
     }
 
@@ -121,6 +125,7 @@ public final class ModClientEvents {
             renderer.addLayer(new IronFistRenderLayer(renderer));
             renderer.addLayer(new FlashlightRingRenderLayer(renderer));
             renderer.addLayer(new HologramMoodRingRenderLayer(renderer));
+            renderer.addLayer(new EjectabeaBraceletRenderLayer(renderer));
             renderer.addLayer(new ReversePolarisingHairclipRenderLayer(renderer));
             renderer.addLayer(new ButterflyBarretteBombRenderLayer(renderer));
             renderer.addLayer(new UpwatiRenderLayer(renderer));

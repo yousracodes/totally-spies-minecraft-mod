@@ -5,7 +5,8 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "totallyspies.refmap.json",
   "mixins": [
-    "LivingEntityGoldenPetrificationMixin"
+    "LivingEntityGoldenPetrificationMixin",
+    "LivingEntitySlipMixin"
   ],
   "client": [
     "client.LivingEntityRendererMixin",
