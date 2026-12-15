@@ -643,26 +643,32 @@ public class CompowderScreen extends Screen {
     private void renderWardrobeSuitTab(GuiGraphics graphics) {
         int rx = x(926);
         int rw = scaled(456);
-        drawFittedString(graphics, "BASE SPY SUIT", rx, rw, y(424), TEXT_CYAN, 0.70F, true);
+        SpySuit currentSuit = selectedOutfit.baseSuit();
+        String header = "OUTFIT & SPY SUIT (" + (currentSuit.guiIndex() + 1) + "/" + SpySuit.guiCount() + ")";
+        drawFittedString(graphics, header, rx, rw, y(424), TEXT_CYAN, 0.68F, true);
 
         addButton(new TextureArea(922, 466, 74, 62), "<", 0xAA203670, TEXT_WARNING, () -> {
             playUiBeep(1.15F);
             updateDraftOutfit(selectedOutfit.withBaseSuit(selectedOutfit.baseSuit().previousForGui()));
         });
         graphics.fill(x(1002), y(466), x(1305), y(528), 0x77091746);
-        drawCenteredFittedString(graphics, selectedOutfit.baseSuit().getDisplayName(), x(1153), scaled(286), y(486), TEXT_MAIN, 0.72F, true);
+        drawCenteredFittedString(graphics, currentSuit.getDisplayName(), x(1153), scaled(286), y(486), TEXT_MAIN, 0.72F, true);
         addButton(new TextureArea(1311, 466, 74, 62), ">", 0xAA203670, TEXT_WARNING, () -> {
             playUiBeep(1.3F);
             updateDraftOutfit(selectedOutfit.withBaseSuit(selectedOutfit.baseSuit().nextForGui()));
         });
 
-        drawFittedString(graphics, getSuitTagline(selectedOutfit.baseSuit()), rx, rw, y(546), TEXT_SOFT, 0.62F, true);
+        drawFittedString(graphics, getSuitTagline(currentSuit), rx, rw, y(542), TEXT_SOFT, 0.60F, true);
+        if (currentSuit.hasCreatorCredit()) {
+            drawFittedString(graphics, "Credit: " + currentSuit.getCreatorCredit() + " (PlanetMinecraft)",
+                    rx, rw, y(570), TEXT_WARNING, 0.56F, true);
+        }
 
-        graphics.fill(x(922), y(596), x(1385), y(752), 0x55061542);
-        drawFittedString(graphics, "ACTIVE LAYERS", x(936), scaled(430), y(608), TEXT_WARNING, 0.62F, true);
-        drawFittedString(graphics, "Outer: " + selectedOutfit.outerwear().getDisplayName(), x(936), scaled(430), y(646), TEXT_MAIN, 0.62F, true);
-        drawFittedString(graphics, "Head:  " + selectedOutfit.headwear().getDisplayName(), x(936), scaled(430), y(680), TEXT_MAIN, 0.62F, true);
-        drawFittedString(graphics, "Tint:  " + selectedOutfit.accentColor().getDisplayName(), x(936), scaled(430), y(714), TEXT_CYAN, 0.62F, true);
+        graphics.fill(x(922), y(602), x(1385), y(752), 0x55061542);
+        drawFittedString(graphics, "ACTIVE LAYERS", x(936), scaled(430), y(614), TEXT_WARNING, 0.62F, true);
+        drawFittedString(graphics, "Outer: " + selectedOutfit.outerwear().getDisplayName(), x(936), scaled(430), y(650), TEXT_MAIN, 0.62F, true);
+        drawFittedString(graphics, "Head:  " + selectedOutfit.headwear().getDisplayName(), x(936), scaled(430), y(684), TEXT_MAIN, 0.62F, true);
+        drawFittedString(graphics, "Tint:  " + selectedOutfit.accentColor().getDisplayName(), x(936), scaled(430), y(718), TEXT_CYAN, 0.62F, true);
     }
 
     private void renderWardrobeLayersTab(GuiGraphics graphics) {
@@ -1730,6 +1736,18 @@ public class CompowderScreen extends Screen {
             case STEALTH -> "Stealth Ops - Shadow Infiltration";
             case ARCTIC -> "Arctic Ops - Sub-Zero Missions";
             case CUSTOM -> "Custom Catsuit - Use Style tab to dye!";
+            case SEA_ANGEL -> "Oceanic Ribbon Gown & Angel Wings";
+            case SAKURA_DRESS -> "Cherry Blossom Dress & Lace Trim";
+            case PURPLE_POTION -> "Mystic Violet Alchemist Outfit";
+            case RUBY_RED -> "Regal Crimson & Gold Dress";
+            case DEARY_GREEN -> "Emerald Forest Couture Gown";
+            case FLOWERY_SWEATER -> "Cozy Floral Knit Sweater";
+            case SUMMERGAL -> "Breezy Sunny Coastal Look";
+            case CALL_ME_ANYTIME -> "Retro Chic Casual Ensemble";
+            case FLURRY_VEST -> "Frosty Winter Layered Vest";
+            case DARK_ACADEMIA -> "Scholarly Blazer, Tie & Ribbon";
+            case DRIFTING_THOUGHTS -> "Dreamy Twilight Blue Dress";
+            case RED_THIEF -> "Crimson Hooded Rogue Disguise";
             case NONE -> "Civilian Attire - Mix layers or stay casual";
         };
     }

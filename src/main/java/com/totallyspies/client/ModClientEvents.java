@@ -83,9 +83,12 @@ public final class ModClientEvents {
         event.registerLayerDefinition(SecondSkinModel.SLIM_LAYER, () -> SecondSkinModel.createLayer(true));
         event.registerLayerDefinition(SpyOutfitModel.BASE_WIDE, () -> SpyOutfitModel.createBodyLayer(false, 0.08F));
         event.registerLayerDefinition(SpyOutfitModel.BASE_SLIM, () -> SpyOutfitModel.createBodyLayer(true, 0.08F));
+        event.registerLayerDefinition(SpyOutfitModel.FULL_SLIM, () -> SpyOutfitModel.createFullSlimOutfitLayer(false));
+        event.registerLayerDefinition(SpyOutfitModel.FULL_SLIM_WIDE_FIT, () -> SpyOutfitModel.createFullSlimOutfitLayer(true));
         event.registerLayerDefinition(SpyOutfitModel.OUTER_WIDE, () -> SpyOutfitModel.createBodyLayer(false, 0.30F));
         event.registerLayerDefinition(SpyOutfitModel.OUTER_SLIM, () -> SpyOutfitModel.createBodyLayer(true, 0.30F));
         event.registerLayerDefinition(SpyOutfitModel.HEAD_LAYER, () -> SpyOutfitModel.createHeadLayer(0.55F));
+        event.registerLayerDefinition(SpyOutfitModel.HEAD_WITH_HAT_LAYER, SpyOutfitModel::createHeadWithHatLayer);
         event.registerLayerDefinition(CompowderModel.LAYER_LOCATION, CompowderModel::createBodyLayer);
     }
 

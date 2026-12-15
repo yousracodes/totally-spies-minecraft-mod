@@ -41,6 +41,7 @@ public enum CompowderTheme {
             case STEALTH -> 0x4CEBFF;
             case ARCTIC -> 0xB8E6FF;
             case CUSTOM, NONE -> PINK.rgb;
+            default -> activeSuit.getHologramRgb();
         };
     }
 

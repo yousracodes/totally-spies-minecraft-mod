@@ -47,7 +47,7 @@ public final class SpySuitFirstPersonEvents {
                 g = accent.green();
                 b = accent.blue();
             }
-            SpyOutfitModel.getBase(useSlim).renderFirstPersonArm(
+            SpyOutfitModel.getForSuit(baseSuit, useSlim).renderFirstPersonArm(
                     event.getArm(),
                     event.getPoseStack(),
                     event.getMultiBufferSource(),

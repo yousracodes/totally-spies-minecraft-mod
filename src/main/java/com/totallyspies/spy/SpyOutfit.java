@@ -66,14 +66,7 @@ public record SpyOutfit(
         if (accentColor != OutfitColor.DEFAULT) {
             return accentColor.getBeamRgb();
         }
-        return switch (baseSuit) {
-            case RED -> 0xFF4764;
-            case SAM -> 0x3CE074;
-            case ALEX -> 0xFFD645;
-            case STEALTH -> 0x4CEBFF;
-            case ARCTIC -> 0xA8E8FF;
-            case CUSTOM, NONE -> 0xFF66C4;
-        };
+        return baseSuit.getHologramRgb();
     }
 
     public SpyOutfit withBaseSuit(SpySuit nextSuit) {

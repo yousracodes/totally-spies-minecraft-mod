@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "GAG",
+    "DRD",
+    " I "
+  ],
+  "key": {
+    "G": { "item": "minecraft:pink_stained_glass" },
+    "A": { "item": "minecraft:amethyst_shard" },
+    "D": { "item": "minecraft:pink_dye" },
+    "R": { "item": "minecraft:redstone" },
+    "I": { "item": "minecraft:iron_ingot" }
+  },
+  "result": {
+    "item": "totallyspies:all_weather_umbrella"
+  }
+}

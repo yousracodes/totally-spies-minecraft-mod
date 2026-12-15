@@ -1,6 +1,7 @@
 package com.totallyspies.registry;
 
 import com.totallyspies.TotallySpies;
+import com.totallyspies.item.AllWeatherUmbrellaItem;
 import com.totallyspies.item.BinocularsItem;
 import com.totallyspies.item.ButterflyBarretteBombItem;
 import com.totallyspies.item.CompowderItem;
@@ -248,6 +249,11 @@ public final class ModItems {
     public static final RegistryObject<Item> BUTTERFLY_BARRETTE_BOMB = ITEMS.register(
             "butterfly_barrette_bomb",
             () -> new ButterflyBarretteBombItem(new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> ALL_WEATHER_UMBRELLA = ITEMS.register(
+            "all_weather_umbrella",
+            () -> new AllWeatherUmbrellaItem(new Item.Properties().stacksTo(1).durability(AllWeatherUmbrellaItem.MAX_DURABILITY))
     );
 
     public static final RegistryObject<Item> METALLIC_COBWEB = ITEMS.register(

@@ -82,7 +82,7 @@ public class SpySuitRenderLayer extends RenderLayer<AbstractClientPlayer, Player
 
         OutfitColor accent = outfit.accentColor();
 
-        // Layer 1: Base Spy Suit / Catsuit
+        // Layer 1: Base Spy Suit / Outfit (includes 2nd layer jacket/sleeves/pants & optional head/hat overlay)
         SpySuit baseSuit = outfit.baseSuit();
         if (baseSuit.hasTexture() && (renderTorsoAndArms || renderLegs)) {
             float r = 1.0F;
@@ -93,10 +93,17 @@ public class SpySuitRenderLayer extends RenderLayer<AbstractClientPlayer, Player
                 g = accent.green();
                 b = accent.blue();
             }
-            SpyOutfitModel.getBase(useSlim).renderBodyZones(
+            SpyOutfitModel.getForSuit(baseSuit, useSlim).renderBodyZones(
                     parentModel, poseStack, buffer, baseSuit.getTexture(),
                     packedLight, overlay, r, g, b, 1.0F,
                     renderTorsoAndArms, renderLegs
+            );
+        }
+        if (baseSuit.hasTexture() && baseSuit.hasHeadOverlay() && renderHead) {
+            SpyOutfitModel.getHeadWithHatModel().renderHeadZone(
+                    parentModel, poseStack, buffer, baseSuit.getTexture(),
+                    packedLight, overlay, 1.0F, 1.0F, 1.0F, 1.0F,
+                    false
             );
         }
 

@@ -114,3 +114,8 @@ Get the board from the creative tab or `/give @s totallyspies:hoverboard`.
 - `com.totallyspies.mission` - future mission definitions and runtime logic
 - `com.totallyspies.villain` - future villain profile and boss systems
 
+## Credits
+
+Community outfit base (OB / FTU) skin textures featured in the Compowder Wardrobe are credited to their original Planet Minecraft creators (**lynsomnia**, **SearchSolace**, **UwuIsOnFire**, **FFTeller**, and **NovaWillowlighter**). See [`CREDITS.md`](CREDITS.md) for the full outfit-by-outfit attribution table and source links.
+
+

@@ -7,6 +7,7 @@ modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
 authors = "${mod_authors}"
+credits = "Compowder Wardrobe outfits by Planet Minecraft creators: lynsomnia, SearchSolace, UwuIsOnFire, FFTeller, and NovaWillowlighter (see CREDITS.md)"
 description = '''${mod_description}'''
 
 [[dependencies.${mod_id}]]
