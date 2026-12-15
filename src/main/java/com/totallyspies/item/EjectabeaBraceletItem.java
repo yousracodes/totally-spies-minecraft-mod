@@ -84,6 +84,43 @@ public final class EjectabeaBraceletItem extends ArmorItem {
                 || entity.getOffhandItem().is(ModItems.EJECTABEA_BRACELET.get());
     }
 
+    public static boolean hasBraceletAvailable(@Nullable LivingEntity entity) {
+        return entity != null && entity.isAlive() && !entity.isSpectator()
+                && (isHolding(entity) || isWearing(entity));
+    }
+
+    /**
+     * Releases marbles from the player whether the bracelet is held in hand or worn in Curios/chestplate.
+     */
+    public static boolean tryReleaseFromPlayer(Player player) {
+        if (!hasBraceletAvailable(player)
+                || player.getCooldowns().isOnCooldown(ModItems.EJECTABEA_BRACELET.get())) {
+            return false;
+        }
+        if (!(player.level() instanceof ServerLevel serverLevel)) {
+            return true;
+        }
+        InteractionHand hand = InteractionHand.MAIN_HAND;
+        ItemStack stack = player.getMainHandItem();
+        if (!stack.is(ModItems.EJECTABEA_BRACELET.get())) {
+            if (player.getOffhandItem().is(ModItems.EJECTABEA_BRACELET.get())) {
+                hand = InteractionHand.OFF_HAND;
+                stack = player.getOffhandItem();
+            } else {
+                stack = getWornStack(player);
+            }
+        }
+        if (stack.isEmpty()) {
+            return false;
+        }
+        int released = releaseMarbles(serverLevel, player, hand, stack);
+        if (released > 0) {
+            player.swing(hand, true);
+            return true;
+        }
+        return false;
+    }
+
     /**
      * Releases a fan of glossy red marbles onto the floor from the player's wrist.
      * Returns the number of marbles spawned.

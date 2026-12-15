@@ -58,6 +58,46 @@ public final class CatFightGloveItem extends ArmorItem {
                 || stack.getTag().getBoolean(CLAWS_EXTENDED);
     }
 
+    public static ItemStack findAvailableStack(net.minecraft.world.entity.LivingEntity entity) {
+        if (entity == null || !entity.isAlive()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
+        if (chest.getItem() instanceof CatFightGloveItem) {
+            return chest;
+        }
+        ItemStack curio = com.totallyspies.compat.CuriosIntegration
+                .findEquippedCurio(entity, com.totallyspies.registry.ModItems.CAT_FIGHT_GLOVE.get())
+                .orElse(ItemStack.EMPTY);
+        if (!curio.isEmpty()) {
+            return curio;
+        }
+        if (entity.getMainHandItem().getItem() instanceof CatFightGloveItem) {
+            return entity.getMainHandItem();
+        }
+        if (entity.getOffhandItem().getItem() instanceof CatFightGloveItem) {
+            return entity.getOffhandItem();
+        }
+        return ItemStack.EMPTY;
+    }
+
+    public static boolean toggleClawsFromWheel(Player player) {
+        ItemStack stack = findAvailableStack(player);
+        if (stack.isEmpty()) {
+            return false;
+        }
+        boolean extended = !areClawsExtended(stack);
+        stack.getOrCreateTag().putBoolean(CLAWS_EXTENDED, extended);
+        player.level().playSound(null, player.blockPosition(), SoundEvents.IRON_TRAPDOOR_CLOSE,
+                SoundSource.PLAYERS, 0.55F, extended ? 1.45F : 0.9F);
+        if (!player.level().isClientSide) {
+            player.displayClientMessage(Component.translatable(extended
+                    ? "message.totallyspies.cat_fight_glove.extended"
+                    : "message.totallyspies.cat_fight_glove.retracted"), true);
+        }
+        return true;
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);

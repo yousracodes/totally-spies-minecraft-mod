@@ -76,6 +76,7 @@ public final class ModClientEvents {
         event.registerLayerDefinition(HologramMoodRingModel.SLIM_LAYER, () -> HologramMoodRingModel.createLayer(true));
         event.registerLayerDefinition(EjectabeaBraceletModel.WIDE_LAYER, () -> EjectabeaBraceletModel.createLayer(false));
         event.registerLayerDefinition(EjectabeaBraceletModel.SLIM_LAYER, () -> EjectabeaBraceletModel.createLayer(true));
+        event.registerLayerDefinition(GrapplingHookBeltModel.LAYER_LOCATION, GrapplingHookBeltModel::createLayer);
         event.registerLayerDefinition(EjectabeaMarbleRenderer.LAYER_LOCATION, EjectabeaMarbleRenderer::createBodyLayer);
         event.registerLayerDefinition(ReversePolarisingHairclipModel.LAYER_LOCATION, ReversePolarisingHairclipModel::createLayer);
         event.registerLayerDefinition(UpwatiModel.LAYER_LOCATION, UpwatiModel::createLayer);
@@ -129,6 +130,7 @@ public final class ModClientEvents {
             renderer.addLayer(new FlashlightRingRenderLayer(renderer));
             renderer.addLayer(new HologramMoodRingRenderLayer(renderer));
             renderer.addLayer(new EjectabeaBraceletRenderLayer(renderer));
+            renderer.addLayer(new GrapplingHookBeltRenderLayer(renderer));
             renderer.addLayer(new ReversePolarisingHairclipRenderLayer(renderer));
             renderer.addLayer(new ButterflyBarretteBombRenderLayer(renderer));
             renderer.addLayer(new UpwatiRenderLayer(renderer));
@@ -143,6 +145,8 @@ public final class ModClientEvents {
         event.register(JetpackClientEvents.KEY_TOGGLE_FLIGHT);
         event.register(CompowderClientEvents.KEY_OPEN_COMPOWDER);
         event.register(HologramMoodRingFirstPersonEvents.KEY_PROJECT_HOLOGRAM);
+        event.register(GadgetWheelClientEvents.KEY_GADGET_WHEEL);
+        event.register(GadgetWheelClientEvents.KEY_USE_ACTIVE_GADGET);
     }
 
     @SubscribeEvent

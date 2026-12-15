@@ -7,7 +7,7 @@ import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetworking {
-    private static final String PROTOCOL_VERSION = "12";
+    private static final String PROTOCOL_VERSION = "13";
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(TotallySpies.MOD_ID, "main"))
             .networkProtocolVersion(() -> PROTOCOL_VERSION)
@@ -133,6 +133,12 @@ public final class ModNetworking {
                 .encoder(UmbrellaImpactPacket::encode)
                 .decoder(UmbrellaImpactPacket::decode)
                 .consumerMainThread(UmbrellaImpactPacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(UseWheelGadgetPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(UseWheelGadgetPacket::encode)
+                .decoder(UseWheelGadgetPacket::decode)
+                .consumerMainThread(UseWheelGadgetPacket::handle)
                 .add();
 
     }

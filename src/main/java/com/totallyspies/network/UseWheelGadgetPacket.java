@@ -1,0 +1,57 @@
+package com.totallyspies.network;
+
+import com.totallyspies.item.CatFightGloveItem;
+import com.totallyspies.item.EjectabeaBraceletItem;
+import com.totallyspies.item.GrapplingHookItem;
+import com.totallyspies.item.HologramProjectingMoodRingItem;
+import com.totallyspies.item.IronFistItem;
+import com.totallyspies.item.JetpackItem;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.function.Supplier;
+
+/**
+ * Sent from the client when the player activates a gadget from the Totally Spies Gadget Wheel.
+ */
+public record UseWheelGadgetPacket(GadgetAction action) {
+    public enum GadgetAction {
+        GRAPPLING_HOOK,
+        HOLOGRAM_RING,
+        EJECTABEA_BRACELET,
+        IRON_FIST,
+        JETPACK_FLIGHT,
+        JETPACK_BACKPACK,
+        CAT_FIGHT_GLOVE
+    }
+
+    public static void encode(UseWheelGadgetPacket packet, FriendlyByteBuf buf) {
+        buf.writeEnum(packet.action);
+    }
+
+    public static UseWheelGadgetPacket decode(FriendlyByteBuf buf) {
+        return new UseWheelGadgetPacket(buf.readEnum(GadgetAction.class));
+    }
+
+    public static void handle(UseWheelGadgetPacket packet, Supplier<NetworkEvent.Context> ctxSupplier) {
+        NetworkEvent.Context ctx = ctxSupplier.get();
+        ServerPlayer player = ctx.getSender();
+        if (player == null || player.isSpectator()) {
+            ctx.setPacketHandled(true);
+            return;
+        }
+
+        switch (packet.action) {
+            case GRAPPLING_HOOK -> GrapplingHookItem.tryFireFromPlayer(player);
+            case HOLOGRAM_RING -> HologramProjectingMoodRingItem.tryProjectFromPlayer(player);
+            case EJECTABEA_BRACELET -> EjectabeaBraceletItem.tryReleaseFromPlayer(player);
+            case IRON_FIST -> IronFistItem.launchFromWheel(player);
+            case JETPACK_FLIGHT -> JetpackItem.toggleFlightMode(player);
+            case JETPACK_BACKPACK -> JetpackItem.openWornBackpack(player);
+            case CAT_FIGHT_GLOVE -> CatFightGloveItem.toggleClawsFromWheel(player);
+        }
+
+        ctx.setPacketHandled(true);
+    }
+}

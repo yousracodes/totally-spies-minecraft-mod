@@ -34,7 +34,7 @@ public final class CompowderClientEvents {
     public static final KeyMapping KEY_OPEN_COMPOWDER = new KeyMapping(
             "key.totallyspies.open_compowder",
             InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_C,
+            InputConstants.UNKNOWN.getValue(),
             "key.categories.totallyspies"
     );
 
@@ -203,9 +203,16 @@ public final class CompowderClientEvents {
         if (showJerryCall) {
             float timeSec = (mc.level.getGameTime() + event.getPartialTick()) / 20.0F;
             float pulse = 0.5F + 0.5F * Mth.sin(timeSec * 7.0F);
-            String keyName = KEY_OPEN_COMPOWDER.getTranslatedKeyMessage().getString().toUpperCase();
             String title = "INCOMING WOOHP CALL";
-            String sub = "Jerry calling - Press [" + keyName + "]";
+            String sub;
+            if (!KEY_OPEN_COMPOWDER.isUnbound()) {
+                String keyName = KEY_OPEN_COMPOWDER.getTranslatedKeyMessage().getString().toUpperCase();
+                sub = "Jerry calling - Press [" + keyName + "]";
+            } else {
+                String wheelKey = GadgetWheelClientEvents.KEY_GADGET_WHEEL.getTranslatedKeyMessage().getString().toUpperCase();
+                String useKey = GadgetWheelClientEvents.KEY_USE_ACTIVE_GADGET.getTranslatedKeyMessage().getString().toUpperCase();
+                sub = "Jerry calling - [" + wheelKey + "] / [" + useKey + "]";
+            }
             int boxW = Math.max(font.width(title), font.width(sub)) + 28;
             int boxH = 26;
             int boxX = screenWidth - boxW - 10;

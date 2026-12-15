@@ -51,6 +51,13 @@ public final class IronFistItem extends ArmorItem {
         return CuriosIntegration.findEquippedCurio(entity, ModItems.IRON_FIST.get()).orElse(ItemStack.EMPTY);
     }
 
+    public static boolean hasFistAvailable(LivingEntity entity) {
+        return entity != null && entity.isAlive() && !entity.isSpectator()
+                && (entity.getMainHandItem().is(ModItems.IRON_FIST.get())
+                || entity.getOffhandItem().is(ModItems.IRON_FIST.get())
+                || isWearing(entity));
+    }
+
     public static boolean canLaunchFromAttack(Player player) {
         if (player.isSpectator() || player.getCooldowns().isOnCooldown(ModItems.IRON_FIST.get())) {
             return false;
@@ -59,11 +66,21 @@ public final class IronFistItem extends ArmorItem {
         return mainHand.is(ModItems.IRON_FIST.get()) || (isWearing(player) && mainHand.isEmpty());
     }
 
+    public static boolean launchFromWheel(Player player) {
+        if (!hasFistAvailable(player) || player.getCooldowns().isOnCooldown(ModItems.IRON_FIST.get())) {
+            return false;
+        }
+        return launchInternal(player);
+    }
+
     public static boolean launch(Player player) {
         if (!canLaunchFromAttack(player)) {
             return false;
         }
+        return launchInternal(player);
+    }
 
+    private static boolean launchInternal(Player player) {
         EquippedFist equipped = findActiveFistStack(player);
         if (equipped == null) {
             return false;

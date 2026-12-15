@@ -1,0 +1,339 @@
+package com.totallyspies.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.totallyspies.TotallySpies;
+import com.totallyspies.gui.CompowderScreen;
+import com.totallyspies.item.CatFightGloveItem;
+import com.totallyspies.item.EjectabeaBraceletItem;
+import com.totallyspies.item.GrapplingHookItem;
+import com.totallyspies.item.HologramProjectingMoodRingItem;
+import com.totallyspies.item.IronFistItem;
+import com.totallyspies.item.JetpackData;
+import com.totallyspies.item.JetpackItem;
+import com.totallyspies.network.CompowderActionPacket;
+import com.totallyspies.network.ModNetworking;
+import com.totallyspies.network.UseWheelGadgetPacket;
+import com.totallyspies.registry.ModItems;
+import com.totallyspies.world.WoohpTeleportService;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import org.lwjgl.glfw.GLFW;
+
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Manages the Totally Spies Gadget Wheel (default Tab to choose an active worn gadget)
+ * and the Use Active Gadget keybind (default C to fire/toggle/open the selected gadget),
+ * plus a compact HUD badge showing which gadget is currently armed on C.
+ */
+@Mod.EventBusSubscriber(modid = TotallySpies.MOD_ID, value = Dist.CLIENT)
+public final class GadgetWheelClientEvents {
+    public static final KeyMapping KEY_GADGET_WHEEL = new KeyMapping(
+            "key.totallyspies.gadget_wheel",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_TAB,
+            "key.categories.totallyspies"
+    );
+
+    public static final KeyMapping KEY_USE_ACTIVE_GADGET = new KeyMapping(
+            "key.totallyspies.use_active_gadget",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_C,
+            "key.categories.totallyspies"
+    );
+
+    public enum GadgetId {
+        GRAPPLING_HOOK,
+        HOLOGRAM_RING,
+        EJECTABEA_BRACELET,
+        IRON_FIST,
+        JETPACK_FLIGHT,
+        JETPACK_BACKPACK,
+        CAT_FIGHT_GLOVE,
+        COMPOWDER
+    }
+
+    public record WheelEntry(
+            GadgetId id,
+            ItemStack icon,
+            @Nullable Item cooldownItem,
+            Component label,
+            Component actionHint,
+            int accentRgb
+    ) {
+    }
+
+    @Nullable
+    private static GadgetId selectedGadget;
+    private static int selectBannerTicks;
+
+    private GadgetWheelClientEvents() {
+    }
+
+    @Nullable
+    public static GadgetId getSelectedGadget() {
+        return selectedGadget;
+    }
+
+    public static void selectGadget(Minecraft mc, WheelEntry entry) {
+        selectedGadget = entry.id();
+        selectBannerTicks = 45;
+        if (mc.player != null && mc.level != null) {
+            mc.level.playLocalSound(mc.player.getX(), mc.player.getY(), mc.player.getZ(),
+                    SoundEvents.UI_BUTTON_CLICK.get(), SoundSource.PLAYERS, 0.45F, 1.35F, false);
+        }
+    }
+
+    public static List<WheelEntry> getAvailableGadgets(Player player) {
+        List<WheelEntry> entries = new ArrayList<>();
+
+        if (GrapplingHookItem.hasBeltAvailable(player)) {
+            ItemStack icon = GrapplingHookItem.getWornStack(player);
+            if (icon.isEmpty()) {
+                icon = new ItemStack(ModItems.GRAPPLING_HOOK.get());
+            }
+            entries.add(new WheelEntry(
+                    GadgetId.GRAPPLING_HOOK,
+                    icon,
+                    ModItems.GRAPPLING_HOOK.get(),
+                    Component.translatable("gui.totallyspies.gadget_wheel.grappling_hook"),
+                    Component.translatable("gui.totallyspies.gadget_wheel.action.fire_grapple"),
+                    0x58B4FF
+            ));
+        }
+
+        if (HologramProjectingMoodRingItem.hasRingAvailable(player)) {
+            ItemStack icon = HologramProjectingMoodRingItem.getWornStack(player);
+            if (icon.isEmpty()) {
+                icon = new ItemStack(ModItems.HOLOGRAM_PROJECTING_MOOD_RING.get());
+            }
+            entries.add(new WheelEntry(
+                    GadgetId.HOLOGRAM_RING,
+                    icon,
+                    ModItems.HOLOGRAM_PROJECTING_MOOD_RING.get(),
+                    Component.translatable("gui.totallyspies.gadget_wheel.mood_ring"),
+                    Component.translatable("gui.totallyspies.gadget_wheel.action.project_hologram"),
+                    0x5AE6FF
+            ));
+        }
+
+        if (EjectabeaBraceletItem.hasBraceletAvailable(player)) {
+            ItemStack icon = EjectabeaBraceletItem.getWornStack(player);
+            if (icon.isEmpty()) {
+                icon = new ItemStack(ModItems.EJECTABEA_BRACELET.get());
+            }
+            entries.add(new WheelEntry(
+                    GadgetId.EJECTABEA_BRACELET,
+                    icon,
+                    ModItems.EJECTABEA_BRACELET.get(),
+                    Component.translatable("gui.totallyspies.gadget_wheel.ejectabea_bracelet"),
+                    Component.translatable("gui.totallyspies.gadget_wheel.action.release_marbles"),
+                    0xFF4D6D
+            ));
+        }
+
+        if (IronFistItem.hasFistAvailable(player)) {
+            ItemStack icon = IronFistItem.getWornStack(player);
+            if (icon.isEmpty()) {
+                icon = new ItemStack(ModItems.IRON_FIST.get());
+            }
+            entries.add(new WheelEntry(
+                    GadgetId.IRON_FIST,
+                    icon,
+                    ModItems.IRON_FIST.get(),
+                    Component.translatable("gui.totallyspies.gadget_wheel.iron_fist"),
+                    Component.translatable("gui.totallyspies.gadget_wheel.action.launch_punch"),
+                    0xFF9E44
+            ));
+        }
+
+        ItemStack wornJetpack = JetpackItem.getWornStack(player);
+        if (!wornJetpack.isEmpty()) {
+            boolean flightOn = JetpackData.isFlightModeEnabled(wornJetpack);
+            entries.add(new WheelEntry(
+                    GadgetId.JETPACK_FLIGHT,
+                    wornJetpack,
+                    ModItems.JETPACK.get(),
+                    Component.translatable("gui.totallyspies.gadget_wheel.jetpack_flight"),
+                    Component.translatable(flightOn
+                            ? "gui.totallyspies.gadget_wheel.action.flight_disable"
+                            : "gui.totallyspies.gadget_wheel.action.flight_enable"),
+                    0xFF66CC
+            ));
+            entries.add(new WheelEntry(
+                    GadgetId.JETPACK_BACKPACK,
+                    wornJetpack,
+                    null,
+                    Component.translatable("gui.totallyspies.gadget_wheel.jetpack_bag"),
+                    Component.translatable("gui.totallyspies.gadget_wheel.action.open_bag"),
+                    0xD966FF
+            ));
+        }
+
+        ItemStack catGlove = CatFightGloveItem.findAvailableStack(player);
+        if (!catGlove.isEmpty()) {
+            boolean extended = CatFightGloveItem.areClawsExtended(catGlove);
+            entries.add(new WheelEntry(
+                    GadgetId.CAT_FIGHT_GLOVE,
+                    catGlove,
+                    null,
+                    Component.translatable("gui.totallyspies.gadget_wheel.cat_fight_glove"),
+                    Component.translatable(extended
+                            ? "gui.totallyspies.gadget_wheel.action.retract_claws"
+                            : "gui.totallyspies.gadget_wheel.action.extend_claws"),
+                    0xC678FF
+            ));
+        }
+
+        if (WoohpTeleportService.hasCompowder(player)) {
+            entries.add(new WheelEntry(
+                    GadgetId.COMPOWDER,
+                    new ItemStack(ModItems.COMPOWDER.get()),
+                    null,
+                    Component.translatable("gui.totallyspies.gadget_wheel.compowder"),
+                    Component.translatable("gui.totallyspies.gadget_wheel.action.open_compowder"),
+                    0xFF5CA8
+            ));
+        }
+
+        return entries;
+    }
+
+    @Nullable
+    public static WheelEntry resolveActiveEntry(Player player) {
+        List<WheelEntry> available = getAvailableGadgets(player);
+        if (available.isEmpty()) {
+            return null;
+        }
+        if (selectedGadget != null) {
+            for (WheelEntry entry : available) {
+                if (entry.id() == selectedGadget) {
+                    return entry;
+                }
+            }
+        }
+        // Default to the first available worn/equipped gadget if none selected yet
+        return available.get(0);
+    }
+
+    private static void triggerEntry(Minecraft mc, Player player, WheelEntry entry) {
+        switch (entry.id()) {
+            case GRAPPLING_HOOK -> ModNetworking.CHANNEL.sendToServer(
+                    new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.GRAPPLING_HOOK));
+            case HOLOGRAM_RING -> ModNetworking.CHANNEL.sendToServer(
+                    new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.HOLOGRAM_RING));
+            case EJECTABEA_BRACELET -> ModNetworking.CHANNEL.sendToServer(
+                    new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.EJECTABEA_BRACELET));
+            case IRON_FIST -> ModNetworking.CHANNEL.sendToServer(
+                    new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.IRON_FIST));
+            case JETPACK_FLIGHT -> ModNetworking.CHANNEL.sendToServer(
+                    new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.JETPACK_FLIGHT));
+            case JETPACK_BACKPACK -> ModNetworking.CHANNEL.sendToServer(
+                    new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.JETPACK_BACKPACK));
+            case CAT_FIGHT_GLOVE -> ModNetworking.CHANNEL.sendToServer(
+                    new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.CAT_FIGHT_GLOVE));
+            case COMPOWDER -> {
+                if (mc.level != null) {
+                    mc.level.playLocalSound(player.getX(), player.getY(), player.getZ(),
+                            SoundEvents.NOTE_BLOCK_CHIME.get(), SoundSource.PLAYERS, 0.55F, 1.45F, false);
+                }
+                ModNetworking.CHANNEL.sendToServer(
+                        new CompowderActionPacket(CompowderActionPacket.Action.OPEN_SYNC));
+                mc.setScreen(new CompowderScreen());
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        if (selectBannerTicks > 0) {
+            selectBannerTicks--;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null || mc.screen != null) {
+            return;
+        }
+        while (KEY_GADGET_WHEEL.consumeClick()) {
+            mc.setScreen(new GadgetWheelScreen());
+        }
+        while (KEY_USE_ACTIVE_GADGET.consumeClick()) {
+            WheelEntry active = resolveActiveEntry(mc.player);
+            if (active != null) {
+                selectedGadget = active.id();
+                triggerEntry(mc, mc.player, active);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRenderHud(RenderGuiOverlayEvent.Post event) {
+        if (event.getOverlay() != VanillaGuiOverlay.HOTBAR.type()) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        Player player = mc.player;
+        if (player == null || mc.level == null || mc.options.hideGui || player.isSpectator()) {
+            return;
+        }
+        WheelEntry active = resolveActiveEntry(player);
+        if (active == null) {
+            return;
+        }
+
+        GuiGraphics gui = event.getGuiGraphics();
+        int sw = mc.getWindow().getGuiScaledWidth();
+        int sh = mc.getWindow().getGuiScaledHeight();
+
+        // Compact WOOHP active-gadget slot just to the right of the hotbar
+        int boxSize = 22;
+        int x = sw / 2 + 98;
+        int y = sh - 22;
+
+        int border = 0xCC000000 | active.accentRgb();
+        gui.fill(x - 1, y - 1, x + boxSize + 1, y + boxSize + 1, border);
+        gui.fill(x, y, x + boxSize, y + boxSize, 0xC4160E28);
+
+        gui.renderItem(active.icon(), x + 3, y + 3);
+
+        // Cooldown bar across the bottom of the slot
+        if (active.cooldownItem() != null) {
+            float cd = player.getCooldowns().getCooldownPercent(active.cooldownItem(), event.getPartialTick());
+            if (cd > 0.0F) {
+                int barW = Math.round((boxSize - 2) * cd);
+                gui.fill(x + 1, y + boxSize - 3, x + boxSize - 1, y + boxSize - 1, 0xAA000000);
+                gui.fill(x + 1, y + boxSize - 3, x + 1 + barW, y + boxSize - 1, 0xFF5CE1FF);
+            }
+        }
+
+        // Tiny keybind badge in top-right corner of the slot (e.g. "C")
+        String keyText = KEY_USE_ACTIVE_GADGET.getTranslatedKeyMessage().getString().toUpperCase();
+        if (keyText.length() > 3) {
+            keyText = keyText.substring(0, 3);
+        }
+        gui.drawString(mc.font, keyText, x + boxSize - mc.font.width(keyText) - 1, y + 1, 0xFFFFFFFF, true);
+
+        // Briefly show the selected gadget name above the slot when switched
+        if (selectBannerTicks > 0) {
+            String name = active.label().getString();
+            gui.drawString(mc.font, name, x, y - 11, 0xFF000000 | active.accentRgb(), true);
+        }
+    }
+}
