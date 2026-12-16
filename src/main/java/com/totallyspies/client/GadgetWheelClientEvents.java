@@ -5,6 +5,7 @@ import com.totallyspies.TotallySpies;
 import com.totallyspies.gui.CompowderScreen;
 import com.totallyspies.item.CatFightGloveItem;
 import com.totallyspies.item.EjectabeaBraceletItem;
+import com.totallyspies.item.TitaniumSpiderWebItem;
 import com.totallyspies.item.GrapplingHookItem;
 import com.totallyspies.item.HologramProjectingMoodRingItem;
 import com.totallyspies.item.IronFistItem;
@@ -61,6 +62,7 @@ public final class GadgetWheelClientEvents {
         GRAPPLING_HOOK,
         HOLOGRAM_RING,
         EJECTABEA_BRACELET,
+        TITANIUM_SPIDER_WEB,
         IRON_FIST,
         JETPACK_FLIGHT,
         JETPACK_BACKPACK,
@@ -164,6 +166,21 @@ public final class GadgetWheelClientEvents {
             ));
         }
 
+        if (TitaniumSpiderWebItem.hasBraceletAvailable(player)) {
+            ItemStack icon = TitaniumSpiderWebItem.getWornStack(player);
+            if (icon.isEmpty()) {
+                icon = new ItemStack(ModItems.TITANIUM_SPIDER_WEB.get());
+            }
+            entries.add(new WheelEntry(
+                    GadgetId.TITANIUM_SPIDER_WEB,
+                    icon,
+                    ModItems.TITANIUM_SPIDER_WEB.get(),
+                    Component.translatable("gui.totallyspies.gadget_wheel.titanium_spider_web"),
+                    Component.translatable("gui.totallyspies.gadget_wheel.action.fire_web"),
+                    0xD67BFF
+            ));
+        }
+
         if (IronFistItem.hasFistAvailable(player)) {
             ItemStack icon = IronFistItem.getWornStack(player);
             if (icon.isEmpty()) {
@@ -256,6 +273,8 @@ public final class GadgetWheelClientEvents {
                     new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.HOLOGRAM_RING));
             case EJECTABEA_BRACELET -> ModNetworking.CHANNEL.sendToServer(
                     new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.EJECTABEA_BRACELET));
+            case TITANIUM_SPIDER_WEB -> ModNetworking.CHANNEL.sendToServer(
+                    new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.TITANIUM_SPIDER_WEB));
             case IRON_FIST -> ModNetworking.CHANNEL.sendToServer(
                     new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.IRON_FIST));
             case JETPACK_FLIGHT -> ModNetworking.CHANNEL.sendToServer(

@@ -1,0 +1,197 @@
+{
+	"meta": {
+		"format_version": "5.0",
+		"model_format": "modded_entity",
+		"box_uv": true
+	},
+	"name": "anti_gravity_propulsion_ring",
+	"model_identifier": "totallyspies:anti_gravity_propulsion_ring",
+	"visible_box": [
+		1,
+		1,
+		0
+	],
+	"resolution": {
+		"width": 32,
+		"height": 32
+	},
+	"elements": [
+		{
+			"uuid": "84b48063-67c2-52c1-8ee0-f5cadd5c7e84",
+			"name": "ring_band",
+			"origin": [
+				0,
+				9.35,
+				0
+			],
+			"color": 0,
+			"type": "cube",
+			"from": [
+				-3.18,
+				8.95,
+				-2.18
+			],
+			"to": [
+				1.18,
+				9.8,
+				2.18
+			],
+			"box_uv": true,
+			"uv_offset": [
+				0,
+				0
+			],
+			"rescale": false,
+			"locked": false,
+			"light_emission": 0,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"autouv": 0
+		},
+		{
+			"uuid": "bd9382f4-e6f5-5c0f-8e95-7e1028c5a0f1",
+			"name": "gold_emitter_base",
+			"origin": [
+				0,
+				9.35,
+				0
+			],
+			"color": 0,
+			"type": "cube",
+			"from": [
+				-1.78,
+				8.92,
+				-2.46
+			],
+			"to": [
+				-0.22,
+				9.82,
+				-2.12
+			],
+			"box_uv": true,
+			"uv_offset": [
+				0,
+				10
+			],
+			"rescale": false,
+			"locked": false,
+			"light_emission": 0,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"autouv": 0
+		},
+		{
+			"uuid": "82c924f2-6c23-59e5-90bd-31d6b5c43afd",
+			"name": "gold_emitter_cap",
+			"origin": [
+				0,
+				9.35,
+				0
+			],
+			"color": 0,
+			"type": "cube",
+			"from": [
+				-1.58,
+				8.8,
+				-2.54
+			],
+			"to": [
+				-0.42,
+				9.94,
+				-2.3
+			],
+			"box_uv": true,
+			"uv_offset": [
+				0,
+				10
+			],
+			"rescale": false,
+			"locked": false,
+			"light_emission": 0,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"autouv": 0
+		},
+		{
+			"uuid": "3f07b06d-8c71-50f1-85b7-041bfd737396",
+			"name": "thruster_crystal",
+			"origin": [
+				0,
+				9.35,
+				0
+			],
+			"color": 0,
+			"type": "cube",
+			"from": [
+				-0.25,
+				9.08,
+				-2.52
+			],
+			"to": [
+				0.23,
+				9.64,
+				-2.16
+			],
+			"box_uv": true,
+			"uv_offset": [
+				16,
+				10
+			],
+			"rescale": false,
+			"locked": false,
+			"light_emission": 15,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"autouv": 0
+		}
+	],
+	"outliner": [
+		{
+			"name": "ring_body",
+			"origin": [
+				0,
+				9.35,
+				0
+			],
+			"color": 0,
+			"uuid": "521ef737-3c78-5fe9-be19-10646b9324cb",
+			"export": true,
+			"children": [
+				"84b48063-67c2-52c1-8ee0-f5cadd5c7e84",
+				"bd9382f4-e6f5-5c0f-8e95-7e1028c5a0f1",
+				"82c924f2-6c23-59e5-90bd-31d6b5c43afd"
+			]
+		},
+		{
+			"name": "thruster_glow",
+			"origin": [
+				0,
+				9.35,
+				0
+			],
+			"color": 1,
+			"uuid": "e3b728e0-6c90-5962-9770-ad2534dab39a",
+			"export": true,
+			"children": [
+				"3f07b06d-8c71-50f1-85b7-041bfd737396"
+			]
+		}
+	],
+	"textures": [
+		{
+			"path": "textures/anti_gravity_propulsion_ring.png",
+			"name": "anti_gravity_propulsion_ring.png",
+			"folder": "entity",
+			"namespace": "totallyspies",
+			"id": "0",
+			"width": 32,
+			"height": 32,
+			"uv_width": 32,
+			"uv_height": 32,
+			"mode": "bitmap",
+			"saved": true,
+			"uuid": "33ee4b16-88c0-55ae-91f4-933982f661a6",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAiklEQVR42mPIMkr5TwvMQCwAKT7WdgKOqcUnyQHvLn1BMYAa/KHlgEVhs+CYWvxRB5DkgAHNhqNglpLBf3IwTP8cqaT/xGC8Djhn5kESRnfAA4speDFRDviU1YIXE3LAj4ZjWDHdHfD/xQ8wJtkBlEbBoHEA2VEwoIlwQLPhKBgFo2AUjIJRMOIBALuChFKabHSsAAAAAElFTkSuQmCC"
+		}
+	]
+}

@@ -6,6 +6,7 @@ import com.totallyspies.item.GrapplingHookItem;
 import com.totallyspies.item.HologramProjectingMoodRingItem;
 import com.totallyspies.item.IronFistItem;
 import com.totallyspies.item.JetpackItem;
+import com.totallyspies.item.TitaniumSpiderWebItem;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
@@ -20,6 +21,7 @@ public record UseWheelGadgetPacket(GadgetAction action) {
         GRAPPLING_HOOK,
         HOLOGRAM_RING,
         EJECTABEA_BRACELET,
+        TITANIUM_SPIDER_WEB,
         IRON_FIST,
         JETPACK_FLIGHT,
         JETPACK_BACKPACK,
@@ -46,6 +48,7 @@ public record UseWheelGadgetPacket(GadgetAction action) {
             case GRAPPLING_HOOK -> GrapplingHookItem.tryFireFromPlayer(player);
             case HOLOGRAM_RING -> HologramProjectingMoodRingItem.tryProjectFromPlayer(player);
             case EJECTABEA_BRACELET -> EjectabeaBraceletItem.tryReleaseFromPlayer(player);
+            case TITANIUM_SPIDER_WEB -> TitaniumSpiderWebItem.tryFireFromPlayer(player);
             case IRON_FIST -> IronFistItem.launchFromWheel(player);
             case JETPACK_FLIGHT -> JetpackItem.toggleFlightMode(player);
             case JETPACK_BACKPACK -> JetpackItem.openWornBackpack(player);

@@ -19,13 +19,18 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 /**
- * Cached 3D arm model for the worn Flashlight Ring in third-person and first-person views.
- * Renders the lavender ring band, square bezel, sky-blue lens, teal rivets, and a fullbright glowing LED core.
+ * Cached 3D single-finger ring model for the Flashlight Ring in third-person and first-person views.
+ * Renders the lavender ring band, square bezel, full-UV sky-blue lens, and a fullbright glowing LED core
+ * on either hand (wide and slim player skins).
  */
+@OnlyIn(Dist.CLIENT)
 public final class FlashlightRingModel extends HumanoidModel<LivingEntity> {
     public static final ModelLayerLocation WIDE_LAYER = new ModelLayerLocation(
             new ResourceLocation(TotallySpies.MOD_ID, "flashlight_ring"), "wide");
@@ -34,16 +39,21 @@ public final class FlashlightRingModel extends HumanoidModel<LivingEntity> {
     private static final ResourceLocation TEXTURE = new ResourceLocation(
             TotallySpies.MOD_ID, "textures/entity/flashlight_ring.png");
 
+    private static final float LENS_SCALE_XY = 0.088F;
+    private static final float LENS_SCALE_Z = 0.16F;
+    private static final float LED_SCALE_XY = 0.075F;
+    private static final float LED_SCALE_Z = 0.16F;
+
     private static FlashlightRingModel wideModel;
     private static FlashlightRingModel slimModel;
 
-    private final ModelPart ringBody;
-    private final ModelPart ledCore;
+    private final ArmRingParts rightParts;
+    private final ArmRingParts leftParts;
 
     private FlashlightRingModel(ModelPart root) {
         super(root, RenderType::entityCutoutNoCull);
-        this.ringBody = rightArm.getChild("ring_body");
-        this.ledCore = rightArm.getChild("led_core");
+        this.rightParts = new ArmRingParts(this.rightArm);
+        this.leftParts = new ArmRingParts(this.leftArm);
     }
 
     public static FlashlightRingModel get(boolean slim) {
@@ -62,71 +72,110 @@ public final class FlashlightRingModel extends HumanoidModel<LivingEntity> {
     public static LayerDefinition createLayer(boolean slim) {
         MeshDefinition mesh = HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F);
         PartDefinition root = mesh.getRoot();
-        PartDefinition arm = root.addOrReplaceChild("right_arm", CubeListBuilder.create(), PartPose.offset(-5.0F, 2.0F, 0.0F));
-        float minX = slim ? -2.0F : -3.0F;
         float width = slim ? 3.0F : 4.0F;
-        float centerX = minX + width / 2.0F;
+        float pivotY = slim ? 2.5F : 2.0F;
 
-        arm.addOrReplaceChild("ring_body", CubeListBuilder.create()
-                // Chunky lavender band wrapping the hand near the knuckles
-                .texOffs(0, 0)
-                .addBox(minX - 0.35F, 8.2F, -2.35F,
-                        width + 0.7F, 1.55F, 4.7F, CubeDeformation.NONE)
-                // Raised square lavender bezel on the front/back of the hand
-                .texOffs(0, 12)
-                .addBox(centerX - 1.35F, 7.8F, -2.75F,
-                        2.7F, 2.35F, 0.65F, CubeDeformation.NONE)
-                // Recessed icy-blue lens plate on the bezel face
-                .texOffs(18, 2)
-                .addBox(centerX - 0.95F, 8.15F, -2.92F,
-                        1.9F, 1.65F, 0.3F, CubeDeformation.NONE)
-                // Teal side rivets on left and right edges of the band
-                .texOffs(25, 17)
-                .addBox(minX - 0.55F, 8.65F, -0.45F,
-                        0.35F, 0.65F, 0.9F, CubeDeformation.NONE)
-                .texOffs(25, 17)
-                .addBox(minX + width + 0.2F, 8.65F, -0.45F,
-                        0.35F, 0.65F, 0.9F, CubeDeformation.NONE),
-                PartPose.ZERO);
+        PartDefinition rightArmDef = root.addOrReplaceChild(
+                "right_arm", CubeListBuilder.create(), PartPose.offset(-5.0F, pivotY, 0.0F));
+        addRingParts(rightArmDef, slim ? -2.0F : -3.0F, width, true);
 
-        // Glowing pink-red LED center bulb rendered at full brightness
-        arm.addOrReplaceChild("led_core", CubeListBuilder.create()
-                .texOffs(17, 17)
-                .addBox(centerX - 0.4F, 8.6F, -3.08F,
-                        0.8F, 0.75F, 0.3F, CubeDeformation.NONE),
-                PartPose.ZERO);
+        PartDefinition leftArmDef = root.addOrReplaceChild(
+                "left_arm", CubeListBuilder.create(), PartPose.offset(5.0F, pivotY, 0.0F));
+        addRingParts(leftArmDef, -1.0F, width, false);
 
         return LayerDefinition.create(mesh, 32, 32);
     }
 
-    public void renderThirdPerson(ModelPart playerArm, ItemStack stack,
+    private static void addRingParts(PartDefinition arm, float minX, float width, boolean isRight) {
+        float bandY = 8.95F;
+        float bandHeight = 0.82F;
+        float centerY = bandY + bandHeight / 2.0F;
+        float fingerZ = 0.35F;
+        float fingerWidthZ = 1.22F;
+
+        float bezelX = isRight ? (minX - 0.46F) : (minX + width + 0.12F);
+        float lensX = isRight ? (minX - 0.50F) : (minX + width + 0.50F);
+        float ledX = isRight ? (minX - 0.56F) : (minX + width + 0.56F);
+        float faceYRot = isRight ? (float) (Math.PI / 2.0D) : (float) (-Math.PI / 2.0D);
+
+        arm.addOrReplaceChild("ring_body", CubeListBuilder.create()
+                        // Narrow single-finger lavender band hugging only the ring finger
+                        .texOffs(0, 0)
+                        .addBox(minX - 0.16F, bandY, fingerZ - fingerWidthZ / 2.0F,
+                                width + 0.32F, bandHeight, fingerWidthZ, CubeDeformation.NONE)
+                        // Compact square lavender bezel facing outward on the back of the hand
+                        .texOffs(0, 12)
+                        .addBox(bezelX, centerY - 0.54F, fingerZ - 0.58F,
+                                0.34F, 1.08F, 1.16F, CubeDeformation.NONE),
+                PartPose.ZERO);
+
+        // Full 10x10 UV sky-blue octagonal lens scaled cleanly onto the bezel face
+        arm.addOrReplaceChild("lens_plate", CubeListBuilder.create()
+                        .texOffs(18, 2)
+                        .addBox(-5.0F, -5.0F, -0.5F, 10.0F, 10.0F, 1.0F, CubeDeformation.NONE),
+                PartPose.offsetAndRotation(lensX, centerY, fingerZ, 0.0F, faceYRot, 0.0F));
+
+        // Full 6x6 UV glowing pink-red LED core rendered at full brightness
+        arm.addOrReplaceChild("led_core", CubeListBuilder.create()
+                        .texOffs(16, 16)
+                        .addBox(-3.0F, -3.0F, -0.5F, 6.0F, 6.0F, 1.0F, CubeDeformation.NONE),
+                PartPose.offsetAndRotation(ledX, centerY, fingerZ, 0.0F, faceYRot, 0.0F));
+    }
+
+    public void renderThirdPerson(HumanoidArm armSide, ModelPart playerArm, ItemStack stack,
                                   PoseStack pose, MultiBufferSource buffer, int light) {
-        rightArm.copyFrom(playerArm);
-        renderArm(stack, pose, buffer, light);
+        ArmRingParts parts = armSide == HumanoidArm.RIGHT ? rightParts : leftParts;
+        parts.arm.copyFrom(playerArm);
+        renderArm(parts, stack, pose, buffer, light);
     }
 
-    public void renderFirstPerson(ItemStack stack, PoseStack pose, MultiBufferSource buffer, int light) {
-        rightArm.resetPose();
-        rightArm.xRot = 0.0F;
-        rightArm.yRot = 0.0F;
-        rightArm.zRot = 0.1F;
-        renderArm(stack, pose, buffer, light);
+    public void renderFirstPerson(HumanoidArm armSide, ItemStack stack,
+                                  PoseStack pose, MultiBufferSource buffer, int light) {
+        ArmRingParts parts = armSide == HumanoidArm.RIGHT ? rightParts : leftParts;
+        parts.arm.resetPose();
+        parts.arm.xRot = 0.0F;
+        parts.arm.yRot = 0.0F;
+        parts.arm.zRot = armSide == HumanoidArm.RIGHT ? 0.1F : -0.1F;
+        renderArm(parts, stack, pose, buffer, light);
     }
 
-    private void renderArm(ItemStack stack, PoseStack pose, MultiBufferSource buffer, int light) {
+    private void renderArm(ArmRingParts parts, ItemStack stack, PoseStack pose, MultiBufferSource buffer, int light) {
         VertexConsumer baseConsumer = ItemRenderer.getFoilBufferDirect(
                 buffer, renderType(TEXTURE), false, stack.hasFoil());
 
-        ringBody.visible = true;
-        ledCore.visible = false;
-        rightArm.render(pose, baseConsumer, light, OverlayTexture.NO_OVERLAY);
+        parts.ringBody.visible = true;
+        parts.lensPlate.visible = true;
+        parts.ledCore.visible = false;
+        parts.arm.render(pose, baseConsumer, light, OverlayTexture.NO_OVERLAY);
 
         VertexConsumer glowConsumer = buffer.getBuffer(RenderType.eyes(TEXTURE));
-        ringBody.visible = false;
-        ledCore.visible = true;
-        rightArm.render(pose, glowConsumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        parts.ringBody.visible = false;
+        parts.lensPlate.visible = false;
+        parts.ledCore.visible = true;
+        parts.arm.render(pose, glowConsumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
 
-        ringBody.visible = true;
-        ledCore.visible = true;
+        parts.ringBody.visible = true;
+        parts.lensPlate.visible = true;
+        parts.ledCore.visible = true;
+    }
+
+    private static final class ArmRingParts {
+        final ModelPart arm;
+        final ModelPart ringBody;
+        final ModelPart lensPlate;
+        final ModelPart ledCore;
+
+        ArmRingParts(ModelPart arm) {
+            this.arm = arm;
+            this.ringBody = arm.getChild("ring_body");
+            this.lensPlate = arm.getChild("lens_plate");
+            this.ledCore = arm.getChild("led_core");
+            this.lensPlate.xScale = LENS_SCALE_XY;
+            this.lensPlate.yScale = LENS_SCALE_XY;
+            this.lensPlate.zScale = LENS_SCALE_Z;
+            this.ledCore.xScale = LED_SCALE_XY;
+            this.ledCore.yScale = LED_SCALE_XY;
+            this.ledCore.zScale = LED_SCALE_Z;
+        }
     }
 }

@@ -49,8 +49,8 @@ public final class HologramMoodRingModel extends HumanoidModel<LivingEntity> {
     private static final ResourceLocation TEXTURE_ORANGE = new ResourceLocation(
             TotallySpies.MOD_ID, "textures/entity/hologram_projecting_mood_ring_orange.png");
 
-    private static final float MOOD_FACE_SCALE_XY = 0.27F;
-    private static final float MOOD_FACE_SCALE_Z = 0.24F;
+    private static final float MOOD_FACE_SCALE_XY = 0.16F;
+    private static final float MOOD_FACE_SCALE_Z = 0.18F;
 
     private static HologramMoodRingModel wideModel;
     private static HologramMoodRingModel slimModel;
@@ -95,43 +95,52 @@ public final class HologramMoodRingModel extends HumanoidModel<LivingEntity> {
 
         PartDefinition rightArmDef = root.addOrReplaceChild(
                 "right_arm", CubeListBuilder.create(), PartPose.offset(-5.0F, pivotY, 0.0F));
-        addRingParts(rightArmDef, slim ? -2.0F : -3.0F, width);
+        addRingParts(rightArmDef, slim ? -2.0F : -3.0F, width, true);
 
         PartDefinition leftArmDef = root.addOrReplaceChild(
                 "left_arm", CubeListBuilder.create(), PartPose.offset(5.0F, pivotY, 0.0F));
-        addRingParts(leftArmDef, -1.0F, width);
+        addRingParts(leftArmDef, -1.0F, width, false);
 
         return LayerDefinition.create(mesh, 64, 64);
     }
 
-    private static void addRingParts(PartDefinition arm, float minX, float width) {
-        float centerX = minX + width / 2.0F;
-        float centerY = 8.95F;
+    private static void addRingParts(PartDefinition arm, float minX, float width, boolean isRight) {
+        // Single-finger gold ring positioned on the ring-finger column
+        float bandY = 8.95F;
+        float bandHeight = 0.80F;
+        float centerY = bandY + bandHeight / 2.0F;
+        float fingerZ = 0.35F;
+        float fingerWidthZ = 1.20F;
 
-        // Gold band wrapping the hand + stepped circular gold bezel + dark inner bezel collar
+        float bezelX = isRight ? (minX - 0.46F) : (minX + width + 0.12F);
+        float collarX = isRight ? (minX - 0.54F) : (minX + width + 0.36F);
+        float moodFaceX = isRight ? (minX - 0.55F) : (minX + width + 0.55F);
+        float moodFaceYRot = isRight ? (float) (Math.PI / 2.0D) : (float) (-Math.PI / 2.0D);
+
+        // Narrow single-finger gold band + compact circular gold bezel + dark inner bezel collar on outer face
         arm.addOrReplaceChild("ring_body", CubeListBuilder.create()
                         .texOffs(0, 0)
-                        .addBox(minX - 0.35F, 8.25F, -2.35F,
-                                width + 0.7F, 1.45F, 4.7F, CubeDeformation.NONE)
+                        .addBox(minX - 0.16F, bandY, fingerZ - fingerWidthZ / 2.0F,
+                                width + 0.32F, bandHeight, fingerWidthZ, CubeDeformation.NONE)
                         .texOffs(0, 16)
-                        .addBox(centerX - 1.32F, centerY - 0.90F, -2.84F,
-                                2.64F, 1.80F, 0.72F, CubeDeformation.NONE)
+                        .addBox(bezelX, centerY - 0.44F, fingerZ - 0.62F,
+                                0.34F, 0.88F, 1.24F, CubeDeformation.NONE)
                         .texOffs(0, 16)
-                        .addBox(centerX - 0.90F, centerY - 1.32F, -2.84F,
-                                1.80F, 2.64F, 0.72F, CubeDeformation.NONE)
+                        .addBox(bezelX, centerY - 0.62F, fingerZ - 0.44F,
+                                0.34F, 1.24F, 0.88F, CubeDeformation.NONE)
                         .texOffs(30, 16)
-                        .addBox(centerX - 1.00F, centerY - 0.68F, -2.97F,
-                                2.00F, 1.36F, 0.28F, CubeDeformation.NONE)
+                        .addBox(collarX, centerY - 0.34F, fingerZ - 0.48F,
+                                0.18F, 0.68F, 0.96F, CubeDeformation.NONE)
                         .texOffs(30, 16)
-                        .addBox(centerX - 0.68F, centerY - 1.00F, -2.97F,
-                                1.36F, 2.00F, 0.28F, CubeDeformation.NONE),
+                        .addBox(collarX, centerY - 0.48F, fingerZ - 0.34F,
+                                0.18F, 0.96F, 0.68F, CubeDeformation.NONE),
                 PartPose.ZERO);
 
-        // Single 6x6x1 mood stone face mapped to [1..7, 37..43] on each mood's separate texture
+        // Single 6x6x1 mood stone face rotated onto the outer back-of-hand face
         arm.addOrReplaceChild("mood_face", CubeListBuilder.create()
                         .texOffs(0, 36)
                         .addBox(-3.0F, -3.0F, -0.5F, 6.0F, 6.0F, 1.0F, CubeDeformation.NONE),
-                PartPose.offset(centerX, centerY, -3.02F));
+                PartPose.offsetAndRotation(moodFaceX, centerY, fingerZ, 0.0F, moodFaceYRot, 0.0F));
     }
 
     public void renderThirdPerson(HumanoidArm armSide, ModelPart playerArm, ItemStack stack, MoodState mood,

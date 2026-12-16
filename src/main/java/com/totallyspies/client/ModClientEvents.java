@@ -74,8 +74,12 @@ public final class ModClientEvents {
         event.registerLayerDefinition(FlashlightRingModel.SLIM_LAYER, () -> FlashlightRingModel.createLayer(true));
         event.registerLayerDefinition(HologramMoodRingModel.WIDE_LAYER, () -> HologramMoodRingModel.createLayer(false));
         event.registerLayerDefinition(HologramMoodRingModel.SLIM_LAYER, () -> HologramMoodRingModel.createLayer(true));
+        event.registerLayerDefinition(AntiGravityPropulsionRingModel.WIDE_LAYER, () -> AntiGravityPropulsionRingModel.createLayer(false));
+        event.registerLayerDefinition(AntiGravityPropulsionRingModel.SLIM_LAYER, () -> AntiGravityPropulsionRingModel.createLayer(true));
         event.registerLayerDefinition(EjectabeaBraceletModel.WIDE_LAYER, () -> EjectabeaBraceletModel.createLayer(false));
         event.registerLayerDefinition(EjectabeaBraceletModel.SLIM_LAYER, () -> EjectabeaBraceletModel.createLayer(true));
+        event.registerLayerDefinition(TitaniumSpiderWebModel.WIDE_LAYER, () -> TitaniumSpiderWebModel.createLayer(false));
+        event.registerLayerDefinition(TitaniumSpiderWebModel.SLIM_LAYER, () -> TitaniumSpiderWebModel.createLayer(true));
         event.registerLayerDefinition(GrapplingHookBeltModel.LAYER_LOCATION, GrapplingHookBeltModel::createLayer);
         event.registerLayerDefinition(GrapplingHookRenderer.LAYER_LOCATION, GrapplingHookRenderer::createBodyLayer);
         event.registerLayerDefinition(EjectabeaMarbleRenderer.LAYER_LOCATION, EjectabeaMarbleRenderer::createBodyLayer);
@@ -130,7 +134,9 @@ public final class ModClientEvents {
             renderer.addLayer(new IronFistRenderLayer(renderer));
             renderer.addLayer(new FlashlightRingRenderLayer(renderer));
             renderer.addLayer(new HologramMoodRingRenderLayer(renderer));
+            renderer.addLayer(new AntiGravityPropulsionRingRenderLayer(renderer));
             renderer.addLayer(new EjectabeaBraceletRenderLayer(renderer));
+            renderer.addLayer(new TitaniumSpiderWebRenderLayer(renderer));
             renderer.addLayer(new GrapplingHookBeltRenderLayer(renderer));
             renderer.addLayer(new ReversePolarisingHairclipRenderLayer(renderer));
             renderer.addLayer(new ButterflyBarretteBombRenderLayer(renderer));

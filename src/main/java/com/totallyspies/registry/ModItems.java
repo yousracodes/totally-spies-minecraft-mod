@@ -2,6 +2,7 @@ package com.totallyspies.registry;
 
 import com.totallyspies.TotallySpies;
 import com.totallyspies.item.AllWeatherUmbrellaItem;
+import com.totallyspies.item.AntiGravityPropulsionRingItem;
 import com.totallyspies.item.BinocularsItem;
 import com.totallyspies.item.ButterflyBarretteBombItem;
 import com.totallyspies.item.CompowderItem;
@@ -219,6 +220,11 @@ public final class ModItems {
     public static final RegistryObject<Item> HOLOGRAM_PROJECTING_MOOD_RING = ITEMS.register(
             "hologram_projecting_mood_ring",
             () -> new HologramProjectingMoodRingItem(new Item.Properties().stacksTo(1).durability(64))
+    );
+
+    public static final RegistryObject<Item> ANTI_GRAVITY_PROPULSION_RING = ITEMS.register(
+            "anti_gravity_propulsion_ring",
+            () -> new AntiGravityPropulsionRingItem(new Item.Properties().stacksTo(1))
     );
 
     public static final RegistryObject<Item> EJECTABEA_BRACELET = ITEMS.register(
