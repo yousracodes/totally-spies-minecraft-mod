@@ -60,6 +60,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.TURBO_SHOVEL.get());
                         output.accept(ModItems.BINOCULARS.get());
                         output.accept(ModItems.BUTTERFLY_BARRETTE_BOMB.get());
+                        output.accept(ModItems.BANANA_CLIP_BOOMERANG.get());
                         output.accept(ModItems.ALL_WEATHER_UMBRELLA.get());
                         output.accept(ModItems.METALLIC_COBWEB.get());
                         output.accept(ModItems.VELVET_CIRCUIT.get());

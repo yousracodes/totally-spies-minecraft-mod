@@ -1,6 +1,7 @@
 package com.totallyspies.registry;
 
 import com.totallyspies.TotallySpies;
+import com.totallyspies.entity.BananaClipBoomerangEntity;
 import com.totallyspies.entity.ChromeDuchessEntity;
 import com.totallyspies.entity.DrGlossEntity;
 import com.totallyspies.entity.EjectabeaMarbleEntity;
@@ -165,6 +166,15 @@ public final class ModEntities {
                     .clientTrackingRange(48)
                     .updateInterval(1)
                     .build("ejectabea_marble")
+    );
+
+    public static final RegistryObject<EntityType<BananaClipBoomerangEntity>> BANANA_CLIP_BOOMERANG = ENTITY_TYPES.register(
+            "banana_clip_boomerang",
+            () -> EntityType.Builder.<BananaClipBoomerangEntity>of(BananaClipBoomerangEntity::new, MobCategory.MISC)
+                    .sized(0.45F, 0.25F)
+                    .clientTrackingRange(64)
+                    .updateInterval(1)
+                    .build("banana_clip_boomerang")
     );
 
     private ModEntities() {

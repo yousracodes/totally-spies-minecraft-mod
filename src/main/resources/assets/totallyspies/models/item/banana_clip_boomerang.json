@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "totallyspies:item/banana_clip_boomerang"
+  },
+  "display": {
+    "head": {
+      "rotation": [
+        0,
+        75,
+        8
+      ],
+      "translation": [
+        -7.35,
+        3.2,
+        -2.0
+      ],
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    }
+  }
+}

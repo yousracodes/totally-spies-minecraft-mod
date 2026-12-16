@@ -1,5 +1,6 @@
 package com.totallyspies.network;
 
+import com.totallyspies.item.BananaClipBoomerangItem;
 import com.totallyspies.item.CatFightGloveItem;
 import com.totallyspies.item.EjectabeaBraceletItem;
 import com.totallyspies.item.GrapplingHookItem;
@@ -25,7 +26,8 @@ public record UseWheelGadgetPacket(GadgetAction action) {
         IRON_FIST,
         JETPACK_FLIGHT,
         JETPACK_BACKPACK,
-        CAT_FIGHT_GLOVE
+        CAT_FIGHT_GLOVE,
+        BANANA_CLIP_BOOMERANG
     }
 
     public static void encode(UseWheelGadgetPacket packet, FriendlyByteBuf buf) {
@@ -53,6 +55,7 @@ public record UseWheelGadgetPacket(GadgetAction action) {
             case JETPACK_FLIGHT -> JetpackItem.toggleFlightMode(player);
             case JETPACK_BACKPACK -> JetpackItem.openWornBackpack(player);
             case CAT_FIGHT_GLOVE -> CatFightGloveItem.toggleClawsFromWheel(player);
+            case BANANA_CLIP_BOOMERANG -> BananaClipBoomerangItem.tryThrowFromWorn(player);
         }
 
         ctx.setPacketHandled(true);

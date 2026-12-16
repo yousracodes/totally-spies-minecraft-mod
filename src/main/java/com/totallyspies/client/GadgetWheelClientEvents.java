@@ -3,6 +3,7 @@ package com.totallyspies.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.totallyspies.TotallySpies;
 import com.totallyspies.gui.CompowderScreen;
+import com.totallyspies.item.BananaClipBoomerangItem;
 import com.totallyspies.item.CatFightGloveItem;
 import com.totallyspies.item.EjectabeaBraceletItem;
 import com.totallyspies.item.TitaniumSpiderWebItem;
@@ -67,6 +68,7 @@ public final class GadgetWheelClientEvents {
         JETPACK_FLIGHT,
         JETPACK_BACKPACK,
         CAT_FIGHT_GLOVE,
+        BANANA_CLIP_BOOMERANG,
         COMPOWDER
     }
 
@@ -234,6 +236,21 @@ public final class GadgetWheelClientEvents {
             ));
         }
 
+        if (BananaClipBoomerangItem.hasBoomerangAvailable(player)) {
+            ItemStack icon = BananaClipBoomerangItem.getWornStack(player);
+            if (icon.isEmpty()) {
+                icon = new ItemStack(ModItems.BANANA_CLIP_BOOMERANG.get());
+            }
+            entries.add(new WheelEntry(
+                    GadgetId.BANANA_CLIP_BOOMERANG,
+                    icon,
+                    ModItems.BANANA_CLIP_BOOMERANG.get(),
+                    Component.translatable("gui.totallyspies.gadget_wheel.banana_clip_boomerang"),
+                    Component.translatable("gui.totallyspies.gadget_wheel.action.throw_boomerang"),
+                    0xFFE034
+            ));
+        }
+
         if (WoohpTeleportService.hasCompowder(player)) {
             entries.add(new WheelEntry(
                     GadgetId.COMPOWDER,
@@ -283,6 +300,8 @@ public final class GadgetWheelClientEvents {
                     new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.JETPACK_BACKPACK));
             case CAT_FIGHT_GLOVE -> ModNetworking.CHANNEL.sendToServer(
                     new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.CAT_FIGHT_GLOVE));
+            case BANANA_CLIP_BOOMERANG -> ModNetworking.CHANNEL.sendToServer(
+                    new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.BANANA_CLIP_BOOMERANG));
             case COMPOWDER -> {
                 if (mc.level != null) {
                     mc.level.playLocalSound(player.getX(), player.getY(), player.getZ(),
