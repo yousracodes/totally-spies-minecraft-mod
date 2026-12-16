@@ -81,8 +81,25 @@ public final class GadgetWheelClientEvents {
     @Nullable
     private static GadgetId selectedGadget;
     private static int selectBannerTicks;
+    private static boolean holdingGrappleAim;
 
     private GadgetWheelClientEvents() {
+    }
+
+    public static boolean isHoldingGrappleAim() {
+        return holdingGrappleAim;
+    }
+
+    private static boolean isKeyHeld(Minecraft mc, KeyMapping mapping) {
+        InputConstants.Key key = mapping.getKey();
+        long window = mc.getWindow().getWindow();
+        if (key.getType() == InputConstants.Type.KEYSYM) {
+            return InputConstants.isKeyDown(window, key.getValue());
+        }
+        if (key.getType() == InputConstants.Type.MOUSE) {
+            return GLFW.glfwGetMouseButton(window, key.getValue()) == GLFW.GLFW_PRESS;
+        }
+        return false;
     }
 
     @Nullable
@@ -268,17 +285,43 @@ public final class GadgetWheelClientEvents {
             selectBannerTicks--;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || mc.screen != null) {
+        if (mc.player == null || mc.level == null) {
+            holdingGrappleAim = false;
+            return;
+        }
+
+        // If the player is holding C to aim the Grappling Hook Belt, launch when they release C
+        if (holdingGrappleAim) {
+            if (mc.screen != null || !mc.player.isAlive() || mc.player.isSpectator()
+                    || !GrapplingHookItem.hasBeltAvailable(mc.player)) {
+                holdingGrappleAim = false;
+            } else if (!isKeyHeld(mc, KEY_USE_ACTIVE_GADGET)) {
+                holdingGrappleAim = false;
+                if (!mc.player.getCooldowns().isOnCooldown(ModItems.GRAPPLING_HOOK.get())) {
+                    ModNetworking.CHANNEL.sendToServer(
+                            new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.GRAPPLING_HOOK));
+                }
+            }
+        }
+
+        if (mc.screen != null) {
             return;
         }
         while (KEY_GADGET_WHEEL.consumeClick()) {
+            holdingGrappleAim = false;
             mc.setScreen(new GadgetWheelScreen());
         }
         while (KEY_USE_ACTIVE_GADGET.consumeClick()) {
             WheelEntry active = resolveActiveEntry(mc.player);
             if (active != null) {
                 selectedGadget = active.id();
-                triggerEntry(mc, mc.player, active);
+                if (active.id() == GadgetId.GRAPPLING_HOOK) {
+                    if (!mc.player.getCooldowns().isOnCooldown(ModItems.GRAPPLING_HOOK.get())) {
+                        holdingGrappleAim = true;
+                    }
+                } else {
+                    triggerEntry(mc, mc.player, active);
+                }
             }
         }
     }
