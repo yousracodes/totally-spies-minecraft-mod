@@ -109,11 +109,6 @@ public final class ModClientEvents {
         event.registerEntityRenderer(ModEntities.SOAP_BUBBLE.get(), SoapBubbleRenderer::new);
         event.registerEntityRenderer(ModEntities.JERRY.get(), JerryRenderer::new);
         event.registerEntityRenderer(ModEntities.WOOHP_STAFF.get(), WoohpStaffRenderer::new);
-        event.registerEntityRenderer(ModEntities.VILLAIN_MINION.get(), VillainZombieRenderer::new);
-        event.registerEntityRenderer(ModEntities.VELVET_VORTEX.get(), VillainZombieRenderer::new);
-        event.registerEntityRenderer(ModEntities.DR_GLOSS.get(), VillainZombieRenderer::new);
-        event.registerEntityRenderer(ModEntities.CHROME_DUCHESS.get(), VillainZombieRenderer::new);
-        event.registerEntityRenderer(ModEntities.MINI_DRONE.get(), EmptyEntityRenderer::new);
         event.registerEntityRenderer(ModEntities.HOVERBOARD.get(), HoverboardRenderer::new);
         event.registerEntityRenderer(ModEntities.HOLOGRAM_CLONE.get(), HologramCloneRenderer::new);
         event.registerEntityRenderer(ModEntities.EJECTABEA_MARBLE.get(), EjectabeaMarbleRenderer::new);

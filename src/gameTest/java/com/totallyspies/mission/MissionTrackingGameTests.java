@@ -5,9 +5,7 @@ import com.totallyspies.TotallySpies;
 import com.totallyspies.capability.AgentData;
 import com.totallyspies.capability.AgentDataHelper;
 import com.totallyspies.entity.IronFistEntity;
-import com.totallyspies.entity.VillainMinionEntity;
 import com.totallyspies.registry.ModEntities;
-import com.totallyspies.registry.ModItems;
 import com.totallyspies.world.ModDimensions;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -15,14 +13,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Drowned;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemCooldowns;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -52,8 +48,8 @@ public final class MissionTrackingGameTests {
         Vec3 pos = helper.absoluteVec(new Vec3(2.5D, 2.0D, 2.5D));
 
         // 1. Training Console Holo-Bot (tagged woohp_training_sim)
-        VillainMinionEntity consoleBot = ModEntities.VILLAIN_MINION.get().create(overworld);
-        helper.assertTrue(consoleBot != null, "VillainMinion must spawn");
+        Zombie consoleBot = EntityType.ZOMBIE.create(overworld);
+        helper.assertTrue(consoleBot != null, "Training Holo-Bot must spawn");
         consoleBot.moveTo(pos.x, pos.y, pos.z);
         consoleBot.addTag("woohp_training_sim");
         overworld.addFreshEntity(consoleBot);
@@ -61,17 +57,17 @@ public final class MissionTrackingGameTests {
         helper.assertTrue(data.getMissionState().getObjectiveProgress() == 1,
                 "Console Holo-Bot kill must advance drill to 1/3, got " + data.getMissionState().getObjectiveProgress());
 
-        // 2. Manually spawned VillainMinion inside WOOHP dimension (no training tag!)
-        VillainMinionEntity manualWoohpBot1 = ModEntities.VILLAIN_MINION.get().create(woohpLevel);
+        // 2. Manually spawned hostile inside WOOHP dimension (no training tag!)
+        Zombie manualWoohpBot1 = EntityType.ZOMBIE.create(woohpLevel);
         helper.assertTrue(manualWoohpBot1 != null, "Manual WOOHP bot 1 must spawn");
         manualWoohpBot1.moveTo(0.5D, 100.0D, 0.5D);
         woohpLevel.addFreshEntity(manualWoohpBot1);
         manualWoohpBot1.hurt(woohpLevel.damageSources().playerAttack(player), 100.0F);
         helper.assertTrue(data.getMissionState().getObjectiveProgress() == 2,
-                "Manual WOOHP minion kill must advance drill to 2/3, got " + data.getMissionState().getObjectiveProgress());
+                "Manual WOOHP hostile kill must advance drill to 2/3, got " + data.getMissionState().getObjectiveProgress());
 
         // 3. Final kill in WOOHP using Laser Lipstick damage source -> auto-completes mission
-        VillainMinionEntity manualWoohpBot2 = ModEntities.VILLAIN_MINION.get().create(woohpLevel);
+        Zombie manualWoohpBot2 = EntityType.ZOMBIE.create(woohpLevel);
         helper.assertTrue(manualWoohpBot2 != null, "Manual WOOHP bot 2 must spawn");
         manualWoohpBot2.moveTo(1.5D, 100.0D, 0.5D);
         woohpLevel.addFreshEntity(manualWoohpBot2);
@@ -96,37 +92,28 @@ public final class MissionTrackingGameTests {
         player.setPos(origin.x, origin.y, origin.z);
 
         AgentData data = AgentDataHelper.get(player).orElseThrow();
-        MissionService.assignMission(player, data, MissionRegistry.MINION_CRACKDOWN);
+        MissionService.assignMission(player, data, MissionRegistry.NIGHT_SWEEP);
 
         // 1. Laser Lipstick indirectMagic kill
-        VillainMinionEntity bot1 = spawnMinion(level, origin.add(1.0D, 0.0D, 0.0D), 2.0F);
+        Zombie bot1 = spawnTargetZombie(level, origin.add(1.0D, 0.0D, 0.0D), 2.0F);
         bot1.hurt(player.damageSources().indirectMagic(player, player), 10.0F);
         helper.assertTrue(data.getMissionState().getObjectiveProgress() == 1,
-                "Laser Lipstick kill must advance progress to 1/6");
+                "Laser Lipstick kill must advance progress to 1/12");
 
-        // 2. EMP Device kill
-        VillainMinionEntity bot2 = spawnMinion(level, origin.add(2.0D, 0.0D, 0.0D), 1.0F);
-        ItemStack emp = new ItemStack(ModItems.EMP_DEVICE.get());
-        player.setItemInHand(InteractionHand.MAIN_HAND, emp);
-        emp.use(level, player, InteractionHand.MAIN_HAND);
-        helper.assertTrue(!bot2.isAlive(), "EMP must neutralize 1 HP minion");
-        helper.assertTrue(data.getMissionState().getObjectiveProgress() == 2,
-                "EMP Device kill must advance progress to 2/6, got " + data.getMissionState().getObjectiveProgress());
-
-        // 3. Projectile kill (IronFist owned by player)
-        VillainMinionEntity bot3 = spawnMinion(level, origin.add(0.0D, 0.0D, 2.0D), 2.0F);
+        // 2. Projectile kill (IronFist owned by player)
+        Zombie bot2 = spawnTargetZombie(level, origin.add(0.0D, 0.0D, 2.0D), 2.0F);
         IronFistEntity fist = new IronFistEntity(ModEntities.IRON_FIST.get(), level);
         fist.setOwner(player);
-        bot3.hurt(level.damageSources().thrown(fist, player), 10.0F);
-        helper.assertTrue(data.getMissionState().getObjectiveProgress() == 3,
-                "Iron Fist projectile kill must advance progress to 3/6");
+        bot2.hurt(level.damageSources().thrown(fist, player), 10.0F);
+        helper.assertTrue(data.getMissionState().getObjectiveProgress() == 2,
+                "Iron Fist projectile kill must advance progress to 2/12");
 
-        // 4. Indirect environmental death after player hit (killCredit attribution)
-        VillainMinionEntity bot4 = spawnMinion(level, origin.add(-1.0D, 0.0D, 0.0D), 4.0F);
-        bot4.hurt(level.damageSources().playerAttack(player), 1.0F);
-        bot4.hurt(level.damageSources().fall(), 20.0F);
-        helper.assertTrue(data.getMissionState().getObjectiveProgress() == 4,
-                "Indirect fall kill after player hit must advance progress to 4/6");
+        // 3. Indirect environmental death after player hit (killCredit attribution)
+        Zombie bot3 = spawnTargetZombie(level, origin.add(-1.0D, 0.0D, 0.0D), 4.0F);
+        bot3.hurt(level.damageSources().playerAttack(player), 1.0F);
+        bot3.hurt(level.damageSources().fall(), 20.0F);
+        helper.assertTrue(data.getMissionState().getObjectiveProgress() == 3,
+                "Indirect fall kill after player hit must advance progress to 3/12");
 
         helper.succeed();
     }
@@ -206,12 +193,12 @@ public final class MissionTrackingGameTests {
         helper.succeed();
     }
 
-    private static VillainMinionEntity spawnMinion(ServerLevel level, Vec3 pos, float health) {
-        VillainMinionEntity minion = ModEntities.VILLAIN_MINION.get().create(level);
-        minion.moveTo(pos.x, pos.y, pos.z);
-        minion.setHealth(health);
-        level.addFreshEntity(minion);
-        return minion;
+    private static Zombie spawnTargetZombie(ServerLevel level, Vec3 pos, float health) {
+        Zombie zombie = EntityType.ZOMBIE.create(level);
+        zombie.moveTo(pos.x, pos.y, pos.z);
+        zombie.setHealth(health);
+        level.addFreshEntity(zombie);
+        return zombie;
     }
 
     private static final class TestAgentPlayer extends ServerPlayer {

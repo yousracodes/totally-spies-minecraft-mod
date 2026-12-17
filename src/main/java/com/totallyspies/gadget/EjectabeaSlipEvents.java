@@ -3,7 +3,6 @@ package com.totallyspies.gadget;
 import com.totallyspies.TotallySpies;
 import com.totallyspies.effect.ModEffects;
 import com.totallyspies.effect.SlipState;
-import com.totallyspies.entity.BaseVillainBossEntity;
 import com.totallyspies.entity.HologramCloneEntity;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -76,11 +75,7 @@ public final class EjectabeaSlipEvents {
         int duration;
         double horizontalImpulse;
         double verticalImpulse;
-        if (target instanceof BaseVillainBossEntity) {
-            duration = BOSS_SLIP_DURATION_TICKS;
-            horizontalImpulse = 0.28D;
-            verticalImpulse = 0.20D;
-        } else if (target instanceof Player) {
+        if (target instanceof Player) {
             duration = PLAYER_SLIP_DURATION_TICKS;
             horizontalImpulse = 0.42D;
             verticalImpulse = 0.24D;

@@ -43,41 +43,9 @@ public final class MissionRegistry {
     public static final Mission INFILTRATE_SECRET_BASE = new Mission(
             "infiltrate_secret_base",
             "Infiltrate the Secret Base",
-            "Break into a villain base (or practice in the Lab) and hack 3 security terminals.",
-            new Objective(ObjectiveType.HACK_TERMINAL, "totallyspies:hacking_terminal", 3, "Hack 3 security terminals"),
+            "Break into a secret base (or practice in the Lab) and hack 3 security terminals.",
+            new Objective(ObjectiveType.HACK_TERMINAL, "minecraft:observer", 3, "Hack 3 security terminals"),
             new Reward(220, 75)
-    );
-
-    public static final Mission MINION_CRACKDOWN = new Mission(
-            "minion_crackdown",
-            "Villain Minion Crackdown",
-            "Neutralize 6 rogue Villain Minions operating in the field.",
-            new Objective(ObjectiveType.KILL_ENTITY, "totallyspies:villain_minion", 6, "Eliminate 6 Villain Minions"),
-            new Reward(250, 85)
-    );
-
-    public static final Mission BOUNTY_VELVET_VORTEX = new Mission(
-            "bounty_velvet_vortex",
-            "Boss Bounty: Velvet Vortex",
-            "Track down and defeat Velvet Vortex to claim a high-tier WOOHP bounty.",
-            new Objective(ObjectiveType.KILL_ENTITY, "totallyspies:velvet_vortex", 1, "Defeat Velvet Vortex"),
-            new Reward(450, 150)
-    );
-
-    public static final Mission BOUNTY_DR_GLOSS = new Mission(
-            "bounty_dr_gloss",
-            "Boss Bounty: Dr. Gloss",
-            "Shut down Dr. Gloss's glossy schemes and recover a villain bounty.",
-            new Objective(ObjectiveType.KILL_ENTITY, "totallyspies:dr_gloss", 1, "Defeat Dr. Gloss"),
-            new Reward(500, 175)
-    );
-
-    public static final Mission BOUNTY_CHROME_DUCHESS = new Mission(
-            "bounty_chrome_duchess",
-            "Boss Bounty: The Chrome Duchess",
-            "Defeat the mirror-armored Chrome Duchess in combat.",
-            new Objective(ObjectiveType.KILL_ENTITY, "totallyspies:chrome_duchess", 1, "Defeat The Chrome Duchess"),
-            new Reward(600, 220)
     );
 
     private static final Map<String, Mission> MISSIONS = new LinkedHashMap<>();
@@ -88,10 +56,6 @@ public final class MissionRegistry {
         register(NIGHT_SWEEP);
         register(CREEPER_DEFUSAL);
         register(INFILTRATE_SECRET_BASE);
-        register(MINION_CRACKDOWN);
-        register(BOUNTY_VELVET_VORTEX);
-        register(BOUNTY_DR_GLOSS);
-        register(BOUNTY_CHROME_DUCHESS);
     }
 
     private MissionRegistry() {

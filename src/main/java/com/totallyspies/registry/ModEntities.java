@@ -2,8 +2,6 @@ package com.totallyspies.registry;
 
 import com.totallyspies.TotallySpies;
 import com.totallyspies.entity.BananaClipBoomerangEntity;
-import com.totallyspies.entity.ChromeDuchessEntity;
-import com.totallyspies.entity.DrGlossEntity;
 import com.totallyspies.entity.EjectabeaMarbleEntity;
 import com.totallyspies.entity.GrapplingHookEntity;
 import com.totallyspies.entity.HologramCloneEntity;
@@ -12,12 +10,9 @@ import com.totallyspies.entity.InflatableAnvilEntity;
 import com.totallyspies.entity.IronFistEntity;
 import com.totallyspies.entity.JerryEntity;
 import com.totallyspies.entity.LaserBoltEntity;
-import com.totallyspies.entity.MiniDroneEntity;
 import com.totallyspies.entity.SoapBubbleEntity;
 import com.totallyspies.entity.TitaniumWebFieldEntity;
 import com.totallyspies.entity.TitaniumWebProjectileEntity;
-import com.totallyspies.entity.VelvetVortexEntity;
-import com.totallyspies.entity.VillainMinionEntity;
 import com.totallyspies.entity.WoohpStaffEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -107,46 +102,6 @@ public final class ModEntities {
                     .sized(0.6F, 1.95F)
                     .clientTrackingRange(48)
                     .build("woohp_staff")
-    );
-
-    public static final RegistryObject<EntityType<VillainMinionEntity>> VILLAIN_MINION = ENTITY_TYPES.register(
-            "villain_minion",
-            () -> EntityType.Builder.of(VillainMinionEntity::new, MobCategory.MONSTER)
-                    .sized(0.6F, 1.95F)
-                    .clientTrackingRange(64)
-                    .build("villain_minion")
-    );
-
-    public static final RegistryObject<EntityType<VelvetVortexEntity>> VELVET_VORTEX = ENTITY_TYPES.register(
-            "velvet_vortex",
-            () -> EntityType.Builder.of(VelvetVortexEntity::new, MobCategory.MONSTER)
-                    .sized(0.7F, 2.1F)
-                    .clientTrackingRange(80)
-                    .build("velvet_vortex")
-    );
-
-    public static final RegistryObject<EntityType<DrGlossEntity>> DR_GLOSS = ENTITY_TYPES.register(
-            "dr_gloss",
-            () -> EntityType.Builder.of(DrGlossEntity::new, MobCategory.MONSTER)
-                    .sized(0.7F, 2.1F)
-                    .clientTrackingRange(80)
-                    .build("dr_gloss")
-    );
-
-    public static final RegistryObject<EntityType<ChromeDuchessEntity>> CHROME_DUCHESS = ENTITY_TYPES.register(
-            "chrome_duchess",
-            () -> EntityType.Builder.of(ChromeDuchessEntity::new, MobCategory.MONSTER)
-                    .sized(0.7F, 2.1F)
-                    .clientTrackingRange(80)
-                    .build("chrome_duchess")
-    );
-
-    public static final RegistryObject<EntityType<MiniDroneEntity>> MINI_DRONE = ENTITY_TYPES.register(
-            "mini_drone",
-            () -> EntityType.Builder.of(MiniDroneEntity::new, MobCategory.MISC)
-                    .sized(0.45F, 0.35F)
-                    .clientTrackingRange(64)
-                    .build("mini_drone")
     );
 
     public static final RegistryObject<EntityType<HoverboardEntity>> HOVERBOARD = ENTITY_TYPES.register(

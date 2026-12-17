@@ -1,6 +1,5 @@
 package com.totallyspies.world;
 
-import com.totallyspies.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -14,7 +13,7 @@ public final class SecretBaseBuilder {
         for (int x = 0; x < 13; x++) {
             for (int z = 0; z < 13; z++) {
                 BlockPos floor = base.offset(x, 0, z);
-                level.setBlockAndUpdate(floor, ModBlocks.SECRET_BASE_BLOCK.get().defaultBlockState());
+                level.setBlockAndUpdate(floor, Blocks.DEEPSLATE_TILES.defaultBlockState());
                 level.setBlockAndUpdate(floor.above(), Blocks.AIR.defaultBlockState());
                 level.setBlockAndUpdate(floor.above(2), Blocks.AIR.defaultBlockState());
                 boolean edge = x == 0 || z == 0 || x == 12 || z == 12;
@@ -25,8 +24,8 @@ public final class SecretBaseBuilder {
             }
         }
 
-        level.setBlockAndUpdate(base.offset(2, 1, 2), ModBlocks.HACKING_TERMINAL.get().defaultBlockState());
-        level.setBlockAndUpdate(base.offset(10, 1, 2), ModBlocks.HACKING_TERMINAL.get().defaultBlockState());
-        level.setBlockAndUpdate(base.offset(6, 1, 10), ModBlocks.HACKING_TERMINAL.get().defaultBlockState());
+        level.setBlockAndUpdate(base.offset(2, 1, 2), Blocks.OBSERVER.defaultBlockState());
+        level.setBlockAndUpdate(base.offset(10, 1, 2), Blocks.OBSERVER.defaultBlockState());
+        level.setBlockAndUpdate(base.offset(6, 1, 10), Blocks.OBSERVER.defaultBlockState());
     }
 }

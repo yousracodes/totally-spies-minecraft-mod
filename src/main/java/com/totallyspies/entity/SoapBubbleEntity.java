@@ -314,7 +314,7 @@ public class SoapBubbleEntity extends Entity {
     }
 
     private void trapTarget(LivingEntity target) {
-        int trapDuration = target instanceof BaseVillainBossEntity ? BOSS_TRAP_TICKS : DEFAULT_TRAP_TICKS;
+        int trapDuration = DEFAULT_TRAP_TICKS;
         float mobExtent = Math.max(target.getBbWidth(), target.getBbHeight());
         this.targetScale = Mth.clamp(mobExtent * 1.38F + 0.35F, 1.25F, 3.4F);
         this.captureStartY = target.getY();

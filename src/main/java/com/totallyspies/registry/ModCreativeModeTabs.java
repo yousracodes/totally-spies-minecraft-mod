@@ -19,7 +19,6 @@ public final class ModCreativeModeTabs {
                     .icon(() -> new ItemStack(ModItems.COMPOWDER.get()))
                     .title(Component.translatable("creativetab.totallyspies.totally_spies"))
                     .displayItems((parameters, output) -> {
-                        output.accept(ModItems.SPY_WATCH.get());
                         output.accept(ModItems.COMPOWDER.get());
                         output.accept(ModItems.CAT_FIGHT_GLOVE.get());
                         output.accept(ModItems.CASHMERE_DEFLECTOR_SHIELD.get());
@@ -41,13 +40,10 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.IMMOBILIZING_STUN_TAN_LOTION.get());
                         output.accept(ModItems.HAIR_DRYER.get());
                         output.accept(ModItems.SONIC_DISINTEGRATOR_BOOMBOX.get());
-                        output.accept(ModItems.EMP_DEVICE.get());
                         output.accept(ModItems.TRACKING_DEVICE.get());
-                        output.accept(ModItems.SPY_SCANNER.get());
                         output.accept(ModItems.X_RAY_GLASSES.get());
-                        output.accept(ModItems.HACKING_DEVICE.get());
-                        output.accept(ModItems.MINI_DRONE.get());
                         output.accept(ModItems.TITANIUM_SPIDER_WEB.get());
+                        output.accept(ModItems.METALLIC_COBWEB.get());
                         output.accept(ModItems.INFLATABLE_LEAD_ANVIL.get());
                         output.accept(ModItems.IRON_FIST.get());
                         output.accept(ModItems.GIANT_SOAP_BUBBLE_BALLOON.get());
@@ -62,16 +58,16 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.BUTTERFLY_BARRETTE_BOMB.get());
                         output.accept(ModItems.BANANA_CLIP_BOOMERANG.get());
                         output.accept(ModItems.ALL_WEATHER_UMBRELLA.get());
-                        output.accept(ModItems.METALLIC_COBWEB.get());
-                        output.accept(ModItems.VELVET_CIRCUIT.get());
-                        output.accept(ModItems.REFLECTIVE_LENS.get());
-                        output.accept(ModItems.CHROME_PLATING.get());
-                        output.accept(ModItems.MISSION_ROOM_BLOCK.get());
-                        output.accept(ModItems.LABORATORY_BLOCK.get());
-                        output.accept(ModItems.TRAINING_ROOM_BLOCK.get());
-                        output.accept(ModItems.JERRY_OFFICE_BLOCK.get());
-                        output.accept(ModItems.SECRET_BASE_BLOCK.get());
-                        output.accept(ModItems.HACKING_TERMINAL.get());
+                    })
+                    .build()
+    );
+
+    public static final RegistryObject<CreativeModeTab> WOOHP_DECOR_TAB = CREATIVE_MODE_TABS.register(
+            "woohp_decor",
+            () -> CreativeModeTab.builder()
+                    .icon(() -> new ItemStack(ModItems.WOOHP_LOGO_BLOCK.get()))
+                    .title(Component.translatable("creativetab.totallyspies.woohp_decor"))
+                    .displayItems((parameters, output) -> {
                         output.accept(ModItems.WOOHP_PANEL.get());
                         output.accept(ModItems.WOOHP_TRIM.get());
                         output.accept(ModItems.WOOHP_FLOOR_TILE.get());
@@ -112,12 +108,6 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.WOOHP_HOLO_GLOBE.get());
                         output.accept(ModItems.WOOHP_SECURITY_CAMERA.get());
                         output.accept(ModItems.WOOHP_LASER_EMITTER.get());
-                        output.accept(ModItems.JERRY_SPAWN_EGG.get());
-                        output.accept(ModItems.WOOHP_STAFF_SPAWN_EGG.get());
-                        output.accept(ModItems.VILLAIN_MINION_SPAWN_EGG.get());
-                        output.accept(ModItems.VELVET_VORTEX_SPAWN_EGG.get());
-                        output.accept(ModItems.DR_GLOSS_SPAWN_EGG.get());
-                        output.accept(ModItems.CHROME_DUCHESS_SPAWN_EGG.get());
                     })
                     .build()
     );

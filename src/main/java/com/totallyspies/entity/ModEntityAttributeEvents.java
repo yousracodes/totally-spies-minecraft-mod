@@ -15,11 +15,6 @@ public final class ModEntityAttributeEvents {
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(ModEntities.JERRY.get(), JerryEntity.createAttributes().build());
         event.put(ModEntities.WOOHP_STAFF.get(), WoohpStaffEntity.createAttributes().build());
-        event.put(ModEntities.VILLAIN_MINION.get(), VillainMinionEntity.createAttributes().build());
-        event.put(ModEntities.VELVET_VORTEX.get(), BaseVillainBossEntity.createBossAttributes().build());
-        event.put(ModEntities.DR_GLOSS.get(), BaseVillainBossEntity.createBossAttributes().build());
-        event.put(ModEntities.CHROME_DUCHESS.get(), BaseVillainBossEntity.createBossAttributes().build());
-        event.put(ModEntities.MINI_DRONE.get(), MiniDroneEntity.createAttributes().build());
         event.put(ModEntities.HOLOGRAM_CLONE.get(), HologramCloneEntity.createAttributes().build());
     }
 }

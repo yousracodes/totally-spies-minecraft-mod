@@ -7,8 +7,6 @@ import com.totallyspies.TotallySpies;
 import com.totallyspies.capability.AgentDataHelper;
 import com.totallyspies.mission.MissionRegistry;
 import com.totallyspies.mission.MissionService;
-import com.totallyspies.registry.ModBlocks;
-import com.totallyspies.registry.ModEntities;
 import com.totallyspies.world.SecretBaseBuilder;
 import com.totallyspies.world.WoohpHeadquartersBuilder;
 import com.totallyspies.world.WoohpLandmarkGenerator;
@@ -21,10 +19,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -93,20 +88,6 @@ public final class TotallySpiesCommands {
                                         context.getSource().getPlayerOrException(),
                                         StringArgumentType.getString(context, "gadget")
                                 ))
-                        )
-                )
-                .then(Commands.literal("boss")
-                        .requires(source -> source.hasPermission(2))
-                        .then(Commands.literal("spawn")
-                                .then(Commands.literal("velvet_vortex")
-                                        .executes(context -> spawnBoss(context.getSource(), ModEntities.VELVET_VORTEX.get(), "Velvet Vortex"))
-                                )
-                                .then(Commands.literal("dr_gloss")
-                                        .executes(context -> spawnBoss(context.getSource(), ModEntities.DR_GLOSS.get(), "Dr. Gloss"))
-                                )
-                                .then(Commands.literal("chrome_duchess")
-                                        .executes(context -> spawnBoss(context.getSource(), ModEntities.CHROME_DUCHESS.get(), "The Chrome Duchess"))
-                                )
                         )
                 )
         );
@@ -202,7 +183,7 @@ public final class TotallySpiesCommands {
     private static boolean isNearHackingTerminal(ServerPlayer player) {
         BlockPos origin = player.blockPosition();
         for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-3, -2, -3), origin.offset(3, 2, 3))) {
-            if (player.level().getBlockState(pos).is(ModBlocks.HACKING_TERMINAL.get())) {
+            if (player.level().getBlockState(pos).is(Blocks.OBSERVER)) {
                 return true;
             }
         }
@@ -228,19 +209,5 @@ public final class TotallySpiesCommands {
             player.sendSystemMessage(Component.literal("Upgraded " + gadgetId + " to level " + level + "."));
         });
         return 1;
-    }
-
-    private static int spawnBoss(CommandSourceStack source, EntityType<? extends Mob> entityType, String name) throws CommandSyntaxException {
-        ServerPlayer player = source.getPlayerOrException();
-        ServerLevel level = source.getLevel();
-        Mob boss = entityType.spawn(level, player.blockPosition().offset(3, 0, 3), MobSpawnType.COMMAND);
-        if (boss != null) {
-            boss.setCustomName(Component.literal(name));
-            boss.setCustomNameVisible(true);
-            source.sendSuccess(() -> Component.literal("Spawned boss: " + name), true);
-            return 1;
-        }
-        source.sendFailure(Component.literal("Could not spawn boss: " + name));
-        return 0;
     }
 }

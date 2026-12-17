@@ -81,11 +81,7 @@ public class TitaniumWebFieldEntity extends Entity {
                 break;
             }
 
-            if (mob instanceof BaseVillainBossEntity) {
-                mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
-            } else {
-                mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SLOW_DURATION_TICKS, 4));
-            }
+            mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SLOW_DURATION_TICKS, 4));
             capturedMobs.put(mob.getUUID(), tickCount);
             captureStateChanged = true;
         }
@@ -133,7 +129,7 @@ public class TitaniumWebFieldEntity extends Entity {
     private void holdRootedMobs() {
         for (Map.Entry<UUID, Integer> entry : capturedMobs.entrySet()) {
             Entity entity = ((ServerLevel) level()).getEntity(entry.getKey());
-            if (!(entity instanceof Mob mob) || !mob.isAlive() || mob instanceof BaseVillainBossEntity) {
+            if (!(entity instanceof Mob mob) || !mob.isAlive()) {
                 continue;
             }
             if (tickCount - entry.getValue() >= ROOT_DURATION_TICKS) {

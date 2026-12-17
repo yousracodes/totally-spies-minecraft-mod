@@ -38,7 +38,7 @@ import java.util.List;
 import java.util.Optional;
 
 public final class WoohpHeadquartersBuilder {
-    public static final int CURRENT_HQ_VERSION = 4;
+    public static final int CURRENT_HQ_VERSION = 5;
     public static final BlockPos HQ_ORIGIN = new BlockPos(0, 64, 0);
     public static final int FLOOR_0_Y = 64;
     public static final int FLOOR_1_Y = 71;
@@ -363,10 +363,10 @@ public final class WoohpHeadquartersBuilder {
         BlockState lamp = ModBlocks.WOOHP_CEILING_LAMP.get().defaultBlockState();
         BlockState pedestal = ModBlocks.TROPHY_PEDESTAL.get().defaultBlockState();
         BlockState missionTerm = ModBlocks.MISSION_TERMINAL.get().defaultBlockState();
-        BlockState hackTerm = ModBlocks.HACKING_TERMINAL.get().defaultBlockState();
-        BlockState missionFloor = ModBlocks.MISSION_ROOM_BLOCK.get().defaultBlockState();
-        BlockState labFloor = ModBlocks.LABORATORY_BLOCK.get().defaultBlockState();
-        BlockState officeFloor = ModBlocks.JERRY_OFFICE_BLOCK.get().defaultBlockState();
+        BlockState hackTerm = Blocks.OBSERVER.defaultBlockState();
+        BlockState missionFloor = Blocks.QUARTZ_BLOCK.defaultBlockState();
+        BlockState labFloor = Blocks.IRON_BLOCK.defaultBlockState();
+        BlockState officeFloor = Blocks.PURPUR_BLOCK.defaultBlockState();
         BlockState purpleCarpet = Blocks.PURPLE_CARPET.defaultBlockState();
         BlockState magentaCarpet = Blocks.MAGENTA_CARPET.defaultBlockState();
         BlockState cyanCarpet = Blocks.CYAN_CARPET.defaultBlockState();
@@ -711,7 +711,7 @@ public final class WoohpHeadquartersBuilder {
             BlockState logo,
             BlockState tubeGlass
     ) {
-        BlockState trainingFloor = ModBlocks.TRAINING_ROOM_BLOCK.get().defaultBlockState();
+        BlockState trainingFloor = Blocks.SMOOTH_STONE.defaultBlockState();
         BlockState lamp = ModBlocks.WOOHP_CEILING_LAMP.get().defaultBlockState();
         BlockState labTable = ModBlocks.WOOHP_LAB_TABLE.get().defaultBlockState();
         BlockState holo = ModBlocks.WOOHP_HOLO_DISPLAY.get().defaultBlockState();
@@ -899,13 +899,13 @@ public final class WoohpHeadquartersBuilder {
         BlockState displayCase = ModBlocks.WOOHP_DISPLAY_CASE.get().defaultBlockState();
         BlockState pedestal = ModBlocks.TROPHY_PEDESTAL.get().defaultBlockState();
         BlockState workbench = ModBlocks.GADGET_WORKBENCH.get().defaultBlockState();
-        BlockState hackTerm = ModBlocks.HACKING_TERMINAL.get().defaultBlockState();
+        BlockState hackTerm = Blocks.OBSERVER.defaultBlockState();
         BlockState missionTerm = ModBlocks.MISSION_TERMINAL.get().defaultBlockState();
         BlockState wardrobe = ModBlocks.SUIT_WARDROBE.get().defaultBlockState();
-        BlockState missionFloor = ModBlocks.MISSION_ROOM_BLOCK.get().defaultBlockState();
-        BlockState labFloor = ModBlocks.LABORATORY_BLOCK.get().defaultBlockState();
-        BlockState officeFloor = ModBlocks.JERRY_OFFICE_BLOCK.get().defaultBlockState();
-        BlockState trainingFloor = ModBlocks.TRAINING_ROOM_BLOCK.get().defaultBlockState();
+        BlockState missionFloor = Blocks.QUARTZ_BLOCK.defaultBlockState();
+        BlockState labFloor = Blocks.IRON_BLOCK.defaultBlockState();
+        BlockState officeFloor = Blocks.PURPUR_BLOCK.defaultBlockState();
+        BlockState trainingFloor = Blocks.SMOOTH_STONE.defaultBlockState();
 
         // 1. Zoned Flooring for all 4 wings + Illuminated Cross-Corridors
         for (int dx = -HALF_SIZE + 1; dx <= HALF_SIZE - 1; dx++) {
@@ -1243,10 +1243,10 @@ public final class WoohpHeadquartersBuilder {
         BlockState displayCase = ModBlocks.WOOHP_DISPLAY_CASE.get().defaultBlockState();
         BlockState pedestal = ModBlocks.TROPHY_PEDESTAL.get().defaultBlockState();
         BlockState missionTerm = ModBlocks.MISSION_TERMINAL.get().defaultBlockState();
-        BlockState hackTerm = ModBlocks.HACKING_TERMINAL.get().defaultBlockState();
-        BlockState officeFloor = ModBlocks.JERRY_OFFICE_BLOCK.get().defaultBlockState();
-        BlockState missionFloor = ModBlocks.MISSION_ROOM_BLOCK.get().defaultBlockState();
-        BlockState secretFloor = ModBlocks.SECRET_BASE_BLOCK.get().defaultBlockState();
+        BlockState hackTerm = Blocks.OBSERVER.defaultBlockState();
+        BlockState officeFloor = Blocks.PURPUR_BLOCK.defaultBlockState();
+        BlockState missionFloor = Blocks.QUARTZ_BLOCK.defaultBlockState();
+        BlockState secretFloor = Blocks.DEEPSLATE_TILES.defaultBlockState();
         BlockState purpleCarpet = Blocks.PURPLE_CARPET.defaultBlockState();
         BlockState magentaCarpet = Blocks.MAGENTA_CARPET.defaultBlockState();
         BlockState bookshelf = Blocks.BOOKSHELF.defaultBlockState();
@@ -1547,9 +1547,9 @@ public final class WoohpHeadquartersBuilder {
         BlockState displayCase = ModBlocks.WOOHP_DISPLAY_CASE.get().defaultBlockState();
         BlockState pedestal = ModBlocks.TROPHY_PEDESTAL.get().defaultBlockState();
         BlockState missionTerm = ModBlocks.MISSION_TERMINAL.get().defaultBlockState();
-        BlockState hackTerm = ModBlocks.HACKING_TERMINAL.get().defaultBlockState();
+        BlockState hackTerm = Blocks.OBSERVER.defaultBlockState();
         BlockState wardrobe = ModBlocks.SUIT_WARDROBE.get().defaultBlockState();
-        BlockState secretFloor = ModBlocks.SECRET_BASE_BLOCK.get().defaultBlockState();
+        BlockState secretFloor = Blocks.DEEPSLATE_TILES.defaultBlockState();
         BlockState air = Blocks.AIR.defaultBlockState();
 
         // 1. Safety glass railing around main roof perimeter with glowing corner posts
@@ -2080,7 +2080,7 @@ public final class WoohpHeadquartersBuilder {
                 new ItemStack(ModItems.HOVERBOARD.get()),
                 new ItemStack(ModItems.X_RAY_GLASSES.get()),
                 new ItemStack(ModItems.GRAPPLING_HOOK.get()),
-                new ItemStack(ModItems.SPY_WATCH.get())
+                new ItemStack(ModItems.BINOCULARS.get())
         };
         int gadgetIdx = 0;
         for (int dy = 1; dy <= roofY + 4; dy++) {

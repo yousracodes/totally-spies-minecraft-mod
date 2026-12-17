@@ -22,7 +22,6 @@ import net.minecraftforge.registries.ForgeRegistries;
 @Mod.EventBusSubscriber(modid = TotallySpies.MOD_ID)
 public final class MissionEvents {
     private static final String TRAINING_TAG = "woohp_training_sim";
-    private static final String VILLAIN_MINION_ID = TotallySpies.MOD_ID + ":villain_minion";
 
     private MissionEvents() {
     }
@@ -47,9 +46,8 @@ public final class MissionEvents {
         String entityIdStr = killedEntityId.toString();
         boolean isHostile = victim instanceof Enemy;
         boolean hasTrainingTag = victim.getTags().contains(TRAINING_TAG);
-        boolean isMinionInWoohp = victim.level().dimension().equals(ModDimensions.WOOHP_LEVEL)
-                && VILLAIN_MINION_ID.equals(entityIdStr);
-        boolean isTrainingBot = hasTrainingTag || isMinionInWoohp;
+        boolean isHostileInWoohp = victim.level().dimension().equals(ModDimensions.WOOHP_LEVEL) && isHostile;
+        boolean isTrainingBot = hasTrainingTag || isHostileInWoohp;
 
         AgentDataHelper.get(player).ifPresent(agentData -> {
             if (hasTrainingTag) {

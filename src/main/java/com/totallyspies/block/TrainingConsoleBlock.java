@@ -1,7 +1,5 @@
 package com.totallyspies.block;
 
-import com.totallyspies.entity.VillainMinionEntity;
-import com.totallyspies.registry.ModEntities;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -12,7 +10,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -39,15 +39,15 @@ public class TrainingConsoleBlock extends Block {
         }
 
         AABB arenaBox = new AABB(pos).inflate(18.0D, 8.0D, 18.0D);
-        List<VillainMinionEntity> existing = serverLevel.getEntitiesOfClass(
-                VillainMinionEntity.class,
+        List<Zombie> existing = serverLevel.getEntitiesOfClass(
+                Zombie.class,
                 arenaBox,
                 entity -> entity.getTags().contains(TRAINING_TAG)
         );
 
         // Sneak-right-click clears active training bots
         if (serverPlayer.isShiftKeyDown()) {
-            for (VillainMinionEntity bot : existing) {
+            for (Zombie bot : existing) {
                 serverLevel.sendParticles(ParticleTypes.POOF, bot.getX(), bot.getY() + 1.0D, bot.getZ(), 8, 0.3D, 0.5D, 0.3D, 0.02D);
                 bot.discard();
             }
@@ -67,7 +67,7 @@ public class TrainingConsoleBlock extends Block {
         int[][] offsets = {{-4, -5}, {0, -7}, {4, -5}};
         for (int[] offset : offsets) {
             BlockPos spawnPos = pos.offset(offset[0], 0, offset[1]);
-            VillainMinionEntity bot = ModEntities.VILLAIN_MINION.get().spawn(serverLevel, spawnPos, MobSpawnType.COMMAND);
+            Zombie bot = EntityType.ZOMBIE.spawn(serverLevel, spawnPos, MobSpawnType.COMMAND);
             if (bot != null) {
                 bot.addTag(TRAINING_TAG);
                 bot.setCustomName(Component.literal("Holo-Bot Mk.I").withStyle(ChatFormatting.AQUA));
