@@ -57,6 +57,9 @@ public final class TotallySpiesCommands {
                         .then(Commands.literal("locate")
                                 .executes(context -> locateHeadquarters(context.getSource()))
                         )
+                        .then(Commands.literal("rebuild")
+                                .executes(context -> rebuildHeadquarters(context.getSource()))
+                        )
                 )
                 .then(Commands.literal("woohp")
                         .executes(context -> teleportWoohp(context.getSource()))
@@ -145,6 +148,17 @@ public final class TotallySpiesCommands {
 
         BlockPos pos = hqOpt.get();
         source.sendSuccess(() -> Component.literal("WOOHP Headquarters is in dimension totallyspies:woohp at " + formatPos(pos) + " (use /totallyspies woohp to beam there)."), false);
+        return 1;
+    }
+
+    private static int rebuildHeadquarters(CommandSourceStack source) {
+        Optional<BlockPos> hqOpt = WoohpLandmarkGenerator.forceRebuild(source.getServer());
+        if (hqOpt.isEmpty()) {
+            source.sendFailure(Component.literal("WOOHP Headquarters dimension is not loaded."));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal("Rebuilt WOOHP Headquarters in totallyspies:woohp to v"
+                + WoohpHeadquartersBuilder.CURRENT_HQ_VERSION + " at " + formatPos(hqOpt.get()) + "."), true);
         return 1;
     }
 

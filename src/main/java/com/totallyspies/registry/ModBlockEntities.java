@@ -5,6 +5,10 @@ import com.totallyspies.blockentity.ButterflyBarretteBombBlockEntity;
 import com.totallyspies.blockentity.CompowderBlockEntity;
 import com.totallyspies.blockentity.JetpackBackpackBlockEntity;
 import com.totallyspies.blockentity.TrackingDeviceBlockEntity;
+import com.totallyspies.blockentity.WoohpDisplayCaseBlockEntity;
+import com.totallyspies.blockentity.WoohpHoloGlobeBlockEntity;
+import com.totallyspies.blockentity.WoohpLaserEmitterBlockEntity;
+import com.totallyspies.blockentity.WoohpSecurityCameraBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -48,6 +52,42 @@ public final class ModBlockEntities {
                     () -> BlockEntityType.Builder.of(
                             ButterflyBarretteBombBlockEntity::new,
                             ModBlocks.BUTTERFLY_BARRETTE_BOMB.get()
+                    ).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<WoohpDisplayCaseBlockEntity>> WOOHP_DISPLAY_CASE =
+            BLOCK_ENTITIES.register(
+                    "woohp_display_case",
+                    () -> BlockEntityType.Builder.of(
+                            WoohpDisplayCaseBlockEntity::new,
+                            ModBlocks.WOOHP_DISPLAY_CASE.get()
+                    ).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<WoohpHoloGlobeBlockEntity>> WOOHP_HOLO_GLOBE =
+            BLOCK_ENTITIES.register(
+                    "woohp_holo_globe",
+                    () -> BlockEntityType.Builder.of(
+                            WoohpHoloGlobeBlockEntity::new,
+                            ModBlocks.WOOHP_HOLO_GLOBE.get()
+                    ).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<WoohpSecurityCameraBlockEntity>> WOOHP_SECURITY_CAMERA =
+            BLOCK_ENTITIES.register(
+                    "woohp_security_camera",
+                    () -> BlockEntityType.Builder.of(
+                            WoohpSecurityCameraBlockEntity::new,
+                            ModBlocks.WOOHP_SECURITY_CAMERA.get()
+                    ).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<WoohpLaserEmitterBlockEntity>> WOOHP_LASER_EMITTER =
+            BLOCK_ENTITIES.register(
+                    "woohp_laser_emitter",
+                    () -> BlockEntityType.Builder.of(
+                            WoohpLaserEmitterBlockEntity::new,
+                            ModBlocks.WOOHP_LASER_EMITTER.get()
                     ).build(null)
             );
 

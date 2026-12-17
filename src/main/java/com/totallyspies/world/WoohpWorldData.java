@@ -17,6 +17,7 @@ public class WoohpWorldData extends SavedData {
     private static final String DATA_NAME = TotallySpies.MOD_ID + "_woohp";
 
     private boolean generated;
+    private int hqVersion;
     private BlockPos headquartersPos = BlockPos.ZERO;
     private final Map<UUID, ReturnPoint> playerReturnPoints = new HashMap<>();
 
@@ -66,6 +67,7 @@ public class WoohpWorldData extends SavedData {
     public static WoohpWorldData load(CompoundTag tag) {
         WoohpWorldData data = new WoohpWorldData();
         data.generated = tag.getBoolean("Generated");
+        data.hqVersion = tag.getInt("HqVersion");
         data.headquartersPos = new BlockPos(tag.getInt("X"), tag.getInt("Y"), tag.getInt("Z"));
         if (tag.contains("PlayerReturnPoints", CompoundTag.TAG_COMPOUND)) {
             CompoundTag pointsTag = tag.getCompound("PlayerReturnPoints");
@@ -86,6 +88,7 @@ public class WoohpWorldData extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag) {
         tag.putBoolean("Generated", generated);
+        tag.putInt("HqVersion", hqVersion);
         tag.putInt("X", headquartersPos.getX());
         tag.putInt("Y", headquartersPos.getY());
         tag.putInt("Z", headquartersPos.getZ());
@@ -104,12 +107,21 @@ public class WoohpWorldData extends SavedData {
         return generated;
     }
 
+    public int getHqVersion() {
+        return hqVersion;
+    }
+
     public BlockPos getHeadquartersPos() {
         return headquartersPos;
     }
 
     public void markGenerated(BlockPos pos) {
+        markGenerated(pos, WoohpHeadquartersBuilder.CURRENT_HQ_VERSION);
+    }
+
+    public void markGenerated(BlockPos pos, int version) {
         this.generated = true;
+        this.hqVersion = version;
         this.headquartersPos = pos.immutable();
         setDirty();
     }

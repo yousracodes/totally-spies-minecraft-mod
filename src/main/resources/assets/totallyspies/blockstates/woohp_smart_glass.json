@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "frosted=false": {
+      "model": "totallyspies:block/woohp_smart_glass_clear"
+    },
+    "frosted=true": {
+      "model": "totallyspies:block/woohp_smart_glass_frosted"
+    }
+  }
+}

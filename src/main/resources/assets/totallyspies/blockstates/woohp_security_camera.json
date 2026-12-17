@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "totallyspies:block/woohp_security_camera"
+    },
+    "facing=east": {
+      "model": "totallyspies:block/woohp_security_camera",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "totallyspies:block/woohp_security_camera",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "totallyspies:block/woohp_security_camera",
+      "y": 270
+    }
+  }
+}

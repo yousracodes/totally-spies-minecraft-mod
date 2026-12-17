@@ -1,0 +1,74 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "trim": "totallyspies:block/woohp_trim",
+    "sign": "totallyspies:block/woohp_sign_lab",
+    "particle": "totallyspies:block/woohp_sign_lab"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        3,
+        14.8
+      ],
+      "to": [
+        15,
+        13,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#trim"
+        },
+        "south": {
+          "texture": "#trim"
+        },
+        "east": {
+          "texture": "#trim"
+        },
+        "west": {
+          "texture": "#trim"
+        },
+        "up": {
+          "texture": "#trim"
+        },
+        "down": {
+          "texture": "#trim"
+        }
+      }
+    },
+    {
+      "from": [
+        1.8,
+        3.8,
+        14.4
+      ],
+      "to": [
+        14.2,
+        12.2,
+        14.9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sign"
+        },
+        "south": {
+          "texture": "#sign"
+        },
+        "east": {
+          "texture": "#sign"
+        },
+        "west": {
+          "texture": "#sign"
+        },
+        "up": {
+          "texture": "#sign"
+        },
+        "down": {
+          "texture": "#sign"
+        }
+      }
+    }
+  ]
+}

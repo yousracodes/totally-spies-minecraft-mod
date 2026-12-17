@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "totallyspies:block/woohp_holo_display"
+    },
+    "facing=east": {
+      "model": "totallyspies:block/woohp_holo_display",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "totallyspies:block/woohp_holo_display",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "totallyspies:block/woohp_holo_display",
+      "y": 270
+    }
+  }
+}

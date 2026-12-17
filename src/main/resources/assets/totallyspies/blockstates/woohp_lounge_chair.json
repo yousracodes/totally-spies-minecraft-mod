@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "totallyspies:block/woohp_lounge_chair"
+    },
+    "facing=east": {
+      "model": "totallyspies:block/woohp_lounge_chair",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "totallyspies:block/woohp_lounge_chair",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "totallyspies:block/woohp_lounge_chair",
+      "y": 270
+    }
+  }
+}

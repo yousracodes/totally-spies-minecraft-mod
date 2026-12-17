@@ -87,4 +87,15 @@ public class WoohpTubePadBlock extends Block {
         WoohpTeleportService.executeTeleport(serverPlayer, false);
         return InteractionResult.CONSUME;
     }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
+        if (random.nextInt(10) == 0) {
+            level.addParticle(ParticleTypes.END_ROD,
+                    pos.getX() + 0.5D + (random.nextDouble() - 0.5D) * 0.55D,
+                    pos.getY() + 1.05D,
+                    pos.getZ() + 0.5D + (random.nextDouble() - 0.5D) * 0.55D,
+                    0.0D, 0.11D, 0.0D);
+        }
+    }
 }

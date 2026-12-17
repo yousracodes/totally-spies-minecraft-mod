@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,sign_type=0": {
+      "model": "totallyspies:block/woohp_wall_sign_0"
+    },
+    "facing=east,sign_type=0": {
+      "model": "totallyspies:block/woohp_wall_sign_0",
+      "y": 90
+    },
+    "facing=south,sign_type=0": {
+      "model": "totallyspies:block/woohp_wall_sign_0",
+      "y": 180
+    },
+    "facing=west,sign_type=0": {
+      "model": "totallyspies:block/woohp_wall_sign_0",
+      "y": 270
+    },
+    "facing=north,sign_type=1": {
+      "model": "totallyspies:block/woohp_wall_sign_1"
+    },
+    "facing=east,sign_type=1": {
+      "model": "totallyspies:block/woohp_wall_sign_1",
+      "y": 90
+    },
+    "facing=south,sign_type=1": {
+      "model": "totallyspies:block/woohp_wall_sign_1",
+      "y": 180
+    },
+    "facing=west,sign_type=1": {
+      "model": "totallyspies:block/woohp_wall_sign_1",
+      "y": 270
+    },
+    "facing=north,sign_type=2": {
+      "model": "totallyspies:block/woohp_wall_sign_2"
+    },
+    "facing=east,sign_type=2": {
+      "model": "totallyspies:block/woohp_wall_sign_2",
+      "y": 90
+    },
+    "facing=south,sign_type=2": {
+      "model": "totallyspies:block/woohp_wall_sign_2",
+      "y": 180
+    },
+    "facing=west,sign_type=2": {
+      "model": "totallyspies:block/woohp_wall_sign_2",
+      "y": 270
+    },
+    "facing=north,sign_type=3": {
+      "model": "totallyspies:block/woohp_wall_sign_3"
+    },
+    "facing=east,sign_type=3": {
+      "model": "totallyspies:block/woohp_wall_sign_3",
+      "y": 90
+    },
+    "facing=south,sign_type=3": {
+      "model": "totallyspies:block/woohp_wall_sign_3",
+      "y": 180
+    },
+    "facing=west,sign_type=3": {
+      "model": "totallyspies:block/woohp_wall_sign_3",
+      "y": 270
+    }
+  }
+}

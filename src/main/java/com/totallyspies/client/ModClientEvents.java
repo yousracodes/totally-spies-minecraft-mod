@@ -108,6 +108,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(ModEntities.IRON_FIST.get(), IronFistRenderer::new);
         event.registerEntityRenderer(ModEntities.SOAP_BUBBLE.get(), SoapBubbleRenderer::new);
         event.registerEntityRenderer(ModEntities.JERRY.get(), JerryRenderer::new);
+        event.registerEntityRenderer(ModEntities.WOOHP_STAFF.get(), WoohpStaffRenderer::new);
         event.registerEntityRenderer(ModEntities.VILLAIN_MINION.get(), VillainZombieRenderer::new);
         event.registerEntityRenderer(ModEntities.VELVET_VORTEX.get(), VillainZombieRenderer::new);
         event.registerEntityRenderer(ModEntities.DR_GLOSS.get(), VillainZombieRenderer::new);
@@ -118,6 +119,10 @@ public final class ModClientEvents {
         event.registerEntityRenderer(ModEntities.EJECTABEA_MARBLE.get(), EjectabeaMarbleRenderer::new);
         event.registerEntityRenderer(ModEntities.BANANA_CLIP_BOOMERANG.get(), BananaClipBoomerangRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.COMPOWDER.get(), CompowderBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.WOOHP_DISPLAY_CASE.get(), WoohpDisplayCaseRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.WOOHP_HOLO_GLOBE.get(), WoohpHoloGlobeRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.WOOHP_SECURITY_CAMERA.get(), WoohpSecurityCameraRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.WOOHP_LASER_EMITTER.get(), WoohpLaserEmitterRenderer::new);
     }
 
     @SubscribeEvent

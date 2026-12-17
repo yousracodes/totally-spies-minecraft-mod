@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,popped=true": {
+      "model": "totallyspies:block/woohp_holo_target_popped"
+    },
+    "facing=east,popped=true": {
+      "model": "totallyspies:block/woohp_holo_target_popped",
+      "y": 90
+    },
+    "facing=south,popped=true": {
+      "model": "totallyspies:block/woohp_holo_target_popped",
+      "y": 180
+    },
+    "facing=west,popped=true": {
+      "model": "totallyspies:block/woohp_holo_target_popped",
+      "y": 270
+    },
+    "facing=north,popped=false": {
+      "model": "totallyspies:block/woohp_holo_target_retracted"
+    },
+    "facing=east,popped=false": {
+      "model": "totallyspies:block/woohp_holo_target_retracted",
+      "y": 90
+    },
+    "facing=south,popped=false": {
+      "model": "totallyspies:block/woohp_holo_target_retracted",
+      "y": 180
+    },
+    "facing=west,popped=false": {
+      "model": "totallyspies:block/woohp_holo_target_retracted",
+      "y": 270
+    }
+  }
+}

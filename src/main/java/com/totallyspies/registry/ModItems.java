@@ -388,9 +388,144 @@ public final class ModItems {
             () -> new BlockItem(ModBlocks.TROPHY_PEDESTAL.get(), new Item.Properties())
     );
 
+    public static final RegistryObject<Item> WOOHP_LOUNGE_CHAIR = ITEMS.register(
+            "woohp_lounge_chair",
+            () -> new BlockItem(ModBlocks.WOOHP_LOUNGE_CHAIR.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_COFFEE_TABLE = ITEMS.register(
+            "woohp_coffee_table",
+            () -> new BlockItem(ModBlocks.WOOHP_COFFEE_TABLE.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_HOLO_DISPLAY = ITEMS.register(
+            "woohp_holo_display",
+            () -> new BlockItem(ModBlocks.WOOHP_HOLO_DISPLAY.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_PLANTER = ITEMS.register(
+            "woohp_planter",
+            () -> new BlockItem(ModBlocks.WOOHP_PLANTER.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_SECURITY_SCANNER = ITEMS.register(
+            "woohp_security_scanner",
+            () -> new BlockItem(ModBlocks.WOOHP_SECURITY_SCANNER.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_CEILING_LAMP = ITEMS.register(
+            "woohp_ceiling_lamp",
+            () -> new BlockItem(ModBlocks.WOOHP_CEILING_LAMP.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_SERVER_RACK = ITEMS.register(
+            "woohp_server_rack",
+            () -> new BlockItem(ModBlocks.WOOHP_SERVER_RACK.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_LAB_TABLE = ITEMS.register(
+            "woohp_lab_table",
+            () -> new BlockItem(ModBlocks.WOOHP_LAB_TABLE.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_DISPLAY_CASE = ITEMS.register(
+            "woohp_display_case",
+            () -> new BlockItem(ModBlocks.WOOHP_DISPLAY_CASE.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_RAILING = ITEMS.register(
+            "woohp_railing",
+            () -> new BlockItem(ModBlocks.WOOHP_RAILING.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_NEON_TRIM = ITEMS.register(
+            "woohp_neon_trim",
+            () -> new BlockItem(ModBlocks.WOOHP_NEON_TRIM.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_WALL_SIGN = ITEMS.register(
+            "woohp_wall_sign",
+            () -> new BlockItem(ModBlocks.WOOHP_WALL_SIGN.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_HALO_LIGHT = ITEMS.register(
+            "woohp_halo_light",
+            () -> new BlockItem(ModBlocks.WOOHP_HALO_LIGHT.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_WALL_SCREEN = ITEMS.register(
+            "woohp_wall_screen",
+            () -> new BlockItem(ModBlocks.WOOHP_WALL_SCREEN.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_TEA_SERVICE = ITEMS.register(
+            "woohp_tea_service",
+            () -> new BlockItem(ModBlocks.WOOHP_TEA_SERVICE.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_DOSSIER_PAD = ITEMS.register(
+            "woohp_dossier_pad",
+            () -> new BlockItem(ModBlocks.WOOHP_DOSSIER_PAD.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_MESSAGE_CHUTE = ITEMS.register(
+            "woohp_message_chute",
+            () -> new BlockItem(ModBlocks.WOOHP_MESSAGE_CHUTE.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_SMART_GLASS = ITEMS.register(
+            "woohp_smart_glass",
+            () -> new BlockItem(ModBlocks.WOOHP_SMART_GLASS.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_SLIDING_DOOR = ITEMS.register(
+            "woohp_sliding_door",
+            () -> new BlockItem(ModBlocks.WOOHP_SLIDING_DOOR.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_DROP_CHUTE = ITEMS.register(
+            "woohp_drop_chute",
+            () -> new BlockItem(ModBlocks.WOOHP_DROP_CHUTE.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> GLADIS_TERMINAL = ITEMS.register(
+            "gladis_terminal",
+            () -> new BlockItem(ModBlocks.GLADIS_TERMINAL.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_BEVERAGE_BAR = ITEMS.register(
+            "woohp_beverage_bar",
+            () -> new BlockItem(ModBlocks.WOOHP_BEVERAGE_BAR.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_HOLO_TARGET = ITEMS.register(
+            "woohp_holo_target",
+            () -> new BlockItem(ModBlocks.WOOHP_HOLO_TARGET.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_HOLO_GLOBE = ITEMS.register(
+            "woohp_holo_globe",
+            () -> new BlockItem(ModBlocks.WOOHP_HOLO_GLOBE.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_SECURITY_CAMERA = ITEMS.register(
+            "woohp_security_camera",
+            () -> new BlockItem(ModBlocks.WOOHP_SECURITY_CAMERA.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_LASER_EMITTER = ITEMS.register(
+            "woohp_laser_emitter",
+            () -> new BlockItem(ModBlocks.WOOHP_LASER_EMITTER.get(), new Item.Properties())
+    );
+
     public static final RegistryObject<Item> JERRY_SPAWN_EGG = ITEMS.register(
             "jerry_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.JERRY, 0x6B4A3A, 0xD9D9D9, new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_STAFF_SPAWN_EGG = ITEMS.register(
+            "woohp_staff_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.WOOHP_STAFF, 0x1C263A, 0x37D7F5, new Item.Properties())
     );
 
     public static final RegistryObject<Item> VILLAIN_MINION_SPAWN_EGG = ITEMS.register(

@@ -18,6 +18,7 @@ import com.totallyspies.entity.TitaniumWebFieldEntity;
 import com.totallyspies.entity.TitaniumWebProjectileEntity;
 import com.totallyspies.entity.VelvetVortexEntity;
 import com.totallyspies.entity.VillainMinionEntity;
+import com.totallyspies.entity.WoohpStaffEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -98,6 +99,14 @@ public final class ModEntities {
                     .sized(0.6F, 1.95F)
                     .clientTrackingRange(64)
                     .build("jerry")
+    );
+
+    public static final RegistryObject<EntityType<WoohpStaffEntity>> WOOHP_STAFF = ENTITY_TYPES.register(
+            "woohp_staff",
+            () -> EntityType.Builder.of(WoohpStaffEntity::new, MobCategory.CREATURE)
+                    .sized(0.6F, 1.95F)
+                    .clientTrackingRange(48)
+                    .build("woohp_staff")
     );
 
     public static final RegistryObject<EntityType<VillainMinionEntity>> VILLAIN_MINION = ENTITY_TYPES.register(

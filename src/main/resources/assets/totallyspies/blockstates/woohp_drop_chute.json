@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "totallyspies:block/woohp_drop_chute_closed"
+    },
+    "active=true": {
+      "model": "totallyspies:block/woohp_drop_chute_open"
+    }
+  }
+}

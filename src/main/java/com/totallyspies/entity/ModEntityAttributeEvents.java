@@ -14,6 +14,7 @@ public final class ModEntityAttributeEvents {
     @SubscribeEvent
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(ModEntities.JERRY.get(), JerryEntity.createAttributes().build());
+        event.put(ModEntities.WOOHP_STAFF.get(), WoohpStaffEntity.createAttributes().build());
         event.put(ModEntities.VILLAIN_MINION.get(), VillainMinionEntity.createAttributes().build());
         event.put(ModEntities.VELVET_VORTEX.get(), BaseVillainBossEntity.createBossAttributes().build());
         event.put(ModEntities.DR_GLOSS.get(), BaseVillainBossEntity.createBossAttributes().build());
