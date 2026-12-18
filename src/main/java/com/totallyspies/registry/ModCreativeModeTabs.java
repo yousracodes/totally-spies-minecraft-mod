@@ -57,6 +57,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.BUTTERFLY_BARRETTE_BOMB.get());
                         output.accept(ModItems.BANANA_CLIP_BOOMERANG.get());
                         output.accept(ModItems.ALL_WEATHER_UMBRELLA.get());
+                        output.accept(ModItems.DYNAMITE_EXPLODING_DIAMOND_EARRINGS.get());
                     })
                     .build()
     );

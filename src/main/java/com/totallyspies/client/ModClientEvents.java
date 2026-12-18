@@ -85,6 +85,7 @@ public final class ModClientEvents {
         event.registerLayerDefinition(GrapplingHookRenderer.LAYER_LOCATION, GrapplingHookRenderer::createBodyLayer);
         event.registerLayerDefinition(EjectabeaMarbleRenderer.LAYER_LOCATION, EjectabeaMarbleRenderer::createBodyLayer);
         event.registerLayerDefinition(ReversePolarisingHairclipModel.LAYER_LOCATION, ReversePolarisingHairclipModel::createLayer);
+        event.registerLayerDefinition(DynamiteExplodingDiamondEarringsModel.LAYER_LOCATION, DynamiteExplodingDiamondEarringsModel::createLayer);
         event.registerLayerDefinition(UpwatiModel.LAYER_LOCATION, UpwatiModel::createLayer);
         event.registerLayerDefinition(SecondSkinModel.WIDE_LAYER, () -> SecondSkinModel.createLayer(false));
         event.registerLayerDefinition(SecondSkinModel.SLIM_LAYER, () -> SecondSkinModel.createLayer(true));
@@ -116,6 +117,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(ModEntities.HOLOGRAM_CLONE.get(), HologramCloneRenderer::new);
         event.registerEntityRenderer(ModEntities.EJECTABEA_MARBLE.get(), EjectabeaMarbleRenderer::new);
         event.registerEntityRenderer(ModEntities.BANANA_CLIP_BOOMERANG.get(), BananaClipBoomerangRenderer::new);
+        event.registerEntityRenderer(ModEntities.DYNAMITE_EXPLODING_DIAMOND_EARRING.get(), DynamiteExplodingDiamondEarringRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.COMPOWDER.get(), CompowderBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WOOHP_DISPLAY_CASE.get(), WoohpDisplayCaseRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WOOHP_HOLO_GLOBE.get(), WoohpHoloGlobeRenderer::new);
@@ -145,6 +147,7 @@ public final class ModClientEvents {
             renderer.addLayer(new ReversePolarisingHairclipRenderLayer(renderer));
             renderer.addLayer(new ButterflyBarretteBombRenderLayer(renderer));
             renderer.addLayer(new BananaClipBoomerangRenderLayer(renderer));
+            renderer.addLayer(new DynamiteExplodingDiamondEarringsRenderLayer(renderer));
             renderer.addLayer(new UpwatiRenderLayer(renderer));
             renderer.addLayer(new SecondSkinRenderLayer(renderer));
             renderer.addLayer(new JetpackRenderLayer(renderer));

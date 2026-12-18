@@ -2,6 +2,7 @@ package com.totallyspies.registry;
 
 import com.totallyspies.TotallySpies;
 import com.totallyspies.entity.BananaClipBoomerangEntity;
+import com.totallyspies.entity.DynamiteExplodingDiamondEarringEntity;
 import com.totallyspies.entity.EjectabeaMarbleEntity;
 import com.totallyspies.entity.GrapplingHookEntity;
 import com.totallyspies.entity.HologramCloneEntity;
@@ -139,6 +140,15 @@ public final class ModEntities {
                     .clientTrackingRange(64)
                     .updateInterval(1)
                     .build("banana_clip_boomerang")
+    );
+
+    public static final RegistryObject<EntityType<DynamiteExplodingDiamondEarringEntity>> DYNAMITE_EXPLODING_DIAMOND_EARRING = ENTITY_TYPES.register(
+            "dynamite_exploding_diamond_earring",
+            () -> EntityType.Builder.<DynamiteExplodingDiamondEarringEntity>of(DynamiteExplodingDiamondEarringEntity::new, MobCategory.MISC)
+                    .sized(0.32F, 0.32F)
+                    .clientTrackingRange(64)
+                    .updateInterval(1)
+                    .build("dynamite_exploding_diamond_earring")
     );
 
     private ModEntities() {

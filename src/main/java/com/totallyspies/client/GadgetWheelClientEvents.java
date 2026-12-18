@@ -5,6 +5,7 @@ import com.totallyspies.TotallySpies;
 import com.totallyspies.gui.CompowderScreen;
 import com.totallyspies.item.BananaClipBoomerangItem;
 import com.totallyspies.item.CatFightGloveItem;
+import com.totallyspies.item.DynamiteExplodingDiamondEarringsItem;
 import com.totallyspies.item.EjectabeaBraceletItem;
 import com.totallyspies.item.TitaniumSpiderWebItem;
 import com.totallyspies.item.GrapplingHookItem;
@@ -69,6 +70,7 @@ public final class GadgetWheelClientEvents {
         JETPACK_BACKPACK,
         CAT_FIGHT_GLOVE,
         BANANA_CLIP_BOOMERANG,
+        DYNAMITE_EXPLODING_DIAMOND_EARRINGS,
         COMPOWDER
     }
 
@@ -256,6 +258,21 @@ public final class GadgetWheelClientEvents {
             ));
         }
 
+        if (DynamiteExplodingDiamondEarringsItem.hasEarringsAvailable(player)) {
+            ItemStack icon = DynamiteExplodingDiamondEarringsItem.getWornStack(player);
+            if (icon.isEmpty()) {
+                icon = new ItemStack(ModItems.DYNAMITE_EXPLODING_DIAMOND_EARRINGS.get());
+            }
+            entries.add(new WheelEntry(
+                    GadgetId.DYNAMITE_EXPLODING_DIAMOND_EARRINGS,
+                    icon,
+                    ModItems.DYNAMITE_EXPLODING_DIAMOND_EARRINGS.get(),
+                    Component.translatable("gui.totallyspies.gadget_wheel.dynamite_exploding_diamond_earrings"),
+                    Component.translatable("gui.totallyspies.gadget_wheel.action.throw_earring"),
+                    0x4CE4FF
+            ));
+        }
+
         if (WoohpTeleportService.hasCompowder(player)) {
             entries.add(new WheelEntry(
                     GadgetId.COMPOWDER,
@@ -307,6 +324,8 @@ public final class GadgetWheelClientEvents {
                     new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.CAT_FIGHT_GLOVE));
             case BANANA_CLIP_BOOMERANG -> ModNetworking.CHANNEL.sendToServer(
                     new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.BANANA_CLIP_BOOMERANG));
+            case DYNAMITE_EXPLODING_DIAMOND_EARRINGS -> ModNetworking.CHANNEL.sendToServer(
+                    new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.DYNAMITE_EXPLODING_DIAMOND_EARRINGS));
             case COMPOWDER -> {
                 if (mc.level != null) {
                     mc.level.playLocalSound(player.getX(), player.getY(), player.getZ(),

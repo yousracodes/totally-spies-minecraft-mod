@@ -10,6 +10,7 @@ import com.totallyspies.item.CompowderItem;
 import com.totallyspies.item.CashmereDeflectorShieldItem;
 import com.totallyspies.item.CatFightGloveItem;
 import com.totallyspies.item.DrillHeelBootsItem;
+import com.totallyspies.item.DynamiteExplodingDiamondEarringsItem;
 import com.totallyspies.item.EjectabeaBraceletItem;
 import com.totallyspies.item.FlashlightRingItem;
 import com.totallyspies.item.FreezeSprayItem;
@@ -229,6 +230,11 @@ public final class ModItems {
     public static final RegistryObject<Item> ALL_WEATHER_UMBRELLA = ITEMS.register(
             "all_weather_umbrella",
             () -> new AllWeatherUmbrellaItem(new Item.Properties().stacksTo(1).durability(AllWeatherUmbrellaItem.MAX_DURABILITY))
+    );
+
+    public static final RegistryObject<Item> DYNAMITE_EXPLODING_DIAMOND_EARRINGS = ITEMS.register(
+            "dynamite_exploding_diamond_earrings",
+            () -> new DynamiteExplodingDiamondEarringsItem(new Item.Properties().stacksTo(16))
     );
 
     public static final RegistryObject<Item> METALLIC_COBWEB = ITEMS.register(

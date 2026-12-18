@@ -9,6 +9,11 @@
       "type": "minecraft:single",
       "resource": "totallyspies:entity/compowder_3d",
       "sprite": "totallyspies:entity/compowder_3d"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "totallyspies:slot/empty_ear_slot",
+      "sprite": "totallyspies:slot/empty_ear_slot"
     }
   ]
 }
