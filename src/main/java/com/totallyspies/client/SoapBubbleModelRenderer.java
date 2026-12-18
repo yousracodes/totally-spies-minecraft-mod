@@ -8,20 +8,58 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelManager;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraftforge.client.model.data.ModelData;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Renders the baked Forge OBJ pink soap bubble balloon model centered at the current PoseStack origin.
+ * Flattened BakedQuad[] arrays are cached per model reload so rendering emits quads directly
+ * with zero per-frame allocations or ModelBlockRenderer overhead.
  */
 public final class SoapBubbleModelRenderer {
     public static final ResourceLocation BUBBLE_MODEL_LOCATION =
             new ResourceLocation(TotallySpies.MOD_ID, "entity/soap_bubble");
 
+    private static final BakedQuad[] EMPTY = new BakedQuad[0];
+    private static final Direction[] DIRECTIONS = Direction.values();
+    private static boolean resolved;
+    private static BakedQuad[] cachedQuads = EMPTY;
+
     private SoapBubbleModelRenderer() {
+    }
+
+    public static void invalidateCache() {
+        resolved = false;
+        cachedQuads = EMPTY;
+    }
+
+    private static BakedQuad[] getQuads(ModelManager manager) {
+        if (resolved) {
+            return cachedQuads;
+        }
+        BakedModel model = manager.getModel(BUBBLE_MODEL_LOCATION);
+        if (model == manager.getMissingModel()) {
+            return EMPTY;
+        }
+        RandomSource random = RandomSource.create(42L);
+        List<BakedQuad> all = new ArrayList<>();
+        for (Direction dir : DIRECTIONS) {
+            all.addAll(model.getQuads(null, dir, random, ModelData.EMPTY, RenderType.translucent()));
+        }
+        all.addAll(model.getQuads(null, null, random, ModelData.EMPTY, RenderType.translucent()));
+        cachedQuads = all.toArray(BakedQuad[]::new);
+        resolved = true;
+        return cachedQuads;
     }
 
     public static void renderBubble(
@@ -37,8 +75,8 @@ public final class SoapBubbleModelRenderer {
         }
 
         Minecraft minecraft = Minecraft.getInstance();
-        BakedModel model = minecraft.getModelManager().getModel(BUBBLE_MODEL_LOCATION);
-        if (model == minecraft.getModelManager().getMissingModel()) {
+        BakedQuad[] quads = getQuads(minecraft.getModelManager());
+        if (quads.length == 0) {
             return;
         }
 
@@ -57,19 +95,10 @@ public final class SoapBubbleModelRenderer {
         poseStack.translate(-0.5D, -0.5D, -0.5D);
 
         VertexConsumer consumer = buffer.getBuffer(Sheets.translucentCullBlockSheet());
-        minecraft.getBlockRenderer().getModelRenderer().renderModel(
-                poseStack.last(),
-                consumer,
-                null,
-                model,
-                1.0F,
-                1.0F,
-                1.0F,
-                packedLight,
-                OverlayTexture.NO_OVERLAY,
-                ModelData.EMPTY,
-                RenderType.translucent()
-        );
+        PoseStack.Pose poseEntry = poseStack.last();
+        for (int i = 0, len = quads.length; i < len; i++) {
+            consumer.putBulkData(poseEntry, quads[i], 1.0F, 1.0F, 1.0F, packedLight, OverlayTexture.NO_OVERLAY);
+        }
         poseStack.popPose();
     }
 }

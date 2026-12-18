@@ -86,6 +86,9 @@ public final class GadgetWheelClientEvents {
     private static GadgetId selectedGadget;
     private static int selectBannerTicks;
     private static boolean holdingGrappleAim;
+    @Nullable
+    private static WheelEntry cachedActiveEntry;
+    private static int activeEntryRefreshCooldown;
 
     private GadgetWheelClientEvents() {
     }
@@ -113,6 +116,8 @@ public final class GadgetWheelClientEvents {
 
     public static void selectGadget(Minecraft mc, WheelEntry entry) {
         selectedGadget = entry.id();
+        cachedActiveEntry = entry;
+        activeEntryRefreshCooldown = 5;
         selectBannerTicks = 45;
         if (mc.player != null && mc.level != null) {
             mc.level.playLocalSound(mc.player.getX(), mc.player.getY(), mc.player.getZ(),
@@ -325,7 +330,17 @@ public final class GadgetWheelClientEvents {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) {
             holdingGrappleAim = false;
+            cachedActiveEntry = null;
+            activeEntryRefreshCooldown = 0;
             return;
+        }
+
+        // Cache active wheel entry every 5 ticks so per-frame HUD never scans inventory/Curios or allocates Components
+        if (activeEntryRefreshCooldown <= 0) {
+            cachedActiveEntry = resolveActiveEntry(mc.player);
+            activeEntryRefreshCooldown = 5;
+        } else {
+            activeEntryRefreshCooldown--;
         }
 
         // If the player is holding C to aim the Grappling Hook Belt, launch when they release C
@@ -351,6 +366,8 @@ public final class GadgetWheelClientEvents {
         }
         while (KEY_USE_ACTIVE_GADGET.consumeClick()) {
             WheelEntry active = resolveActiveEntry(mc.player);
+            cachedActiveEntry = active;
+            activeEntryRefreshCooldown = 5;
             if (active != null) {
                 selectedGadget = active.id();
                 if (active.id() == GadgetId.GRAPPLING_HOOK) {
@@ -374,7 +391,7 @@ public final class GadgetWheelClientEvents {
         if (player == null || mc.level == null || mc.options.hideGui || player.isSpectator()) {
             return;
         }
-        WheelEntry active = resolveActiveEntry(player);
+        WheelEntry active = cachedActiveEntry;
         if (active == null) {
             return;
         }

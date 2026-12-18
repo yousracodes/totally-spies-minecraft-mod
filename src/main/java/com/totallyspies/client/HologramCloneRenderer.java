@@ -143,7 +143,7 @@ public final class HologramCloneRenderer extends EntityRenderer<HologramCloneEnt
                 og = Mth.lerp(0.45F, g, accent.green());
                 ob = Mth.lerp(0.45F, b, accent.blue());
             }
-            renderOutfitModelCopy(SpyOutfitModel.getOuter(useSlim), cloneModel, outerwear.getTexture(),
+            renderOutfitModelCopy(SpyOutfitModel.getForOuterwear(outerwear, useSlim), cloneModel, outerwear.getTexture(),
                     poseStack, buffer, or, og, ob, alpha);
         }
     }

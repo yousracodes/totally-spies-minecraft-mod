@@ -59,9 +59,28 @@ public final class FlashlightRingEvents {
         }
 
         ServerLevel level = player.serverLevel();
-        BlockPos targetPos = findLightPosition(level, player);
         TrackedLight current = TRACKED_LIGHTS.get(playerId);
 
+        // Keep existing light block until the player moves at least 2 blocks away (or switches dimension)
+        // to avoid triggering two chunk light/mesh rebuilds on every single block boundary crossed.
+        if (current != null && current.dimension().equals(level.dimension())) {
+            double dx = player.getX() - (current.pos().getX() + 0.5D);
+            double dy = player.getEyeY() - (current.pos().getY() + 0.5D);
+            double dz = player.getZ() - (current.pos().getZ() + 0.5D);
+            if (dx * dx + dy * dy + dz * dz < 4.0D) {
+                if ((player.tickCount & 3) == 0) {
+                    BlockState existing = level.getBlockState(current.pos());
+                    if (!existing.is(ModBlocks.FLASHLIGHT_LIGHT.get())) {
+                        placeLight(level, current.pos());
+                    } else if (player.tickCount % 20 == 0) {
+                        level.scheduleTick(current.pos(), ModBlocks.FLASHLIGHT_LIGHT.get(), FlashlightLightBlock.CLEANUP_CHECK_TICKS);
+                    }
+                }
+                return;
+            }
+        }
+
+        BlockPos targetPos = findLightPosition(level, player);
         if (targetPos == null) {
             clearPlayerLight(player.server, playerId);
             return;
@@ -169,7 +188,7 @@ public final class FlashlightRingEvents {
         BlockState lightState = ModBlocks.FLASHLIGHT_LIGHT.get()
                 .defaultBlockState()
                 .setValue(FlashlightLightBlock.WATERLOGGED, waterlogged);
-        if (level.setBlock(pos, lightState, Block.UPDATE_ALL)) {
+        if (level.setBlock(pos, lightState, Block.UPDATE_CLIENTS)) {
             level.scheduleTick(pos, ModBlocks.FLASHLIGHT_LIGHT.get(), FlashlightLightBlock.CLEANUP_CHECK_TICKS);
             return true;
         }

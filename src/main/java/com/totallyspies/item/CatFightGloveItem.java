@@ -38,14 +38,14 @@ public final class CatFightGloveItem extends ArmorItem {
                     .put(Attributes.ATTACK_DAMAGE, new AttributeModifier(
                             HAND_DAMAGE_ID, "Cat Fight claw damage", 5.0D, AttributeModifier.Operation.ADDITION))
                     .put(Attributes.ATTACK_SPEED, new AttributeModifier(
-                            HAND_SPEED_ID, "Cat Fight rapid attack", 2.0D, AttributeModifier.Operation.ADDITION))
+                            HAND_SPEED_ID, "Cat Fight rapid attack", 4.0D, AttributeModifier.Operation.ADDITION))
                     .build();
     private static final Multimap<Attribute, AttributeModifier> EXTENDED_WORN_ATTRIBUTES =
             ImmutableMultimap.<Attribute, AttributeModifier>builder()
                     .put(Attributes.ATTACK_DAMAGE, new AttributeModifier(
                             WORN_DAMAGE_ID, "Worn Cat Fight claw damage", 5.0D, AttributeModifier.Operation.ADDITION))
                     .put(Attributes.ATTACK_SPEED, new AttributeModifier(
-                            WORN_SPEED_ID, "Worn Cat Fight rapid attack", 2.0D, AttributeModifier.Operation.ADDITION))
+                            WORN_SPEED_ID, "Worn Cat Fight rapid attack", 4.0D, AttributeModifier.Operation.ADDITION))
                     .build();
 
     public CatFightGloveItem(Properties properties) {

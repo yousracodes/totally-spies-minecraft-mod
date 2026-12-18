@@ -41,6 +41,7 @@ public class AgentData {
     private boolean alertsMuted;
     private boolean pendingJerryCall;
     private boolean spyAgentEnabled = true;
+    private boolean firstWoohpCompleted;
     private long lastSurpriseWoohpTick;
     private String returnDimension = "";
     private BlockPos returnPos;
@@ -233,6 +234,14 @@ public class AgentData {
         this.spyAgentEnabled = spyAgentEnabled;
     }
 
+    public boolean isFirstWoohpCompleted() {
+        return firstWoohpCompleted;
+    }
+
+    public void setFirstWoohpCompleted(boolean firstWoohpCompleted) {
+        this.firstWoohpCompleted = firstWoohpCompleted;
+    }
+
     public long getLastSurpriseWoohpTick() {
         return lastSurpriseWoohpTick;
     }
@@ -300,6 +309,7 @@ public class AgentData {
         alertsMuted = other.alertsMuted;
         pendingJerryCall = other.pendingJerryCall;
         spyAgentEnabled = other.spyAgentEnabled;
+        firstWoohpCompleted = other.firstWoohpCompleted;
         lastSurpriseWoohpTick = other.lastSurpriseWoohpTick;
         returnDimension = other.returnDimension;
         returnPos = other.returnPos == null ? null : other.returnPos.immutable();
@@ -343,6 +353,7 @@ public class AgentData {
         tag.putBoolean("AlertsMuted", alertsMuted);
         tag.putBoolean("PendingJerryCall", pendingJerryCall);
         tag.putBoolean("SpyAgentEnabled", spyAgentEnabled);
+        tag.putBoolean("FirstWoohpCompleted", firstWoohpCompleted);
         tag.putLong("LastSurpriseWoohpTick", lastSurpriseWoohpTick);
         tag.putLong("WoohpTeleportCooldownUntil", woohpTeleportCooldownUntil);
         if (hasReturnPoint()) {
@@ -407,6 +418,7 @@ public class AgentData {
         alertsMuted = tag.getBoolean("AlertsMuted");
         pendingJerryCall = tag.getBoolean("PendingJerryCall");
         spyAgentEnabled = !tag.contains("SpyAgentEnabled") || tag.getBoolean("SpyAgentEnabled");
+        firstWoohpCompleted = tag.getBoolean("FirstWoohpCompleted");
         lastSurpriseWoohpTick = tag.getLong("LastSurpriseWoohpTick");
         woohpTeleportCooldownUntil = tag.getLong("WoohpTeleportCooldownUntil");
         if (tag.contains("ReturnDimension", Tag.TAG_STRING) && tag.contains("ReturnPosX", Tag.TAG_INT)) {

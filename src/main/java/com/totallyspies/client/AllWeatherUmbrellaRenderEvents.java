@@ -310,6 +310,11 @@ public final class AllWeatherUmbrellaRenderEvents {
         BufferBuilder buffer = tesselator.getBuilder();
         buffer.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
 
+        float[] c00 = new float[4];
+        float[] c01 = new float[4];
+        float[] c10 = new float[4];
+        float[] c11 = new float[4];
+
         for (int lat = 0; lat < LAT_RINGS; lat++) {
             float v0 = lat / (float) LAT_RINGS;
             float v1 = (lat + 1) / (float) LAT_RINGS;
@@ -337,10 +342,10 @@ public final class AllWeatherUmbrellaRenderEvents {
                 float nx10 = Mth.sin(t10) * Mth.cos(phi0), ny10 = Mth.cos(t10), nz10 = Mth.sin(t10) * Mth.sin(phi0);
                 float nx11 = Mth.sin(t11) * Mth.cos(phi1), ny11 = Mth.cos(t11), nz11 = Mth.sin(t11) * Mth.sin(phi1);
 
-                float[] c00 = shadeShellVertex(nx00, ny00, nz00, t00, camDir, time, baseAlpha, rimBoost, false, flicker);
-                float[] c01 = shadeShellVertex(nx01, ny01, nz01, t01, camDir, time, baseAlpha, rimBoost, false, flicker);
-                float[] c10 = shadeShellVertex(nx10, ny10, nz10, t10, camDir, time, baseAlpha, rimBoost, isBottomRim, flicker);
-                float[] c11 = shadeShellVertex(nx11, ny11, nz11, t11, camDir, time, baseAlpha, rimBoost, isBottomRim, flicker);
+                shadeShellVertex(nx00, ny00, nz00, t00, camDir, time, baseAlpha, rimBoost, false, flicker, c00);
+                shadeShellVertex(nx01, ny01, nz01, t01, camDir, time, baseAlpha, rimBoost, false, flicker, c01);
+                shadeShellVertex(nx10, ny10, nz10, t10, camDir, time, baseAlpha, rimBoost, isBottomRim, flicker, c10);
+                shadeShellVertex(nx11, ny11, nz11, t11, camDir, time, baseAlpha, rimBoost, isBottomRim, flicker, c11);
 
                 addQuadAsTriangles(buffer, matrix,
                         nx00 * radius, ny00 * radius, nz00 * radius, c00[0], c00[1], c00[2], c00[3],
@@ -352,9 +357,9 @@ public final class AllWeatherUmbrellaRenderEvents {
         tesselator.end();
     }
 
-    private static float[] shadeShellVertex(float nx, float ny, float nz, float theta, Vec3 camDir,
-                                            float time, float baseAlpha, float rimBoost,
-                                            boolean brightEdge, float flicker) {
+    private static void shadeShellVertex(float nx, float ny, float nz, float theta, Vec3 camDir,
+                                         float time, float baseAlpha, float rimBoost,
+                                         boolean brightEdge, float flicker, float[] out) {
         float ndotv = Math.abs((float) (nx * camDir.x + ny * camDir.y + nz * camDir.z));
         float fresnel = (1.0F - ndotv) * (1.0F - ndotv);
         float shimmer = 0.5F + 0.5F * Mth.sin(theta * 5.0F - time * 3.4F);
@@ -369,7 +374,10 @@ public final class AllWeatherUmbrellaRenderEvents {
             b = 0.96F;
             a = Math.min(0.75F, a + 0.32F);
         }
-        return new float[]{r, Mth.clamp(g, 0.0F, 1.0F), Mth.clamp(b, 0.0F, 1.0F), Mth.clamp(a, 0.0F, 0.85F)};
+        out[0] = r;
+        out[1] = Mth.clamp(g, 0.0F, 1.0F);
+        out[2] = Mth.clamp(b, 0.0F, 1.0F);
+        out[3] = Mth.clamp(a, 0.0F, 0.85F);
     }
 
     private static float scallopedWave(float phi, float time) {

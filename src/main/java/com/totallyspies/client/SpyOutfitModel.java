@@ -3,6 +3,7 @@ package com.totallyspies.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.totallyspies.TotallySpies;
+import com.totallyspies.spy.OutfitOuterwear;
 import com.totallyspies.spy.SpySuit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -46,6 +47,10 @@ public final class SpyOutfitModel extends HumanoidModel<AbstractClientPlayer> {
             new ModelLayerLocation(new ResourceLocation(TotallySpies.MOD_ID, "spy_outfit_outer"), "main");
     public static final ModelLayerLocation OUTER_SLIM =
             new ModelLayerLocation(new ResourceLocation(TotallySpies.MOD_ID, "spy_outfit_outer_slim"), "main");
+    public static final ModelLayerLocation OUTER_FULL_SLIM =
+            new ModelLayerLocation(new ResourceLocation(TotallySpies.MOD_ID, "spy_outfit_outer_full_slim"), "main");
+    public static final ModelLayerLocation OUTER_FULL_SLIM_WIDE_FIT =
+            new ModelLayerLocation(new ResourceLocation(TotallySpies.MOD_ID, "spy_outfit_outer_full_slim_wide_fit"), "main");
     public static final ModelLayerLocation HEAD_LAYER =
             new ModelLayerLocation(new ResourceLocation(TotallySpies.MOD_ID, "spy_outfit_head"), "main");
     public static final ModelLayerLocation HEAD_WITH_HAT_LAYER =
@@ -59,6 +64,8 @@ public final class SpyOutfitModel extends HumanoidModel<AbstractClientPlayer> {
     private static SpyOutfitModel fullSlimWideFit;
     private static SpyOutfitModel outerWide;
     private static SpyOutfitModel outerSlim;
+    private static SpyOutfitModel outerFullSlim;
+    private static SpyOutfitModel outerFullSlimWideFit;
     private static SpyOutfitModel headModel;
     private static SpyOutfitModel headWithHatModel;
 
@@ -108,6 +115,13 @@ public final class SpyOutfitModel extends HumanoidModel<AbstractClientPlayer> {
         return fullSlimWideFit;
     }
 
+    public static SpyOutfitModel getForOuterwear(OutfitOuterwear outerwear, boolean playerUsesSlim) {
+        if (outerwear != null && outerwear.hasSecondLayer() && outerwear.isSlimAuthored()) {
+            return playerUsesSlim ? getOuterFullSlim() : getOuterFullSlimWideFit();
+        }
+        return getOuter(playerUsesSlim);
+    }
+
     public static SpyOutfitModel getOuter(boolean useSlim) {
         if (useSlim) {
             if (outerSlim == null) {
@@ -119,6 +133,20 @@ public final class SpyOutfitModel extends HumanoidModel<AbstractClientPlayer> {
             outerWide = new SpyOutfitModel(Minecraft.getInstance().getEntityModels().bakeLayer(OUTER_WIDE), false);
         }
         return outerWide;
+    }
+
+    public static SpyOutfitModel getOuterFullSlim() {
+        if (outerFullSlim == null) {
+            outerFullSlim = new SpyOutfitModel(Minecraft.getInstance().getEntityModels().bakeLayer(OUTER_FULL_SLIM), false);
+        }
+        return outerFullSlim;
+    }
+
+    public static SpyOutfitModel getOuterFullSlimWideFit() {
+        if (outerFullSlimWideFit == null) {
+            outerFullSlimWideFit = new SpyOutfitModel(Minecraft.getInstance().getEntityModels().bakeLayer(OUTER_FULL_SLIM_WIDE_FIT), true);
+        }
+        return outerFullSlimWideFit;
     }
 
     public static SpyOutfitModel getHeadModel() {
@@ -186,8 +214,12 @@ public final class SpyOutfitModel extends HumanoidModel<AbstractClientPlayer> {
      * are neatly scaled horizontally to wrap a 4px wide (Steve) player arm without UV shift.
      */
     public static LayerDefinition createFullSlimOutfitLayer(boolean fitWideArm) {
-        CubeDeformation inner = new CubeDeformation(0.08F);
-        CubeDeformation outer = new CubeDeformation(0.33F);
+        return createFullSlimOutfitLayer(fitWideArm, 0.08F, 0.33F);
+    }
+
+    public static LayerDefinition createFullSlimOutfitLayer(boolean fitWideArm, float innerInflation, float outerInflation) {
+        CubeDeformation inner = new CubeDeformation(innerInflation);
+        CubeDeformation outer = new CubeDeformation(outerInflation);
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 

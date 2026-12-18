@@ -46,8 +46,6 @@ public final class WoohpLandmarkGenerator {
         data.markGenerated(WoohpHeadquartersBuilder.HQ_ORIGIN, WoohpHeadquartersBuilder.CURRENT_HQ_VERSION);
         if (wasGenerated) {
             TotallySpies.LOGGER.info("Upgraded existing WOOHP Headquarters to version {}", WoohpHeadquartersBuilder.CURRENT_HQ_VERSION);
-        } else {
-            WoohpIntroEvents.giveLetterToOnlinePlayers(server, WoohpHeadquartersBuilder.HQ_ORIGIN);
         }
         return Optional.of(WoohpHeadquartersBuilder.HQ_ORIGIN);
     }

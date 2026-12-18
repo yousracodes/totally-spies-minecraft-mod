@@ -59,25 +59,29 @@ public final class IronFistModel extends HumanoidModel<LivingEntity> {
     public static LayerDefinition createLayer(boolean slim) {
         MeshDefinition mesh = HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F);
         PartDefinition root = mesh.getRoot();
-        PartDefinition arm = root.getChild("right_arm");
         float width = slim ? 3.0F : 4.0F;
+        float minX = slim ? -2.0F : -3.0F;
+        float pivotY = slim ? 2.5F : 2.0F;
+
+        PartDefinition arm = root.addOrReplaceChild(
+                "right_arm", CubeListBuilder.create(), PartPose.offset(-5.0F, pivotY, 0.0F));
 
         // UVs sample verified opaque cuff, pink gauntlet, silver trim, and red stud regions in iron_fist.png.
         arm.addOrReplaceChild("cuff", CubeListBuilder.create()
                 .texOffs(64, 208)
-                .addBox(-width / 2.0F - 0.5F, 4.4F, -2.5F,
+                .addBox(minX - 0.5F, 4.4F, -2.5F,
                         width + 1.0F, 1.5F, 5.0F, CubeDeformation.NONE), PartPose.ZERO);
         arm.addOrReplaceChild("gauntlet", CubeListBuilder.create()
                 .texOffs(96, 152)
-                .addBox(-width / 2.0F - 0.35F, 5.7F, -2.35F,
+                .addBox(minX - 0.35F, 5.7F, -2.35F,
                         width + 0.7F, 4.8F, 4.7F, CubeDeformation.NONE), PartPose.ZERO);
         arm.addOrReplaceChild("knuckle_guard", CubeListBuilder.create()
                 .texOffs(184, 80)
-                .addBox(-width / 2.0F - 0.45F, 8.7F, -2.55F,
+                .addBox(minX - 0.45F, 8.7F, -2.55F,
                         width + 0.9F, 1.2F, 1.2F, CubeDeformation.NONE), PartPose.ZERO);
 
         CubeListBuilder knuckleStuds = CubeListBuilder.create();
-        float startX = -width / 2.0F + 0.15F;
+        float startX = minX + 0.15F;
         float stepX = (width - 0.95F) / 3.0F;
         for (int stud = 0; stud < 4; stud++) {
             float x = startX + stud * stepX;

@@ -67,6 +67,10 @@ public final class WoohpTeleportService {
     }
 
     public static boolean executeTeleport(ServerPlayer player, boolean requireCompowder) {
+        return executeTeleport(player, requireCompowder, false);
+    }
+
+    public static boolean executeTeleport(ServerPlayer player, boolean requireCompowder, boolean landInJerryOffice) {
         if (player == null || player.getServer() == null) {
             return false;
         }
@@ -183,7 +187,11 @@ public final class WoohpTeleportService {
 
         // Ensure unique WOOHP HQ is built in the WOOHP dimension
         Optional<BlockPos> hqOpt = WoohpLandmarkGenerator.ensureGenerated(server);
-        BlockPos arrivalPos = hqOpt.map(origin -> origin.offset(0, 1, 10)).orElse(WoohpHeadquartersBuilder.ARRIVAL_POS);
+        BlockPos arrivalPos = landInJerryOffice
+                ? hqOpt.map(origin -> origin.offset(0, (WoohpHeadquartersBuilder.FLOOR_2_Y - WoohpHeadquartersBuilder.FLOOR_0_Y) + 1, -7))
+                        .orElse(WoohpHeadquartersBuilder.JERRY_OFFICE_ARRIVAL_POS)
+                : hqOpt.map(origin -> origin.offset(0, 1, 10))
+                        .orElse(WoohpHeadquartersBuilder.ARRIVAL_POS);
 
         // Save exact field coordinates in BOTH world SavedData (survives log-off/restart) and AgentData
         ResourceLocation currentDim = player.level().dimension().location();
@@ -209,12 +217,16 @@ public final class WoohpTeleportService {
         spawnBeamEffects(woohpLevel, arrivalPos.getX() + 0.5D, arrivalPos.getY(), arrivalPos.getZ() + 0.5D);
 
         if (data != null) {
+            data.setFirstWoohpCompleted(true);
             if (requireCompowder) {
                 data.setWoohpTeleportCooldownUntil(now + TELEPORT_COOLDOWN_TICKS);
             }
             AgentDataSync.sync(player, data);
         }
-        player.displayClientMessage(Component.literal("WOOHP-beamed to Headquarters! Use the Compowder to return anytime.").withStyle(ChatFormatting.LIGHT_PURPLE), true);
+        String arrivalMsg = landInJerryOffice
+                ? "WOOHP-beamed into Jerry's Office! Use your Compowder to return anytime."
+                : "WOOHP-beamed to Headquarters! Use the Compowder to return anytime.";
+        player.displayClientMessage(Component.literal(arrivalMsg).withStyle(ChatFormatting.LIGHT_PURPLE), true);
         return true;
     }
 

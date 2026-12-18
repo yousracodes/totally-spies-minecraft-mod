@@ -45,6 +45,7 @@ public final class WoohpHeadquartersBuilder {
     public static final int FLOOR_2_Y = 78;
     public static final int ROOF_Y = 85;
     public static final BlockPos ARRIVAL_POS = new BlockPos(0, FLOOR_0_Y + 1, 10);
+    public static final BlockPos JERRY_OFFICE_ARRIVAL_POS = new BlockPos(0, FLOOR_2_Y + 1, -7);
 
     private static final int HALF_SIZE = 22; // 45 x 45 footprint (-22 .. +22)
     private static final ResourceLocation HQ_TEMPLATE_ID = new ResourceLocation(TotallySpies.MOD_ID, "woohp_hq");

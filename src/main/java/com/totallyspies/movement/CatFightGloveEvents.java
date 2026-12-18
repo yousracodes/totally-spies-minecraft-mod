@@ -3,7 +3,12 @@ package com.totallyspies.movement;
 import com.totallyspies.TotallySpies;
 import com.totallyspies.item.CatFightGloveItem;
 import com.totallyspies.registry.ModItems;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -53,9 +58,32 @@ public final class CatFightGloveEvents {
         }
         ItemStack held = player.getMainHandItem();
         ItemStack worn = player.getItemBySlot(EquipmentSlot.CHEST);
-        if (!held.is(ModItems.CAT_FIGHT_GLOVE.get()) && worn.is(ModItems.CAT_FIGHT_GLOVE.get())
-                && CatFightGloveItem.areClawsExtended(worn)) {
+        boolean heldExtended = held.is(ModItems.CAT_FIGHT_GLOVE.get()) && CatFightGloveItem.areClawsExtended(held);
+        boolean wornExtended = !heldExtended && worn.is(ModItems.CAT_FIGHT_GLOVE.get())
+                && CatFightGloveItem.areClawsExtended(worn);
+
+        if (!heldExtended && !wornExtended) {
+            return;
+        }
+
+        if (wornExtended) {
             worn.hurtAndBreak(1, player, wearer -> wearer.broadcastBreakEvent(EquipmentSlot.CHEST));
+        }
+
+        // High-speed feline flurry: shorten target hurt immunity from 10 ticks to 4 ticks (zero tick-loop overhead)
+        LivingEntity target = event.getEntity();
+        if (target.invulnerableTime > 14) {
+            target.invulnerableTime = 14;
+        }
+
+        // Lightweight slash feedback (1 sweep particle + crisp high-pitched swipe sound)
+        if (target.level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ParticleTypes.SWEEP_ATTACK,
+                    target.getX(), target.getY(0.55D), target.getZ(),
+                    1, 0.15D, 0.1D, 0.15D, 0.0D);
+            float pitch = 1.55F + serverLevel.random.nextFloat() * 0.28F;
+            serverLevel.playSound(null, target.getX(), target.getY(0.55D), target.getZ(),
+                    SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.45F, pitch);
         }
     }
 }

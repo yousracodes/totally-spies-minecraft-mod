@@ -687,6 +687,11 @@ public class CompowderScreen extends Screen {
             updateDraftOutfit(selectedOutfit.withOuterwear(selectedOutfit.outerwear().next()));
         });
 
+        if (selectedOutfit.outerwear().hasCreatorCredit()) {
+            drawFittedString(graphics, "Credit: " + selectedOutfit.outerwear().getCreatorCredit() + " (PlanetMinecraft)",
+                    rx, rw, y(538), TEXT_WARNING, 0.56F, true);
+        }
+
         drawFittedString(graphics, "HEADWEAR & ACCESSORIES", rx, rw, y(568), TEXT_CYAN, 0.68F, true);
         addButton(new TextureArea(922, 610, 74, 62), "<", 0xAA203670, TEXT_WARNING, () -> {
             playUiBeep(1.15F);
@@ -1747,7 +1752,6 @@ public class CompowderScreen extends Screen {
             case FLURRY_VEST -> "Frosty Winter Layered Vest";
             case DARK_ACADEMIA -> "Scholarly Blazer, Tie & Ribbon";
             case DRIFTING_THOUGHTS -> "Dreamy Twilight Blue Dress";
-            case RED_THIEF -> "Crimson Hooded Rogue Disguise";
             case NONE -> "Civilian Attire - Mix layers or stay casual";
         };
     }

@@ -70,11 +70,7 @@ public enum SpySuit {
     DRIFTING_THOUGHTS("drifting_thoughts", "Drifting Thoughts",
             new ResourceLocation(TotallySpies.MOD_ID, "textures/entity/spysuit/drifting_thoughts.png"),
             false, true, true, false, 0x7AA6F5, "FFTeller",
-            "https://www.planetminecraft.com/skin/drifting-thoughts-massivelooks-ftu/"),
-    RED_THIEF("red_thief", "Red Thief",
-            new ResourceLocation(TotallySpies.MOD_ID, "textures/entity/spysuit/red_thief.png"),
-            false, true, true, true, 0xB81D24, "FFTeller",
-            "https://www.planetminecraft.com/skin/red-thief-6546788/");
+            "https://www.planetminecraft.com/skin/drifting-thoughts-massivelooks-ftu/");
 
     private static final SpySuit[] GUI_VALUES = values();
 

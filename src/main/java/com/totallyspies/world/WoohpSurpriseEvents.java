@@ -5,6 +5,7 @@ import com.totallyspies.capability.AgentData;
 import com.totallyspies.capability.AgentDataHelper;
 import com.totallyspies.mission.MissionService;
 import com.totallyspies.network.AgentDataSync;
+import com.totallyspies.registry.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -13,7 +14,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.AnvilBlock;
@@ -48,16 +51,23 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * Classic Totally Spies-style surprise WOOHPing:
- * When the player is On Duty (Spy Agent enabled) and Jerry has a new mission waiting,
- * interacting with everyday Overworld blocks has a low chance to open a hidden WOOHP chute
- * and suck the agent straight into WOOHP Headquarters.
+ * 1. First-time recruitment: after 60 seconds of play time in the world, the first time the player
+ *    opens a Crafting Table, Chest, or Door in the Overworld, a guaranteed one-time WOOHP suction
+ *    chute pulls them straight into Jerry's Office (Floor 2) and hands them a starter Compowder.
+ * 2. Ongoing dispatches: once recruited, when On Duty and Jerry has a new mission waiting,
+ *    interacting with everyday Overworld blocks has a low chance to open a hidden WOOHP chute
+ *    and suck the agent straight into WOOHP Headquarters.
  * Never triggers while on Vacation Mode, in combat, sneaking, or during an active mission.
  */
 @Mod.EventBusSubscriber(modid = TotallySpies.MOD_ID)
 public final class WoohpSurpriseEvents {
+    private static final int FIRST_WOOHP_DELAY_TICKS = 1200; // 60 seconds of play time
     private static final float SURPRISE_CHANCE = 0.08F; // 8% chance when a mission is waiting
     private static final long SURPRISE_COOLDOWN_TICKS = 6000L; // 5 minutes between surprise WOOHPs
     private static final int COMBAT_LOCK_TICKS = 60; // 3 seconds
+
+    private static final String FIRST_WOOHP_JERRY_LINE =
+            "WHOOSH! A hidden WOOHP chute sucked you straight into Jerry's Office! Jerry: \"Welcome to WOOHP, agent! Here is your Compowder — use it anytime to beam back to the field or return to HQ.\"";
 
     private static final String[] JERRY_LINES = {
             "WHOOSH! A hidden WOOHP chute opened up! Jerry: \"Sorry for the sudden drop-in, agent — we have a situation!\"",
@@ -97,12 +107,37 @@ public final class WoohpSurpriseEvents {
             return;
         }
 
-        // Only surprise-WOOHP when a new mission briefing is actually waiting
+        long now = level.getGameTime();
+
+        // 1. Guaranteed one-time first WOOHP suction into Jerry's Office after 60s of play time
+        if (!data.isFirstWoohpCompleted()) {
+            if (!isFirstWoohpTriggerBlock(state)) {
+                return;
+            }
+            int playTimeTicks = player.getStats().getValue(Stats.CUSTOM.get(Stats.PLAY_TIME));
+            if (playTimeTicks < FIRST_WOOHP_DELAY_TICKS) {
+                return;
+            }
+
+            event.setCanceled(true);
+            spawnSuctionVortex(level, event.getPos(), player);
+
+            if (WoohpTeleportService.executeTeleport(player, false, true)) {
+                data.setFirstWoohpCompleted(true);
+                data.setLastSurpriseWoohpTick(now);
+                data.setPendingJerryCall(true);
+                giveStarterCompowderIfMissing(player);
+                player.sendSystemMessage(Component.literal(FIRST_WOOHP_JERRY_LINE).withStyle(ChatFormatting.LIGHT_PURPLE));
+                AgentDataSync.sync(player, data);
+            }
+            return;
+        }
+
+        // 2. Ongoing surprise-WOOHP when a new mission briefing is waiting
         if (data.hasActiveMission() || MissionService.nextAvailableMission(data).isEmpty()) {
             return;
         }
 
-        long now = level.getGameTime();
         long lastTrigger = data.getLastSurpriseWoohpTick();
         if (lastTrigger > 0L && (now - lastTrigger) < SURPRISE_COOLDOWN_TICKS) {
             return;
@@ -138,6 +173,23 @@ public final class WoohpSurpriseEvents {
                 && player.getLastHurtByMob() != null
                 && player.getLastHurtByMob().isAlive()
                 && player.getLastHurtByMob().level() == player.level();
+    }
+
+    private static boolean isFirstWoohpTriggerBlock(BlockState state) {
+        Block block = state.getBlock();
+        return block instanceof CraftingTableBlock
+                || block instanceof ChestBlock
+                || block instanceof DoorBlock;
+    }
+
+    private static void giveStarterCompowderIfMissing(ServerPlayer player) {
+        if (WoohpTeleportService.hasCompowder(player)) {
+            return;
+        }
+        ItemStack compowder = new ItemStack(ModItems.COMPOWDER.get());
+        if (!player.getInventory().add(compowder)) {
+            player.drop(compowder, false);
+        }
     }
 
     private static boolean isEverydayBlock(BlockState state) {

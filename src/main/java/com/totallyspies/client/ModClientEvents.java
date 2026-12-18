@@ -60,6 +60,7 @@ public final class ModClientEvents {
                     CompowderClientEvents.invalidateResourceCache();
                     CompowderModel.invalidateCache();
                     UpwatiModel.invalidateCache();
+                    SoapBubbleModelRenderer.invalidateCache();
                 });
     }
 
@@ -93,6 +94,8 @@ public final class ModClientEvents {
         event.registerLayerDefinition(SpyOutfitModel.FULL_SLIM_WIDE_FIT, () -> SpyOutfitModel.createFullSlimOutfitLayer(true));
         event.registerLayerDefinition(SpyOutfitModel.OUTER_WIDE, () -> SpyOutfitModel.createBodyLayer(false, 0.30F));
         event.registerLayerDefinition(SpyOutfitModel.OUTER_SLIM, () -> SpyOutfitModel.createBodyLayer(true, 0.30F));
+        event.registerLayerDefinition(SpyOutfitModel.OUTER_FULL_SLIM, () -> SpyOutfitModel.createFullSlimOutfitLayer(false, 0.22F, 0.45F));
+        event.registerLayerDefinition(SpyOutfitModel.OUTER_FULL_SLIM_WIDE_FIT, () -> SpyOutfitModel.createFullSlimOutfitLayer(true, 0.22F, 0.45F));
         event.registerLayerDefinition(SpyOutfitModel.HEAD_LAYER, () -> SpyOutfitModel.createHeadLayer(0.55F));
         event.registerLayerDefinition(SpyOutfitModel.HEAD_WITH_HAT_LAYER, SpyOutfitModel::createHeadWithHatLayer);
         event.registerLayerDefinition(CompowderModel.LAYER_LOCATION, CompowderModel::createBodyLayer);
@@ -183,6 +186,7 @@ public final class ModClientEvents {
     @SubscribeEvent
     public static void onModelsBaked(ModelEvent.BakingCompleted event) {
         CompowderModel.invalidateCache();
+        SoapBubbleModelRenderer.invalidateCache();
     }
 
     @SubscribeEvent

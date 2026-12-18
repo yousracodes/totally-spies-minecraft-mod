@@ -107,7 +107,7 @@ public class SpySuitRenderLayer extends RenderLayer<AbstractClientPlayer, Player
             );
         }
 
-        // Layer 2: 3D Inflated Outerwear (belts, coats, jackets, parkas)
+        // Layer 2: 3D Inflated Outerwear (belts, coats, jackets, parkas, hooded cloaks)
         OutfitOuterwear outerwear = outfit.outerwear();
         if (outerwear.hasTexture() && (renderTorsoAndArms || renderLegs)) {
             float r = 1.0F;
@@ -118,10 +118,17 @@ public class SpySuitRenderLayer extends RenderLayer<AbstractClientPlayer, Player
                 g = accent.green();
                 b = accent.blue();
             }
-            SpyOutfitModel.getOuter(useSlim).renderBodyZones(
+            SpyOutfitModel.getForOuterwear(outerwear, useSlim).renderBodyZones(
                     parentModel, poseStack, buffer, outerwear.getTexture(),
                     packedLight, overlay, r, g, b, 1.0F,
                     renderTorsoAndArms, renderLegs
+            );
+        }
+        if (outerwear.hasTexture() && outerwear.hasHeadOverlay() && renderHead) {
+            SpyOutfitModel.getHeadWithHatModel().renderHeadZone(
+                    parentModel, poseStack, buffer, outerwear.getTexture(),
+                    packedLight, overlay, 1.0F, 1.0F, 1.0F, 1.0F,
+                    false
             );
         }
 

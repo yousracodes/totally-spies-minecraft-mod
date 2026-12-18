@@ -82,7 +82,9 @@ public final class GoldenPetrificationRenderer {
 
     public static void beginRender(LivingEntity entity) {
         if (!isPetrified(entity)) {
-            FROZEN_POSES.remove(entity);
+            if (!FROZEN_POSES.isEmpty()) {
+                FROZEN_POSES.remove(entity);
+            }
             return;
         }
         if (INTEGRATION_TEST) {
@@ -124,9 +126,6 @@ public final class GoldenPetrificationRenderer {
         Deque<LivePose> stack = LIVE_POSES.get();
         if (!stack.isEmpty() && stack.peek().entity() == entity) {
             stack.pop().pose().apply(entity);
-        }
-        if (stack.isEmpty()) {
-            LIVE_POSES.remove();
         }
     }
 

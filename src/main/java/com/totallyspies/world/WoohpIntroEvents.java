@@ -1,21 +1,13 @@
 package com.totallyspies.world;
 
 import com.totallyspies.TotallySpies;
-import com.totallyspies.registry.ModItems;
-import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = TotallySpies.MOD_ID)
 public final class WoohpIntroEvents {
-    private static final String LETTER_RECEIVED_KEY = TotallySpies.MOD_ID + ".woohp_letter_received";
-
     private WoohpIntroEvents() {
     }
 
@@ -25,27 +17,5 @@ public final class WoohpIntroEvents {
             return;
         }
         WoohpLandmarkGenerator.ensureGenerated(player.getServer());
-        giveLetterIfNeeded(player);
-    }
-
-    public static void giveLetterToOnlinePlayers(MinecraftServer server, BlockPos headquartersPos) {
-        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            giveLetterIfNeeded(player);
-        }
-    }
-
-    public static void giveLetterIfNeeded(ServerPlayer player) {
-        CompoundTag persistentData = player.getPersistentData();
-        if (persistentData.getBoolean(LETTER_RECEIVED_KEY)) {
-            return;
-        }
-
-        ItemStack letter = new ItemStack(ModItems.WOOHP_LETTER.get());
-        if (!player.getInventory().add(letter)) {
-            player.drop(letter, false);
-        }
-
-        persistentData.putBoolean(LETTER_RECEIVED_KEY, true);
-        player.sendSystemMessage(Component.literal("A confidential WOOHP briefing has arrived! Right-click it to WOOHP-beam to Headquarters."));
     }
 }

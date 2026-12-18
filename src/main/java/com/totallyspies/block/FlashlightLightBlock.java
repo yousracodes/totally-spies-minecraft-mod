@@ -95,6 +95,6 @@ public final class FlashlightLightBlock extends Block implements SimpleWaterlogg
         BlockState replacement = state.getValue(WATERLOGGED)
                 ? Blocks.WATER.defaultBlockState()
                 : Blocks.AIR.defaultBlockState();
-        level.setBlock(pos, replacement, Block.UPDATE_ALL);
+        level.setBlock(pos, replacement, Block.UPDATE_CLIENTS);
     }
 }
