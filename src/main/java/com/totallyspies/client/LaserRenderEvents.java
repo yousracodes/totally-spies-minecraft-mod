@@ -3,6 +3,7 @@ package com.totallyspies.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.totallyspies.TotallySpies;
+import com.totallyspies.item.lasergadget.ButterflyLaserEmittingPendantItem;
 import com.totallyspies.item.lasergadget.LaserGadget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -30,19 +31,29 @@ public final class LaserRenderEvents {
 
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
-        if (player == null || !player.isUsingItem()) {
+        if (player == null) {
             return;
         }
 
-        ItemStack stack = player.getUseItem();
-        Item item = stack.getItem();
-        if (!(item instanceof LaserGadget laserGadget)) {
-            return;
+        if (player.isUsingItem()) {
+            ItemStack stack = player.getUseItem();
+            Item item = stack.getItem();
+            if (item instanceof LaserGadget laserGadget) {
+                Vec3 start = laserGadget.getLaserStart(player);
+                Vec3 end = laserGadget.getLaserEnd(player.level(), player, stack);
+                renderBeam(event.getPoseStack(), minecraft, start, end);
+                return;
+            }
         }
 
-        Vec3 start = laserGadget.getLaserStart(player);
-        Vec3 end = laserGadget.getLaserEnd(player.level(), player, stack);
-        renderBeam(event.getPoseStack(), minecraft, start, end);
+        if (GadgetWheelClientEvents.isHoldingPendantLaser()) {
+            ItemStack worn = ButterflyLaserEmittingPendantItem.getWornStack(player);
+            if (!worn.isEmpty() && worn.getItem() instanceof ButterflyLaserEmittingPendantItem pendant) {
+                Vec3 start = ButterflyLaserEmittingPendantItem.getHeadLaserStart(player);
+                Vec3 end = pendant.getLaserEnd(player.level(), player, worn);
+                renderBeam(event.getPoseStack(), minecraft, start, end);
+            }
+        }
     }
 
     private static void renderBeam(PoseStack poseStack, Minecraft minecraft, Vec3 start, Vec3 end) {

@@ -1,14 +1,7 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "totallyspies:item/hologram_projecting_mood_ring",
   "textures": {
-    "layer0": "totallyspies:item/hologram_projecting_mood_ring_blue"
-  },
-  "display": {
-    "thirdperson_righthand": {
-      "scale": [0, 0, 0]
-    },
-    "thirdperson_lefthand": {
-      "scale": [0, 0, 0]
-    }
+    "0": "totallyspies:item/hologram_projecting_mood_ring_3d_blue",
+    "particle": "totallyspies:item/hologram_projecting_mood_ring_3d_blue"
   }
 }

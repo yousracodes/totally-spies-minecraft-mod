@@ -32,6 +32,11 @@ public final class ModParticles {
             () -> new SimpleParticleType(false)
     );
 
+    public static final RegistryObject<SimpleParticleType> MEGA_FOG = PARTICLE_TYPES.register(
+            "mega_fog",
+            () -> new SimpleParticleType(true)
+    );
+
     private ModParticles() {
     }
 

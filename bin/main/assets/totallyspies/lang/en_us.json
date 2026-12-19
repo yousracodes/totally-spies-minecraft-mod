@@ -8,6 +8,12 @@
   "tooltip.totallyspies.butterfly_barrette_bomb.place": "Right-click any surface to plant. Detonates after 3 seconds.",
   "tooltip.totallyspies.butterfly_barrette_bomb.blast": "Shatters nearby glass and damages mobs and players without destroying other blocks.",
   "tooltip.totallyspies.butterfly_barrette_bomb.equip": "Wearable in the helmet or Curios head slot (right-click in air to equip).",
+  "item.totallyspies.butterfly_laser_emitting_pendant": "Butterfly Laser Emitting Pendant",
+  "tooltip.totallyspies.butterfly_laser_emitting_pendant.laser": "Hold right-click (or hold C from the Gadget Wheel while worn) to fire a 7.5 DPS cutting laser.",
+  "tooltip.totallyspies.butterfly_laser_emitting_pendant.glass": "Breaks glass instantly.",
+  "tooltip.totallyspies.butterfly_laser_emitting_pendant.equip": "Wearable in the Curios head slot (or Shift + right-click to equip in the helmet slot).",
+  "gui.totallyspies.gadget_wheel.butterfly_laser_emitting_pendant": "Butterfly Laser Pendant",
+  "gui.totallyspies.gadget_wheel.action.fire_laser": "Hold to fire laser",
   "item.totallyspies.banana_clip_boomerang": "Banana Clip Boomerang",
   "entity.totallyspies.banana_clip_boomerang": "Banana Clip Boomerang",
   "tooltip.totallyspies.banana_clip_boomerang.throw": "Right-click to throw a spinning boomerang that strikes targets along its path.",
@@ -230,5 +236,14 @@
   "block.totallyspies.woohp_security_camera": "WOOHP Panning Security Camera",
   "block.totallyspies.woohp_laser_emitter": "WOOHP Security Laser Emitter",
   "entity.totallyspies.jerry": "Jerry",
-  "entity.totallyspies.woohp_staff": "WOOHP Staff"
+  "entity.totallyspies.woohp_staff": "WOOHP Staff",
+  "item.totallyspies.instant_highly_concentrated_mega_fog_spray": "Instant Highly Concentrated Mega Fog Spray",
+  "block.totallyspies.instant_highly_concentrated_mega_fog_spray": "Instant Highly Concentrated Mega Fog Spray",
+  "entity.totallyspies.mega_fog_cloud": "Mega Fog Cloud",
+  "effect.totallyspies.mega_fog_concealment": "Mega Fog Concealment",
+  "tooltip.totallyspies.instant_highly_concentrated_mega_fog_spray.use": "Right-click to release an instant, highly concentrated mega fog cloud.",
+  "tooltip.totallyspies.instant_highly_concentrated_mega_fog_spray.distract": "Distracts and disorients nearby hostile mobs for 10 seconds.",
+  "tooltip.totallyspies.instant_highly_concentrated_mega_fog_spray.stealth": "Multiplayer stealth: other players see dense smoke fog around you, but cannot see you.",
+  "tooltip.totallyspies.instant_highly_concentrated_mega_fog_spray.place": "Shift + right-click a surface to place the bottle.",
+  "message.totallyspies.mega_fog_spray.deployed": "Mega Fog deployed! Concealed for %ss (%s hostile mobs distracted)"
 }

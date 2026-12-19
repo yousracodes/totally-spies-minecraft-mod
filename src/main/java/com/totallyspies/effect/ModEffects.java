@@ -21,6 +21,11 @@ public final class ModEffects {
             SlippedEffect::new
     );
 
+    public static final RegistryObject<MobEffect> MEGA_FOG_CONCEALMENT = EFFECTS.register(
+            "mega_fog_concealment",
+            MegaFogConcealmentEffect::new
+    );
+
     private ModEffects() {
     }
 

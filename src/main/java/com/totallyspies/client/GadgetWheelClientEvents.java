@@ -13,6 +13,7 @@ import com.totallyspies.item.HologramProjectingMoodRingItem;
 import com.totallyspies.item.IronFistItem;
 import com.totallyspies.item.JetpackData;
 import com.totallyspies.item.JetpackItem;
+import com.totallyspies.item.lasergadget.ButterflyLaserEmittingPendantItem;
 import com.totallyspies.network.CompowderActionPacket;
 import com.totallyspies.network.ModNetworking;
 import com.totallyspies.network.UseWheelGadgetPacket;
@@ -71,6 +72,7 @@ public final class GadgetWheelClientEvents {
         CAT_FIGHT_GLOVE,
         BANANA_CLIP_BOOMERANG,
         DYNAMITE_EXPLODING_DIAMOND_EARRINGS,
+        BUTTERFLY_LASER_EMITTING_PENDANT,
         COMPOWDER
     }
 
@@ -88,6 +90,8 @@ public final class GadgetWheelClientEvents {
     private static GadgetId selectedGadget;
     private static int selectBannerTicks;
     private static boolean holdingGrappleAim;
+    private static boolean holdingPendantLaser;
+    private static int pendantLaserTickCounter;
     @Nullable
     private static WheelEntry cachedActiveEntry;
     private static int activeEntryRefreshCooldown;
@@ -97,6 +101,10 @@ public final class GadgetWheelClientEvents {
 
     public static boolean isHoldingGrappleAim() {
         return holdingGrappleAim;
+    }
+
+    public static boolean isHoldingPendantLaser() {
+        return holdingPendantLaser;
     }
 
     private static boolean isKeyHeld(Minecraft mc, KeyMapping mapping) {
@@ -273,6 +281,21 @@ public final class GadgetWheelClientEvents {
             ));
         }
 
+        if (ButterflyLaserEmittingPendantItem.hasPendantAvailable(player)) {
+            ItemStack icon = ButterflyLaserEmittingPendantItem.getWornStack(player);
+            if (icon.isEmpty()) {
+                icon = new ItemStack(ModItems.BUTTERFLY_LASER_EMITTING_PENDANT.get());
+            }
+            entries.add(new WheelEntry(
+                    GadgetId.BUTTERFLY_LASER_EMITTING_PENDANT,
+                    icon,
+                    ModItems.BUTTERFLY_LASER_EMITTING_PENDANT.get(),
+                    Component.translatable("gui.totallyspies.gadget_wheel.butterfly_laser_emitting_pendant"),
+                    Component.translatable("gui.totallyspies.gadget_wheel.action.fire_laser"),
+                    0xFF3333
+            ));
+        }
+
         if (WoohpTeleportService.hasCompowder(player)) {
             entries.add(new WheelEntry(
                     GadgetId.COMPOWDER,
@@ -326,6 +349,8 @@ public final class GadgetWheelClientEvents {
                     new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.BANANA_CLIP_BOOMERANG));
             case DYNAMITE_EXPLODING_DIAMOND_EARRINGS -> ModNetworking.CHANNEL.sendToServer(
                     new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.DYNAMITE_EXPLODING_DIAMOND_EARRINGS));
+            case BUTTERFLY_LASER_EMITTING_PENDANT -> ModNetworking.CHANNEL.sendToServer(
+                    new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.BUTTERFLY_LASER_EMITTING_PENDANT));
             case COMPOWDER -> {
                 if (mc.level != null) {
                     mc.level.playLocalSound(player.getX(), player.getY(), player.getZ(),
@@ -349,6 +374,8 @@ public final class GadgetWheelClientEvents {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) {
             holdingGrappleAim = false;
+            holdingPendantLaser = false;
+            pendantLaserTickCounter = 0;
             cachedActiveEntry = null;
             activeEntryRefreshCooldown = 0;
             return;
@@ -376,11 +403,28 @@ public final class GadgetWheelClientEvents {
             }
         }
 
+        if (holdingPendantLaser) {
+            if (mc.screen != null || !mc.player.isAlive() || mc.player.isSpectator()
+                    || !ButterflyLaserEmittingPendantItem.hasPendantAvailable(mc.player)
+                    || !isKeyHeld(mc, KEY_USE_ACTIVE_GADGET)) {
+                holdingPendantLaser = false;
+                pendantLaserTickCounter = 0;
+            } else {
+                pendantLaserTickCounter++;
+                if (pendantLaserTickCounter % 4 == 0) {
+                    ModNetworking.CHANNEL.sendToServer(
+                            new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.BUTTERFLY_LASER_EMITTING_PENDANT));
+                }
+            }
+        }
+
         if (mc.screen != null) {
             return;
         }
         while (KEY_GADGET_WHEEL.consumeClick()) {
             holdingGrappleAim = false;
+            holdingPendantLaser = false;
+            pendantLaserTickCounter = 0;
             mc.setScreen(new GadgetWheelScreen());
         }
         while (KEY_USE_ACTIVE_GADGET.consumeClick()) {
@@ -393,6 +437,13 @@ public final class GadgetWheelClientEvents {
                     if (!mc.player.getCooldowns().isOnCooldown(ModItems.GRAPPLING_HOOK.get())) {
                         holdingGrappleAim = true;
                     }
+                } else if (active.id() == GadgetId.BUTTERFLY_LASER_EMITTING_PENDANT) {
+                    holdingPendantLaser = true;
+                    pendantLaserTickCounter = 0;
+                    mc.level.playLocalSound(mc.player.getX(), mc.player.getY(), mc.player.getZ(),
+                            SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 0.45F, 1.8F, false);
+                    ModNetworking.CHANNEL.sendToServer(
+                            new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.BUTTERFLY_LASER_EMITTING_PENDANT));
                 } else {
                     triggerEntry(mc, mc.player, active);
                 }

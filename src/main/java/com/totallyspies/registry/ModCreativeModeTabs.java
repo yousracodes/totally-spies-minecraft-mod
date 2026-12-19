@@ -36,6 +36,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.YELLOW_GOGO_BOOT_FIGURE_SKATE.get());
                         output.accept(ModItems.RED_GOGO_BOOT_FIGURE_SKATE.get());
                         output.accept(ModItems.FREEZE_SPRAY.get());
+                        output.accept(ModItems.INSTANT_HIGHLY_CONCENTRATED_MEGA_FOG_SPRAY.get());
                         output.accept(ModItems.IMMOBILIZING_STUN_TAN_LOTION.get());
                         output.accept(ModItems.HAIR_DRYER.get());
                         output.accept(ModItems.SONIC_DISINTEGRATOR_BOOMBOX.get());
@@ -55,6 +56,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.TURBO_SHOVEL.get());
                         output.accept(ModItems.BINOCULARS.get());
                         output.accept(ModItems.BUTTERFLY_BARRETTE_BOMB.get());
+                        output.accept(ModItems.BUTTERFLY_LASER_EMITTING_PENDANT.get());
                         output.accept(ModItems.BANANA_CLIP_BOOMERANG.get());
                         output.accept(ModItems.ALL_WEATHER_UMBRELLA.get());
                         output.accept(ModItems.DYNAMITE_EXPLODING_DIAMOND_EARRINGS.get());

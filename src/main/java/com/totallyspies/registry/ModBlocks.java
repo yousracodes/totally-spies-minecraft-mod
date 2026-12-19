@@ -9,6 +9,7 @@ import com.totallyspies.block.GadgetWorkbenchBlock;
 import com.totallyspies.block.GladisTerminalBlock;
 import com.totallyspies.block.JetpackBackpackBlock;
 import com.totallyspies.block.LaserLipstickBlock;
+import com.totallyspies.block.MegaFogSprayBlock;
 import com.totallyspies.block.MissionTerminalBlock;
 import com.totallyspies.block.SuitWardrobeBlock;
 import com.totallyspies.block.TrainingConsoleBlock;
@@ -374,6 +375,15 @@ public final class ModBlocks {
                     .sound(SoundType.METAL)
                     .lightLevel(state -> 4)
                     .noLootTable()
+                    .pushReaction(PushReaction.DESTROY))
+    );
+
+    public static final RegistryObject<Block> INSTANT_HIGHLY_CONCENTRATED_MEGA_FOG_SPRAY = BLOCKS.register(
+            "instant_highly_concentrated_mega_fog_spray",
+            () -> new MegaFogSprayBlock(Block.Properties.copy(Blocks.IRON_BLOCK)
+                    .noOcclusion()
+                    .instabreak()
+                    .sound(SoundType.METAL)
                     .pushReaction(PushReaction.DESTROY))
     );
 

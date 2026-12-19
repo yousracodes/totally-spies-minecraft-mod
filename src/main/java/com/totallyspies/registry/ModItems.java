@@ -22,8 +22,10 @@ import com.totallyspies.item.HologramProjectingMoodRingItem;
 import com.totallyspies.item.HoverboardItem;
 import com.totallyspies.item.InflatableLeadAnvilItem;
 import com.totallyspies.item.ImmobilizingStunTanLotionItem;
+import com.totallyspies.item.InstantHighlyConcentratedMegaFogSprayItem;
 import com.totallyspies.item.IronFistItem;
 import com.totallyspies.item.JetpackItem;
+import com.totallyspies.item.lasergadget.ButterflyLaserEmittingPendantItem;
 import com.totallyspies.item.lasergadget.LaserLipstickItem;
 import com.totallyspies.item.ReversePolarisingHairclipItem;
 import com.totallyspies.item.SecondSkinItem;
@@ -132,6 +134,13 @@ public final class ModItems {
             () -> new FreezeSprayItem(new Item.Properties().stacksTo(1).durability(10))
     );
 
+    public static final RegistryObject<Item> INSTANT_HIGHLY_CONCENTRATED_MEGA_FOG_SPRAY = ITEMS.register(
+            "instant_highly_concentrated_mega_fog_spray",
+            () -> new InstantHighlyConcentratedMegaFogSprayItem(
+                    new Item.Properties().stacksTo(1).durability(InstantHighlyConcentratedMegaFogSprayItem.MAX_DURABILITY)
+            )
+    );
+
     public static final RegistryObject<Item> IMMOBILIZING_STUN_TAN_LOTION = ITEMS.register(
             "immobilizing_stun_tan_lotion",
             () -> new ImmobilizingStunTanLotionItem(new Item.Properties().stacksTo(1).durability(4))
@@ -220,6 +229,11 @@ public final class ModItems {
     public static final RegistryObject<Item> BUTTERFLY_BARRETTE_BOMB = ITEMS.register(
             "butterfly_barrette_bomb",
             () -> new ButterflyBarretteBombItem(new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> BUTTERFLY_LASER_EMITTING_PENDANT = ITEMS.register(
+            "butterfly_laser_emitting_pendant",
+            () -> new ButterflyLaserEmittingPendantItem(new Item.Properties().stacksTo(1).durability(ButterflyLaserEmittingPendantItem.MAX_DURABILITY))
     );
 
     public static final RegistryObject<Item> BANANA_CLIP_BOOMERANG = ITEMS.register(

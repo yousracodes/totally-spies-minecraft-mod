@@ -11,6 +11,7 @@ import com.totallyspies.entity.InflatableAnvilEntity;
 import com.totallyspies.entity.IronFistEntity;
 import com.totallyspies.entity.JerryEntity;
 import com.totallyspies.entity.LaserBoltEntity;
+import com.totallyspies.entity.MegaFogCloudEntity;
 import com.totallyspies.entity.SoapBubbleEntity;
 import com.totallyspies.entity.TitaniumWebFieldEntity;
 import com.totallyspies.entity.TitaniumWebProjectileEntity;
@@ -149,6 +150,16 @@ public final class ModEntities {
                     .clientTrackingRange(64)
                     .updateInterval(1)
                     .build("dynamite_exploding_diamond_earring")
+    );
+
+    public static final RegistryObject<EntityType<MegaFogCloudEntity>> MEGA_FOG_CLOUD = ENTITY_TYPES.register(
+            "mega_fog_cloud",
+            () -> EntityType.Builder.<MegaFogCloudEntity>of(MegaFogCloudEntity::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F)
+                    .clientTrackingRange(64)
+                    .updateInterval(5)
+                    .fireImmune()
+                    .build("mega_fog_cloud")
     );
 
     private ModEntities() {

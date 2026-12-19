@@ -118,6 +118,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(ModEntities.EJECTABEA_MARBLE.get(), EjectabeaMarbleRenderer::new);
         event.registerEntityRenderer(ModEntities.BANANA_CLIP_BOOMERANG.get(), BananaClipBoomerangRenderer::new);
         event.registerEntityRenderer(ModEntities.DYNAMITE_EXPLODING_DIAMOND_EARRING.get(), DynamiteExplodingDiamondEarringRenderer::new);
+        event.registerEntityRenderer(ModEntities.MEGA_FOG_CLOUD.get(), EmptyEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.COMPOWDER.get(), CompowderBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WOOHP_DISPLAY_CASE.get(), WoohpDisplayCaseRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WOOHP_HOLO_GLOBE.get(), WoohpHoloGlobeRenderer::new);
@@ -146,6 +147,7 @@ public final class ModClientEvents {
             renderer.addLayer(new GrapplingHookBeltRenderLayer(renderer));
             renderer.addLayer(new ReversePolarisingHairclipRenderLayer(renderer));
             renderer.addLayer(new ButterflyBarretteBombRenderLayer(renderer));
+            renderer.addLayer(new ButterflyLaserEmittingPendantRenderLayer(renderer));
             renderer.addLayer(new BananaClipBoomerangRenderLayer(renderer));
             renderer.addLayer(new DynamiteExplodingDiamondEarringsRenderLayer(renderer));
             renderer.addLayer(new UpwatiRenderLayer(renderer));
@@ -198,5 +200,6 @@ public final class ModClientEvents {
         event.registerSpriteSet(ModParticles.AIRFLOW.get(), AirflowParticle.Provider::new);
         event.registerSpriteSet(ModParticles.SOUNDWAVE.get(), SoundwaveParticle.Provider::new);
         event.registerSpriteSet(ModParticles.SOAP_BUBBLE_POP.get(), SoapBubblePopParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.MEGA_FOG.get(), MegaFogParticle.Provider::new);
     }
 }

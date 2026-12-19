@@ -9,6 +9,7 @@ import com.totallyspies.item.HologramProjectingMoodRingItem;
 import com.totallyspies.item.IronFistItem;
 import com.totallyspies.item.JetpackItem;
 import com.totallyspies.item.TitaniumSpiderWebItem;
+import com.totallyspies.item.lasergadget.ButterflyLaserEmittingPendantItem;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
@@ -29,7 +30,8 @@ public record UseWheelGadgetPacket(GadgetAction action) {
         JETPACK_BACKPACK,
         CAT_FIGHT_GLOVE,
         BANANA_CLIP_BOOMERANG,
-        DYNAMITE_EXPLODING_DIAMOND_EARRINGS
+        DYNAMITE_EXPLODING_DIAMOND_EARRINGS,
+        BUTTERFLY_LASER_EMITTING_PENDANT
     }
 
     public static void encode(UseWheelGadgetPacket packet, FriendlyByteBuf buf) {
@@ -59,6 +61,7 @@ public record UseWheelGadgetPacket(GadgetAction action) {
             case CAT_FIGHT_GLOVE -> CatFightGloveItem.toggleClawsFromWheel(player);
             case BANANA_CLIP_BOOMERANG -> BananaClipBoomerangItem.tryThrowFromWorn(player);
             case DYNAMITE_EXPLODING_DIAMOND_EARRINGS -> DynamiteExplodingDiamondEarringsItem.tryThrowFromWorn(player);
+            case BUTTERFLY_LASER_EMITTING_PENDANT -> ButterflyLaserEmittingPendantItem.fireWornLaserPulse(player);
         }
 
         ctx.setPacketHandled(true);
