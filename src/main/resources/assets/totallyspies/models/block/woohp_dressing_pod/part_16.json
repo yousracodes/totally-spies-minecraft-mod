@@ -1,0 +1,277 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "textures": {
+  "chrome": "totallyspies:block/glam/chrome",
+  "mannequin": "totallyspies:block/glam/mannequin",
+  "white_gloss": "totallyspies:block/glam/white_gloss",
+  "particle": "totallyspies:block/glam/pink_lacquer"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    13,
+    4.5
+   ],
+   "to": [
+    16,
+    16,
+    11.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#white_gloss"
+    },
+    "south": {
+     "texture": "#white_gloss"
+    },
+    "up": {
+     "texture": "#white_gloss"
+    },
+    "down": {
+     "texture": "#white_gloss"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    13,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "up": {
+     "texture": "#white_gloss"
+    },
+    "down": {
+     "texture": "#white_gloss"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    13,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "up": {
+     "texture": "#white_gloss"
+    },
+    "down": {
+     "texture": "#white_gloss"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    13,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "up": {
+     "texture": "#white_gloss"
+    },
+    "down": {
+     "texture": "#white_gloss"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    13,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "up": {
+     "texture": "#white_gloss"
+    },
+    "down": {
+     "texture": "#white_gloss"
+    }
+   }
+  },
+  {
+   "from": [
+    4.5,
+    13,
+    0
+   ],
+   "to": [
+    11.5,
+    16,
+    16
+   ],
+   "faces": {
+    "east": {
+     "texture": "#white_gloss"
+    },
+    "west": {
+     "texture": "#white_gloss"
+    },
+    "up": {
+     "texture": "#white_gloss"
+    },
+    "down": {
+     "texture": "#white_gloss"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    12.5,
+    4.5
+   ],
+   "to": [
+    16,
+    13,
+    11.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#chrome"
+    },
+    "south": {
+     "texture": "#chrome"
+    },
+    "up": {
+     "texture": "#chrome"
+    },
+    "down": {
+     "texture": "#chrome"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    12.5,
+    0
+   ],
+   "to": [
+    16,
+    13,
+    16
+   ],
+   "faces": {
+    "up": {
+     "texture": "#chrome"
+    },
+    "down": {
+     "texture": "#chrome"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    12.5,
+    0
+   ],
+   "to": [
+    16,
+    13,
+    16
+   ],
+   "faces": {
+    "up": {
+     "texture": "#chrome"
+    },
+    "down": {
+     "texture": "#chrome"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    12.5,
+    0
+   ],
+   "to": [
+    16,
+    13,
+    16
+   ],
+   "faces": {
+    "up": {
+     "texture": "#chrome"
+    },
+    "down": {
+     "texture": "#chrome"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    12.5,
+    0
+   ],
+   "to": [
+    16,
+    13,
+    16
+   ],
+   "faces": {
+    "up": {
+     "texture": "#chrome"
+    },
+    "down": {
+     "texture": "#chrome"
+    }
+   }
+  },
+  {
+   "from": [
+    4.5,
+    12.5,
+    0
+   ],
+   "to": [
+    11.5,
+    13,
+    16
+   ],
+   "faces": {
+    "east": {
+     "texture": "#chrome"
+    },
+    "west": {
+     "texture": "#chrome"
+    },
+    "up": {
+     "texture": "#chrome"
+    },
+    "down": {
+     "texture": "#chrome"
+    }
+   }
+  }
+ ],
+ "render_type": "minecraft:cutout"
+}

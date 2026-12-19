@@ -1,0 +1,9 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "totallyspies:block/glam/pink_lacquer"
+ },
+ "elements": [],
+ "render_type": "minecraft:cutout"
+}

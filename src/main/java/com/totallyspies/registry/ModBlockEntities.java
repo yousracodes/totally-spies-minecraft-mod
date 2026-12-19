@@ -1,6 +1,7 @@
 package com.totallyspies.registry;
 
 import com.totallyspies.TotallySpies;
+import com.totallyspies.block.glam.GlamGadgetBlockEntity;
 import com.totallyspies.blockentity.ButterflyBarretteBombBlockEntity;
 import com.totallyspies.blockentity.CompowderBlockEntity;
 import com.totallyspies.blockentity.JetpackBackpackBlockEntity;
@@ -88,6 +89,16 @@ public final class ModBlockEntities {
                     () -> BlockEntityType.Builder.of(
                             WoohpLaserEmitterBlockEntity::new,
                             ModBlocks.WOOHP_LASER_EMITTER.get()
+                    ).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<GlamGadgetBlockEntity>> GLAM_GADGETS =
+            BLOCK_ENTITIES.register(
+                    "glam_gadgets",
+                    () -> BlockEntityType.Builder.of(
+                            GlamGadgetBlockEntity::new,
+                            ModBlocks.GLAM_VANITY_WALL.get(),
+                            ModBlocks.WOOHP_DRESSING_POD.get()
                     ).build(null)
             );
 

@@ -1,5 +1,6 @@
 package com.totallyspies.item;
 
+import com.totallyspies.world.WoohpProtectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -63,6 +64,9 @@ public class TurboShovelItem extends ShovelItem {
                     }
 
                     BlockPos targetPos = offsetInPlane(pos, planeAxis, a, b);
+                    if (WoohpProtectionEvents.isProtectedFromGadgets(level, targetPos, serverPlayer)) {
+                        continue;
+                    }
                     BlockState targetState = level.getBlockState(targetPos);
                     if (!isTurboDiggable(targetState)) {
                         continue;

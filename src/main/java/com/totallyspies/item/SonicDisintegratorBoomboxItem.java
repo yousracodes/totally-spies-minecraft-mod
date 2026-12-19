@@ -1,6 +1,7 @@
 package com.totallyspies.item;
 
 import com.totallyspies.registry.ModParticles;
+import com.totallyspies.world.WoohpProtectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -83,6 +84,9 @@ public final class SonicDisintegratorBoomboxItem extends Item {
         BlockPos min = BlockPos.containing(searchArea.minX, searchArea.minY, searchArea.minZ);
         BlockPos max = BlockPos.containing(searchArea.maxX, searchArea.maxY, searchArea.maxZ);
         for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
+            if (WoohpProtectionEvents.isProtectedFromGadgets(level, pos, player)) {
+                continue;
+            }
             BlockState state = level.getBlockState(pos);
             if ((!state.is(Tags.Blocks.GLASS) && !state.is(Tags.Blocks.GLASS_PANES))
                     || !isInsideEffectVolume(frame, Vec3.atCenterOf(pos))) {

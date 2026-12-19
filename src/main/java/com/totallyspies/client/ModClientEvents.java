@@ -1,6 +1,7 @@
 package com.totallyspies.client;
 
 import com.totallyspies.TotallySpies;
+import com.totallyspies.block.glam.GlamGadgetRenderer;
 import com.totallyspies.item.HologramProjectingMoodRingItem;
 import com.totallyspies.registry.ModBlockEntities;
 import com.totallyspies.registry.ModEntities;
@@ -119,11 +120,13 @@ public final class ModClientEvents {
         event.registerEntityRenderer(ModEntities.BANANA_CLIP_BOOMERANG.get(), BananaClipBoomerangRenderer::new);
         event.registerEntityRenderer(ModEntities.DYNAMITE_EXPLODING_DIAMOND_EARRING.get(), DynamiteExplodingDiamondEarringRenderer::new);
         event.registerEntityRenderer(ModEntities.MEGA_FOG_CLOUD.get(), EmptyEntityRenderer::new);
+        event.registerEntityRenderer(ModEntities.WOOHP_SEAT.get(), EmptyEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.COMPOWDER.get(), CompowderBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WOOHP_DISPLAY_CASE.get(), WoohpDisplayCaseRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WOOHP_HOLO_GLOBE.get(), WoohpHoloGlobeRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WOOHP_SECURITY_CAMERA.get(), WoohpSecurityCameraRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WOOHP_LASER_EMITTER.get(), WoohpLaserEmitterRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.GLAM_GADGETS.get(), GlamGadgetRenderer::new);
     }
 
     @SubscribeEvent

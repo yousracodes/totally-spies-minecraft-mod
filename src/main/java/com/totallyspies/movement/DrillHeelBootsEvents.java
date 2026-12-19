@@ -2,6 +2,7 @@ package com.totallyspies.movement;
 
 import com.totallyspies.TotallySpies;
 import com.totallyspies.item.DrillHeelBootsItem;
+import com.totallyspies.world.WoohpProtectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -60,6 +61,7 @@ public final class DrillHeelBootsEvents {
         BlockState state = level.getBlockState(target);
         float perTick = destroyProgress(state, level, target);
         if (state.isAir() || perTick <= 0.0F || !level.mayInteract(player, target)
+                || WoohpProtectionEvents.isProtectedFromGadgets(level, target, player)
                 || state.getBlock() instanceof GameMasterBlock && !player.canUseGameMasterBlocks()) {
             reset(player);
             return;

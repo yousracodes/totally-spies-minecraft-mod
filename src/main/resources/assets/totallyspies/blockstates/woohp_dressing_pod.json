@@ -1,0 +1,1219 @@
+{
+ "variants": {
+  "facing=north,part=0,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_0"
+  },
+  "facing=north,part=0,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_0"
+  },
+  "facing=north,part=0,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_0"
+  },
+  "facing=east,part=0,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_0",
+   "y": 90
+  },
+  "facing=east,part=0,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_0",
+   "y": 90
+  },
+  "facing=east,part=0,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_0",
+   "y": 90
+  },
+  "facing=south,part=0,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_0",
+   "y": 180
+  },
+  "facing=south,part=0,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_0",
+   "y": 180
+  },
+  "facing=south,part=0,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_0",
+   "y": 180
+  },
+  "facing=west,part=0,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_0",
+   "y": 270
+  },
+  "facing=west,part=0,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_0",
+   "y": 270
+  },
+  "facing=west,part=0,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_0",
+   "y": 270
+  },
+  "facing=north,part=9,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_9"
+  },
+  "facing=north,part=9,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_9"
+  },
+  "facing=north,part=9,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_9"
+  },
+  "facing=east,part=9,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_9",
+   "y": 90
+  },
+  "facing=east,part=9,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_9",
+   "y": 90
+  },
+  "facing=east,part=9,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_9",
+   "y": 90
+  },
+  "facing=south,part=9,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_9",
+   "y": 180
+  },
+  "facing=south,part=9,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_9",
+   "y": 180
+  },
+  "facing=south,part=9,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_9",
+   "y": 180
+  },
+  "facing=west,part=9,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_9",
+   "y": 270
+  },
+  "facing=west,part=9,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_9",
+   "y": 270
+  },
+  "facing=west,part=9,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_9",
+   "y": 270
+  },
+  "facing=north,part=18,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_18"
+  },
+  "facing=north,part=18,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_18"
+  },
+  "facing=north,part=18,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_18"
+  },
+  "facing=east,part=18,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_18",
+   "y": 90
+  },
+  "facing=east,part=18,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_18",
+   "y": 90
+  },
+  "facing=east,part=18,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_18",
+   "y": 90
+  },
+  "facing=south,part=18,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_18",
+   "y": 180
+  },
+  "facing=south,part=18,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_18",
+   "y": 180
+  },
+  "facing=south,part=18,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_18",
+   "y": 180
+  },
+  "facing=west,part=18,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_18",
+   "y": 270
+  },
+  "facing=west,part=18,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_18",
+   "y": 270
+  },
+  "facing=west,part=18,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_18",
+   "y": 270
+  },
+  "facing=north,part=3,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_3"
+  },
+  "facing=north,part=3,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_3"
+  },
+  "facing=north,part=3,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_3"
+  },
+  "facing=east,part=3,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_3",
+   "y": 90
+  },
+  "facing=east,part=3,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_3",
+   "y": 90
+  },
+  "facing=east,part=3,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_3",
+   "y": 90
+  },
+  "facing=south,part=3,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_3",
+   "y": 180
+  },
+  "facing=south,part=3,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_3",
+   "y": 180
+  },
+  "facing=south,part=3,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_3",
+   "y": 180
+  },
+  "facing=west,part=3,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_3",
+   "y": 270
+  },
+  "facing=west,part=3,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_3",
+   "y": 270
+  },
+  "facing=west,part=3,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_3",
+   "y": 270
+  },
+  "facing=north,part=12,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_12"
+  },
+  "facing=north,part=12,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_12"
+  },
+  "facing=north,part=12,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_12"
+  },
+  "facing=east,part=12,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_12",
+   "y": 90
+  },
+  "facing=east,part=12,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_12",
+   "y": 90
+  },
+  "facing=east,part=12,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_12",
+   "y": 90
+  },
+  "facing=south,part=12,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_12",
+   "y": 180
+  },
+  "facing=south,part=12,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_12",
+   "y": 180
+  },
+  "facing=south,part=12,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_12",
+   "y": 180
+  },
+  "facing=west,part=12,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_12",
+   "y": 270
+  },
+  "facing=west,part=12,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_12",
+   "y": 270
+  },
+  "facing=west,part=12,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_12",
+   "y": 270
+  },
+  "facing=north,part=21,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_21"
+  },
+  "facing=north,part=21,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_21"
+  },
+  "facing=north,part=21,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_21"
+  },
+  "facing=east,part=21,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_21",
+   "y": 90
+  },
+  "facing=east,part=21,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_21",
+   "y": 90
+  },
+  "facing=east,part=21,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_21",
+   "y": 90
+  },
+  "facing=south,part=21,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_21",
+   "y": 180
+  },
+  "facing=south,part=21,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_21",
+   "y": 180
+  },
+  "facing=south,part=21,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_21",
+   "y": 180
+  },
+  "facing=west,part=21,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_21",
+   "y": 270
+  },
+  "facing=west,part=21,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_21",
+   "y": 270
+  },
+  "facing=west,part=21,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_21",
+   "y": 270
+  },
+  "facing=north,part=6,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_6"
+  },
+  "facing=north,part=6,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_6"
+  },
+  "facing=north,part=6,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_6"
+  },
+  "facing=east,part=6,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_6",
+   "y": 90
+  },
+  "facing=east,part=6,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_6",
+   "y": 90
+  },
+  "facing=east,part=6,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_6",
+   "y": 90
+  },
+  "facing=south,part=6,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_6",
+   "y": 180
+  },
+  "facing=south,part=6,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_6",
+   "y": 180
+  },
+  "facing=south,part=6,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_6",
+   "y": 180
+  },
+  "facing=west,part=6,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_6",
+   "y": 270
+  },
+  "facing=west,part=6,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_6",
+   "y": 270
+  },
+  "facing=west,part=6,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_6",
+   "y": 270
+  },
+  "facing=north,part=15,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_15"
+  },
+  "facing=north,part=15,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_15"
+  },
+  "facing=north,part=15,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_15"
+  },
+  "facing=east,part=15,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_15",
+   "y": 90
+  },
+  "facing=east,part=15,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_15",
+   "y": 90
+  },
+  "facing=east,part=15,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_15",
+   "y": 90
+  },
+  "facing=south,part=15,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_15",
+   "y": 180
+  },
+  "facing=south,part=15,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_15",
+   "y": 180
+  },
+  "facing=south,part=15,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_15",
+   "y": 180
+  },
+  "facing=west,part=15,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_15",
+   "y": 270
+  },
+  "facing=west,part=15,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_15",
+   "y": 270
+  },
+  "facing=west,part=15,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_15",
+   "y": 270
+  },
+  "facing=north,part=24,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_24"
+  },
+  "facing=north,part=24,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_24"
+  },
+  "facing=north,part=24,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_24"
+  },
+  "facing=east,part=24,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_24",
+   "y": 90
+  },
+  "facing=east,part=24,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_24",
+   "y": 90
+  },
+  "facing=east,part=24,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_24",
+   "y": 90
+  },
+  "facing=south,part=24,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_24",
+   "y": 180
+  },
+  "facing=south,part=24,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_24",
+   "y": 180
+  },
+  "facing=south,part=24,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_24",
+   "y": 180
+  },
+  "facing=west,part=24,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_24",
+   "y": 270
+  },
+  "facing=west,part=24,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_24",
+   "y": 270
+  },
+  "facing=west,part=24,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_24",
+   "y": 270
+  },
+  "facing=north,part=1,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_1"
+  },
+  "facing=north,part=1,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_1"
+  },
+  "facing=north,part=1,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_1"
+  },
+  "facing=east,part=1,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_1",
+   "y": 90
+  },
+  "facing=east,part=1,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_1",
+   "y": 90
+  },
+  "facing=east,part=1,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_1",
+   "y": 90
+  },
+  "facing=south,part=1,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_1",
+   "y": 180
+  },
+  "facing=south,part=1,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_1",
+   "y": 180
+  },
+  "facing=south,part=1,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_1",
+   "y": 180
+  },
+  "facing=west,part=1,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_1",
+   "y": 270
+  },
+  "facing=west,part=1,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_1",
+   "y": 270
+  },
+  "facing=west,part=1,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_1",
+   "y": 270
+  },
+  "facing=north,part=10,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_10"
+  },
+  "facing=north,part=10,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_10_clover"
+  },
+  "facing=north,part=10,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_10_alex"
+  },
+  "facing=east,part=10,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_10",
+   "y": 90
+  },
+  "facing=east,part=10,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_10_clover",
+   "y": 90
+  },
+  "facing=east,part=10,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_10_alex",
+   "y": 90
+  },
+  "facing=south,part=10,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_10",
+   "y": 180
+  },
+  "facing=south,part=10,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_10_clover",
+   "y": 180
+  },
+  "facing=south,part=10,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_10_alex",
+   "y": 180
+  },
+  "facing=west,part=10,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_10",
+   "y": 270
+  },
+  "facing=west,part=10,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_10_clover",
+   "y": 270
+  },
+  "facing=west,part=10,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_10_alex",
+   "y": 270
+  },
+  "facing=north,part=19,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_19"
+  },
+  "facing=north,part=19,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_19_clover"
+  },
+  "facing=north,part=19,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_19_alex"
+  },
+  "facing=east,part=19,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_19",
+   "y": 90
+  },
+  "facing=east,part=19,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_19_clover",
+   "y": 90
+  },
+  "facing=east,part=19,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_19_alex",
+   "y": 90
+  },
+  "facing=south,part=19,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_19",
+   "y": 180
+  },
+  "facing=south,part=19,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_19_clover",
+   "y": 180
+  },
+  "facing=south,part=19,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_19_alex",
+   "y": 180
+  },
+  "facing=west,part=19,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_19",
+   "y": 270
+  },
+  "facing=west,part=19,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_19_clover",
+   "y": 270
+  },
+  "facing=west,part=19,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_19_alex",
+   "y": 270
+  },
+  "facing=north,part=4,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_4"
+  },
+  "facing=north,part=4,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_4"
+  },
+  "facing=north,part=4,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_4"
+  },
+  "facing=east,part=4,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_4",
+   "y": 90
+  },
+  "facing=east,part=4,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_4",
+   "y": 90
+  },
+  "facing=east,part=4,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_4",
+   "y": 90
+  },
+  "facing=south,part=4,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_4",
+   "y": 180
+  },
+  "facing=south,part=4,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_4",
+   "y": 180
+  },
+  "facing=south,part=4,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_4",
+   "y": 180
+  },
+  "facing=west,part=4,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_4",
+   "y": 270
+  },
+  "facing=west,part=4,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_4",
+   "y": 270
+  },
+  "facing=west,part=4,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_4",
+   "y": 270
+  },
+  "facing=north,part=13,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_13"
+  },
+  "facing=north,part=13,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_13_clover"
+  },
+  "facing=north,part=13,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_13_alex"
+  },
+  "facing=east,part=13,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_13",
+   "y": 90
+  },
+  "facing=east,part=13,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_13_clover",
+   "y": 90
+  },
+  "facing=east,part=13,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_13_alex",
+   "y": 90
+  },
+  "facing=south,part=13,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_13",
+   "y": 180
+  },
+  "facing=south,part=13,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_13_clover",
+   "y": 180
+  },
+  "facing=south,part=13,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_13_alex",
+   "y": 180
+  },
+  "facing=west,part=13,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_13",
+   "y": 270
+  },
+  "facing=west,part=13,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_13_clover",
+   "y": 270
+  },
+  "facing=west,part=13,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_13_alex",
+   "y": 270
+  },
+  "facing=north,part=22,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_22"
+  },
+  "facing=north,part=22,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_22_clover"
+  },
+  "facing=north,part=22,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_22_alex"
+  },
+  "facing=east,part=22,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_22",
+   "y": 90
+  },
+  "facing=east,part=22,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_22_clover",
+   "y": 90
+  },
+  "facing=east,part=22,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_22_alex",
+   "y": 90
+  },
+  "facing=south,part=22,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_22",
+   "y": 180
+  },
+  "facing=south,part=22,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_22_clover",
+   "y": 180
+  },
+  "facing=south,part=22,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_22_alex",
+   "y": 180
+  },
+  "facing=west,part=22,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_22",
+   "y": 270
+  },
+  "facing=west,part=22,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_22_clover",
+   "y": 270
+  },
+  "facing=west,part=22,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_22_alex",
+   "y": 270
+  },
+  "facing=north,part=7,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_7"
+  },
+  "facing=north,part=7,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_7"
+  },
+  "facing=north,part=7,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_7"
+  },
+  "facing=east,part=7,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_7",
+   "y": 90
+  },
+  "facing=east,part=7,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_7",
+   "y": 90
+  },
+  "facing=east,part=7,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_7",
+   "y": 90
+  },
+  "facing=south,part=7,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_7",
+   "y": 180
+  },
+  "facing=south,part=7,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_7",
+   "y": 180
+  },
+  "facing=south,part=7,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_7",
+   "y": 180
+  },
+  "facing=west,part=7,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_7",
+   "y": 270
+  },
+  "facing=west,part=7,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_7",
+   "y": 270
+  },
+  "facing=west,part=7,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_7",
+   "y": 270
+  },
+  "facing=north,part=16,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_16"
+  },
+  "facing=north,part=16,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_16"
+  },
+  "facing=north,part=16,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_16"
+  },
+  "facing=east,part=16,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_16",
+   "y": 90
+  },
+  "facing=east,part=16,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_16",
+   "y": 90
+  },
+  "facing=east,part=16,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_16",
+   "y": 90
+  },
+  "facing=south,part=16,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_16",
+   "y": 180
+  },
+  "facing=south,part=16,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_16",
+   "y": 180
+  },
+  "facing=south,part=16,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_16",
+   "y": 180
+  },
+  "facing=west,part=16,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_16",
+   "y": 270
+  },
+  "facing=west,part=16,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_16",
+   "y": 270
+  },
+  "facing=west,part=16,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_16",
+   "y": 270
+  },
+  "facing=north,part=25,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_25"
+  },
+  "facing=north,part=25,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_25"
+  },
+  "facing=north,part=25,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_25"
+  },
+  "facing=east,part=25,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_25",
+   "y": 90
+  },
+  "facing=east,part=25,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_25",
+   "y": 90
+  },
+  "facing=east,part=25,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_25",
+   "y": 90
+  },
+  "facing=south,part=25,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_25",
+   "y": 180
+  },
+  "facing=south,part=25,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_25",
+   "y": 180
+  },
+  "facing=south,part=25,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_25",
+   "y": 180
+  },
+  "facing=west,part=25,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_25",
+   "y": 270
+  },
+  "facing=west,part=25,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_25",
+   "y": 270
+  },
+  "facing=west,part=25,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_25",
+   "y": 270
+  },
+  "facing=north,part=2,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_2"
+  },
+  "facing=north,part=2,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_2"
+  },
+  "facing=north,part=2,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_2"
+  },
+  "facing=east,part=2,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_2",
+   "y": 90
+  },
+  "facing=east,part=2,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_2",
+   "y": 90
+  },
+  "facing=east,part=2,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_2",
+   "y": 90
+  },
+  "facing=south,part=2,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_2",
+   "y": 180
+  },
+  "facing=south,part=2,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_2",
+   "y": 180
+  },
+  "facing=south,part=2,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_2",
+   "y": 180
+  },
+  "facing=west,part=2,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_2",
+   "y": 270
+  },
+  "facing=west,part=2,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_2",
+   "y": 270
+  },
+  "facing=west,part=2,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_2",
+   "y": 270
+  },
+  "facing=north,part=11,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_11"
+  },
+  "facing=north,part=11,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_11"
+  },
+  "facing=north,part=11,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_11"
+  },
+  "facing=east,part=11,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_11",
+   "y": 90
+  },
+  "facing=east,part=11,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_11",
+   "y": 90
+  },
+  "facing=east,part=11,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_11",
+   "y": 90
+  },
+  "facing=south,part=11,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_11",
+   "y": 180
+  },
+  "facing=south,part=11,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_11",
+   "y": 180
+  },
+  "facing=south,part=11,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_11",
+   "y": 180
+  },
+  "facing=west,part=11,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_11",
+   "y": 270
+  },
+  "facing=west,part=11,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_11",
+   "y": 270
+  },
+  "facing=west,part=11,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_11",
+   "y": 270
+  },
+  "facing=north,part=20,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_20"
+  },
+  "facing=north,part=20,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_20"
+  },
+  "facing=north,part=20,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_20"
+  },
+  "facing=east,part=20,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_20",
+   "y": 90
+  },
+  "facing=east,part=20,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_20",
+   "y": 90
+  },
+  "facing=east,part=20,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_20",
+   "y": 90
+  },
+  "facing=south,part=20,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_20",
+   "y": 180
+  },
+  "facing=south,part=20,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_20",
+   "y": 180
+  },
+  "facing=south,part=20,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_20",
+   "y": 180
+  },
+  "facing=west,part=20,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_20",
+   "y": 270
+  },
+  "facing=west,part=20,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_20",
+   "y": 270
+  },
+  "facing=west,part=20,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_20",
+   "y": 270
+  },
+  "facing=north,part=5,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_5"
+  },
+  "facing=north,part=5,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_5"
+  },
+  "facing=north,part=5,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_5"
+  },
+  "facing=east,part=5,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_5",
+   "y": 90
+  },
+  "facing=east,part=5,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_5",
+   "y": 90
+  },
+  "facing=east,part=5,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_5",
+   "y": 90
+  },
+  "facing=south,part=5,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_5",
+   "y": 180
+  },
+  "facing=south,part=5,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_5",
+   "y": 180
+  },
+  "facing=south,part=5,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_5",
+   "y": 180
+  },
+  "facing=west,part=5,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_5",
+   "y": 270
+  },
+  "facing=west,part=5,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_5",
+   "y": 270
+  },
+  "facing=west,part=5,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_5",
+   "y": 270
+  },
+  "facing=north,part=14,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_14"
+  },
+  "facing=north,part=14,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_14"
+  },
+  "facing=north,part=14,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_14"
+  },
+  "facing=east,part=14,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_14",
+   "y": 90
+  },
+  "facing=east,part=14,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_14",
+   "y": 90
+  },
+  "facing=east,part=14,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_14",
+   "y": 90
+  },
+  "facing=south,part=14,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_14",
+   "y": 180
+  },
+  "facing=south,part=14,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_14",
+   "y": 180
+  },
+  "facing=south,part=14,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_14",
+   "y": 180
+  },
+  "facing=west,part=14,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_14",
+   "y": 270
+  },
+  "facing=west,part=14,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_14",
+   "y": 270
+  },
+  "facing=west,part=14,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_14",
+   "y": 270
+  },
+  "facing=north,part=23,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_23"
+  },
+  "facing=north,part=23,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_23"
+  },
+  "facing=north,part=23,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_23"
+  },
+  "facing=east,part=23,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_23",
+   "y": 90
+  },
+  "facing=east,part=23,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_23",
+   "y": 90
+  },
+  "facing=east,part=23,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_23",
+   "y": 90
+  },
+  "facing=south,part=23,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_23",
+   "y": 180
+  },
+  "facing=south,part=23,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_23",
+   "y": 180
+  },
+  "facing=south,part=23,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_23",
+   "y": 180
+  },
+  "facing=west,part=23,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_23",
+   "y": 270
+  },
+  "facing=west,part=23,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_23",
+   "y": 270
+  },
+  "facing=west,part=23,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_23",
+   "y": 270
+  },
+  "facing=north,part=8,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_8"
+  },
+  "facing=north,part=8,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_8"
+  },
+  "facing=north,part=8,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_8"
+  },
+  "facing=east,part=8,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_8",
+   "y": 90
+  },
+  "facing=east,part=8,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_8",
+   "y": 90
+  },
+  "facing=east,part=8,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_8",
+   "y": 90
+  },
+  "facing=south,part=8,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_8",
+   "y": 180
+  },
+  "facing=south,part=8,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_8",
+   "y": 180
+  },
+  "facing=south,part=8,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_8",
+   "y": 180
+  },
+  "facing=west,part=8,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_8",
+   "y": 270
+  },
+  "facing=west,part=8,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_8",
+   "y": 270
+  },
+  "facing=west,part=8,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_8",
+   "y": 270
+  },
+  "facing=north,part=17,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_17"
+  },
+  "facing=north,part=17,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_17"
+  },
+  "facing=north,part=17,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_17"
+  },
+  "facing=east,part=17,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_17",
+   "y": 90
+  },
+  "facing=east,part=17,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_17",
+   "y": 90
+  },
+  "facing=east,part=17,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_17",
+   "y": 90
+  },
+  "facing=south,part=17,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_17",
+   "y": 180
+  },
+  "facing=south,part=17,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_17",
+   "y": 180
+  },
+  "facing=south,part=17,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_17",
+   "y": 180
+  },
+  "facing=west,part=17,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_17",
+   "y": 270
+  },
+  "facing=west,part=17,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_17",
+   "y": 270
+  },
+  "facing=west,part=17,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_17",
+   "y": 270
+  },
+  "facing=north,part=26,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_26"
+  },
+  "facing=north,part=26,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_26"
+  },
+  "facing=north,part=26,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_26"
+  },
+  "facing=east,part=26,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_26",
+   "y": 90
+  },
+  "facing=east,part=26,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_26",
+   "y": 90
+  },
+  "facing=east,part=26,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_26",
+   "y": 90
+  },
+  "facing=south,part=26,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_26",
+   "y": 180
+  },
+  "facing=south,part=26,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_26",
+   "y": 180
+  },
+  "facing=south,part=26,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_26",
+   "y": 180
+  },
+  "facing=west,part=26,suit=sam": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_26",
+   "y": 270
+  },
+  "facing=west,part=26,suit=clover": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_26",
+   "y": 270
+  },
+  "facing=west,part=26,suit=alex": {
+   "model": "totallyspies:block/woohp_dressing_pod/part_26",
+   "y": 270
+  }
+ }
+}

@@ -15,6 +15,7 @@ import com.totallyspies.entity.MegaFogCloudEntity;
 import com.totallyspies.entity.SoapBubbleEntity;
 import com.totallyspies.entity.TitaniumWebFieldEntity;
 import com.totallyspies.entity.TitaniumWebProjectileEntity;
+import com.totallyspies.entity.WoohpSeatEntity;
 import com.totallyspies.entity.WoohpStaffEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -160,6 +161,16 @@ public final class ModEntities {
                     .updateInterval(5)
                     .fireImmune()
                     .build("mega_fog_cloud")
+    );
+
+    public static final RegistryObject<EntityType<WoohpSeatEntity>> WOOHP_SEAT = ENTITY_TYPES.register(
+            "woohp_seat",
+            () -> EntityType.Builder.<WoohpSeatEntity>of(WoohpSeatEntity::new, MobCategory.MISC)
+                    .sized(0.01F, 0.01F)
+                    .clientTrackingRange(32)
+                    .updateInterval(10)
+                    .fireImmune()
+                    .build("woohp_seat")
     );
 
     private ModEntities() {

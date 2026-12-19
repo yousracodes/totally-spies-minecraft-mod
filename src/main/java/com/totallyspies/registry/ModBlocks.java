@@ -21,6 +21,7 @@ import com.totallyspies.block.WoohpDropChuteBlock;
 import com.totallyspies.block.WoohpHoloGlobeBlock;
 import com.totallyspies.block.WoohpHoloTargetBlock;
 import com.totallyspies.block.WoohpLaserEmitterBlock;
+import com.totallyspies.block.WoohpLoungeChairBlock;
 import com.totallyspies.block.WoohpPropBlock;
 import com.totallyspies.block.WoohpSecurityCameraBlock;
 import com.totallyspies.block.WoohpSlidingDoorBlock;
@@ -29,12 +30,16 @@ import com.totallyspies.block.WoohpTubeGlassBlock;
 import com.totallyspies.block.WoohpTubePadBlock;
 import com.totallyspies.block.WoohpWallDecorBlock;
 import com.totallyspies.block.WoohpWallSignBlock;
+import com.totallyspies.block.glam.GlamVanityWallBlock;
+import com.totallyspies.block.glam.WoohpDressingPodBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.GlassBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -117,7 +122,7 @@ public final class ModBlocks {
 
     public static final RegistryObject<Block> WOOHP_LOUNGE_CHAIR = BLOCKS.register(
             "woohp_lounge_chair",
-            () -> new WoohpDirectionalDecorBlock(
+            () -> new WoohpLoungeChairBlock(
                     Block.Properties.copy(Blocks.QUARTZ_BLOCK).lightLevel(state -> 3).strength(2.5F, 10.0F).sound(SoundType.WOOL).noOcclusion(),
                     Block.box(1.0D, 0.0D, 1.0D, 15.0D, 14.0D, 15.0D)
             )
@@ -385,6 +390,22 @@ public final class ModBlocks {
                     .instabreak()
                     .sound(SoundType.METAL)
                     .pushReaction(PushReaction.DESTROY))
+    );
+
+    public static final RegistryObject<Block> GLAM_VANITY_WALL = BLOCKS.register(
+            "glam_vanity_wall",
+            () -> new GlamVanityWallBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PINK)
+                    .strength(2.0F, 6.0F)
+                    .sound(SoundType.GLASS))
+    );
+
+    public static final RegistryObject<Block> WOOHP_DRESSING_POD = BLOCKS.register(
+            "woohp_dressing_pod",
+            () -> new WoohpDressingPodBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PINK)
+                    .strength(2.0F, 6.0F)
+                    .sound(SoundType.GLASS))
     );
 
     private ModBlocks() {

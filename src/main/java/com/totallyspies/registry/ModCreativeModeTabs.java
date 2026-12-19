@@ -110,6 +110,8 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.WOOHP_HOLO_GLOBE.get());
                         output.accept(ModItems.WOOHP_SECURITY_CAMERA.get());
                         output.accept(ModItems.WOOHP_LASER_EMITTER.get());
+                        output.accept(ModItems.GLAM_VANITY_WALL.get());
+                        output.accept(ModItems.WOOHP_DRESSING_POD.get());
                     })
                     .build()
     );

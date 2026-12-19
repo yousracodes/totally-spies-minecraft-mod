@@ -1,0 +1,7 @@
+{
+ "parent": "totallyspies:block/woohp_dressing_pod/part_10",
+ "textures": {
+  "suit": "totallyspies:block/glam/suit_alex",
+  "suit_boot": "totallyspies:block/glam/suit_boot_alex"
+ }
+}

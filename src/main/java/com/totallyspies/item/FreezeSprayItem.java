@@ -3,6 +3,7 @@ package com.totallyspies.item;
 import com.totallyspies.block.FreezeSprayBlock;
 import com.totallyspies.registry.ModBlocks;
 import com.totallyspies.registry.ModParticles;
+import com.totallyspies.world.WoohpProtectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -154,6 +155,9 @@ public class FreezeSprayItem extends Item {
         int frozenBlocks = 0;
 
         for (BlockPos pos : BlockPos.betweenClosed(playerPos.offset(-radius, -radius, -radius), playerPos.offset(radius, radius, radius))) {
+            if (WoohpProtectionEvents.isProtectedFromGadgets(level, pos, player)) {
+                continue;
+            }
             BlockState state = level.getBlockState(pos);
             if (!state.is(Blocks.WATER)) {
                 continue;

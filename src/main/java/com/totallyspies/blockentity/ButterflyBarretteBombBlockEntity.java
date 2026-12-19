@@ -3,6 +3,7 @@ package com.totallyspies.blockentity;
 import com.totallyspies.block.ButterflyBarretteBombBlock;
 import com.totallyspies.registry.ModBlockEntities;
 import com.totallyspies.world.ModDimensions;
+import com.totallyspies.world.WoohpProtectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -133,10 +134,8 @@ public class ButterflyBarretteBombBlockEntity extends BlockEntity {
         serverLevel.sendParticles(PINK_SPARK_DUST, center.x, center.y, center.z, 36, 1.4D, 1.4D, 1.4D, 0.12D);
         serverLevel.sendParticles(AMBER_SPARK_DUST, center.x, center.y, center.z, 18, 1.1D, 1.1D, 1.1D, 0.10D);
 
-        // Destroy ONLY glass blocks/panes inside the blast radius (no other terrain damage!)
-        boolean allowBlockBreaking = !serverLevel.dimension().equals(ModDimensions.WOOHP_LEVEL)
-                || (owner != null && owner.isCreative());
-        if (allowBlockBreaking) {
+        // Destroy ONLY non-WOOHP glass blocks/panes inside the blast radius
+        if (!WoohpProtectionEvents.isWoohpDimension(serverLevel)) {
             shatterGlassInRadius(serverLevel, center, owner);
         }
 
@@ -151,6 +150,9 @@ public class ButterflyBarretteBombBlockEntity extends BlockEntity {
 
         for (BlockPos targetPos : BlockPos.betweenClosed(origin.offset(-r, -r, -r), origin.offset(r, r, r))) {
             if (Vec3.atCenterOf(targetPos).distanceToSqr(center) > radiusSq) {
+                continue;
+            }
+            if (WoohpProtectionEvents.isProtectedFromGadgets(level, targetPos, owner)) {
                 continue;
             }
             BlockState targetState = level.getBlockState(targetPos);

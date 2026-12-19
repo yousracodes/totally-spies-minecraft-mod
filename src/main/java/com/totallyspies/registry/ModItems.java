@@ -456,6 +456,16 @@ public final class ModItems {
             () -> new BlockItem(ModBlocks.WOOHP_LASER_EMITTER.get(), new Item.Properties())
     );
 
+    public static final RegistryObject<Item> GLAM_VANITY_WALL = ITEMS.register(
+            "glam_vanity_wall",
+            () -> new BlockItem(ModBlocks.GLAM_VANITY_WALL.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_DRESSING_POD = ITEMS.register(
+            "woohp_dressing_pod",
+            () -> new BlockItem(ModBlocks.WOOHP_DRESSING_POD.get(), new Item.Properties())
+    );
+
     private ModItems() {
     }
 

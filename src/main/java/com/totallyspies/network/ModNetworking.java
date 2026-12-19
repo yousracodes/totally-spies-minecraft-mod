@@ -147,5 +147,17 @@ public final class ModNetworking {
                 .consumerMainThread(SyncMegaFogConcealmentPacket::handle)
                 .add();
 
+        CHANNEL.messageBuilder(OpenDressingPodPacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(OpenDressingPodPacket::encode)
+                .decoder(OpenDressingPodPacket::decode)
+                .consumerMainThread(OpenDressingPodPacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(DressingPodActionPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(DressingPodActionPacket::encode)
+                .decoder(DressingPodActionPacket::decode)
+                .consumerMainThread(DressingPodActionPacket::handle)
+                .add();
+
     }
 }

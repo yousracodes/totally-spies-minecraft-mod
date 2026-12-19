@@ -1,5 +1,6 @@
 package com.totallyspies.item.lasergadget;
 
+import com.totallyspies.world.WoohpProtectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
@@ -101,6 +102,9 @@ public interface LaserGadget {
     }
 
     private void breakGlassBlock(Level level, BlockPos blockPos, Player player) {
+        if (WoohpProtectionEvents.isProtectedFromGadgets(level, blockPos, player)) {
+            return;
+        }
         BlockState state = level.getBlockState(blockPos);
         ResourceLocation blockId = ForgeRegistries.BLOCKS.getKey(state.getBlock());
         if (blockId == null || !blockId.getPath().contains("glass")) {

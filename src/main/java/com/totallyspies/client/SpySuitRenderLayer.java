@@ -3,6 +3,7 @@ package com.totallyspies.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.totallyspies.gui.CompowderScreen;
+import com.totallyspies.gui.DressingPodScreen;
 import com.totallyspies.spy.CustomOutfitSlot;
 import com.totallyspies.spy.OutfitColor;
 import com.totallyspies.spy.OutfitHeadwear;
@@ -34,7 +35,9 @@ public class SpySuitRenderLayer extends RenderLayer<AbstractClientPlayer, Player
             return;
         }
 
-        boolean allowPreview = Minecraft.getInstance().screen instanceof CompowderScreen;
+        Minecraft mc = Minecraft.getInstance();
+        boolean allowPreview = mc.screen instanceof CompowderScreen
+                || (mc.screen instanceof DressingPodScreen && player == mc.player);
         boolean useSlim = "slim".equals(player.getModelName());
         int overlay = LivingEntityRenderer.getOverlayCoords(player, 0.0F);
         PlayerModel<AbstractClientPlayer> parentModel = getParentModel();
