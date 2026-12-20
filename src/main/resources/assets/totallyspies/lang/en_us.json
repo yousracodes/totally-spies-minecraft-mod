@@ -251,5 +251,20 @@
   "tooltip.totallyspies.instant_highly_concentrated_mega_fog_spray.distract": "Distracts and disorients nearby hostile mobs for 10 seconds.",
   "tooltip.totallyspies.instant_highly_concentrated_mega_fog_spray.stealth": "Multiplayer stealth: other players see dense smoke fog around you, but cannot see you.",
   "tooltip.totallyspies.instant_highly_concentrated_mega_fog_spray.place": "Shift + right-click a surface to place the bottle.",
-  "message.totallyspies.mega_fog_spray.deployed": "Mega Fog deployed! Concealed for %ss (%s hostile mobs distracted)"
+  "message.totallyspies.mega_fog_spray.deployed": "Mega Fog deployed! Concealed for %ss (%s hostile mobs distracted)",
+  "entity.totallyspies.submarine_hq": "Spy Submarine HQ",
+  "item.totallyspies.submarine_hq": "Spy Submarine HQ",
+  "key.totallyspies.submarine_descend": "Submarine: descend",
+  "key.totallyspies.submarine_headlights": "Submarine: headlights",
+  "message.totallyspies.submarine.pilot_help": "W/S thrust, A/D turn, Space up, Left Alt down (rebindable), H lights, Shift stand up",
+  "message.totallyspies.submarine.seat_taken": "Someone is already sitting there",
+  "message.totallyspies.submarine.no_room": "Not enough room to place the submarine here",
+  "container.totallyspies.submarine.storage_port": "Port Storage",
+  "container.totallyspies.submarine.storage_starboard": "Starboard Storage",
+  "container.totallyspies.submarine.engine": "Submarine Engine (Add Coal / Wood)",
+  "message.totallyspies.submarine.no_fuel": "Engine out of fuel! Add coal or wood to the Engine.",
+  "message.totallyspies.submarine.fuel_status": "Engine Fuel: %s",
+  "message.totallyspies.submarine.hull_hp": "Submarine Hull: %s / %s HP (Shift + Attack to pack up)",
+  "tooltip.totallyspies.submarine.stored_items": "Stored items: %s stacks",
+  "tooltip.totallyspies.submarine.stored_fuel": "Engine fuel: %s"
 }

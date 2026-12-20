@@ -12,6 +12,7 @@ import com.totallyspies.registry.ModRecipeSerializers;
 import com.totallyspies.registry.ModSounds;
 import com.totallyspies.effect.ModEffects;
 import com.totallyspies.network.ModNetworking;
+import com.totallyspies.submarine.SubmarineModule;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -37,6 +38,7 @@ public class TotallySpies {
         ModRecipeSerializers.register(modEventBus);
         ModSounds.register(modEventBus);
         ModEffects.register(modEventBus);
+        SubmarineModule.init(modEventBus);
 
         modEventBus.addListener(this::commonSetup);
         MinecraftForge.EVENT_BUS.register(this);

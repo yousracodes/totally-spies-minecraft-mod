@@ -6,7 +6,8 @@
   "refmap": "totallyspies.refmap.json",
   "mixins": [
     "LivingEntityGoldenPetrificationMixin",
-    "LivingEntitySlipMixin"
+    "LivingEntitySlipMixin",
+    "SubmarineEntityMixin"
   ],
   "client": [
     "client.LivingEntityRendererMixin",
@@ -14,7 +15,8 @@
     "client.HumanoidArmorLayerMixin",
     "client.BinocularsMouseHandlerMixin",
     "client.BinocularsPlayerItemInHandLayerMixin",
-    "client.BinocularsPlayerModelMixin"
+    "client.BinocularsPlayerModelMixin",
+    "client.SubmarineRainMixin"
   ],
   "injectors": {
     "defaultRequire": 1

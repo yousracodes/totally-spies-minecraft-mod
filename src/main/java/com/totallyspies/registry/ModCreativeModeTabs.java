@@ -1,6 +1,7 @@
 package com.totallyspies.registry;
 
 import com.totallyspies.TotallySpies;
+import com.totallyspies.submarine.SubmarineRegistry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -60,6 +61,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.BANANA_CLIP_BOOMERANG.get());
                         output.accept(ModItems.ALL_WEATHER_UMBRELLA.get());
                         output.accept(ModItems.DYNAMITE_EXPLODING_DIAMOND_EARRINGS.get());
+                        output.accept(SubmarineRegistry.SUBMARINE_ITEM.get());
                     })
                     .build()
     );
