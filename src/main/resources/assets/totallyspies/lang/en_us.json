@@ -266,5 +266,13 @@
   "message.totallyspies.submarine.fuel_status": "Engine Fuel: %s",
   "message.totallyspies.submarine.hull_hp": "Submarine Hull: %s / %s HP (Shift + Attack to pack up)",
   "tooltip.totallyspies.submarine.stored_items": "Stored items: %s stacks",
-  "tooltip.totallyspies.submarine.stored_fuel": "Engine fuel: %s"
+  "tooltip.totallyspies.submarine.stored_fuel": "Engine fuel: %s",
+  "block.totallyspies.woohp_crafting_table": "WOOHP Crafting Table",
+  "item.totallyspies.woohp_crafting_table": "WOOHP Crafting Table",
+  "container.totallyspies.woohp_crafting_table": "WOOHP Crafting Table",
+  "gui.totallyspies.woohp_crafting.blueprints": "BLUEPRINTS",
+  "gui.totallyspies.woohp_crafting.ingredients": "INGREDIENTS",
+  "gui.totallyspies.woohp_crafting.search": "Search gadgets...",
+  "gui.totallyspies.woohp_crafting.autofill": "Auto-Fill",
+  "gui.totallyspies.woohp_crafting.clear": "Clear"
 }

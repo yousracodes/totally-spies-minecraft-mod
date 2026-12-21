@@ -6,6 +6,7 @@ import com.totallyspies.blockentity.ButterflyBarretteBombBlockEntity;
 import com.totallyspies.blockentity.CompowderBlockEntity;
 import com.totallyspies.blockentity.JetpackBackpackBlockEntity;
 import com.totallyspies.blockentity.TrackingDeviceBlockEntity;
+import com.totallyspies.blockentity.WoohpCraftingTableBlockEntity;
 import com.totallyspies.blockentity.WoohpDisplayCaseBlockEntity;
 import com.totallyspies.blockentity.WoohpHoloGlobeBlockEntity;
 import com.totallyspies.blockentity.WoohpLaserEmitterBlockEntity;
@@ -62,6 +63,15 @@ public final class ModBlockEntities {
                     () -> BlockEntityType.Builder.of(
                             WoohpDisplayCaseBlockEntity::new,
                             ModBlocks.WOOHP_DISPLAY_CASE.get()
+                    ).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<WoohpCraftingTableBlockEntity>> WOOHP_CRAFTING_TABLE =
+            BLOCK_ENTITIES.register(
+                    "woohp_crafting_table",
+                    () -> BlockEntityType.Builder.of(
+                            WoohpCraftingTableBlockEntity::new,
+                            ModBlocks.WOOHP_CRAFTING_TABLE.get()
                     ).build(null)
             );
 

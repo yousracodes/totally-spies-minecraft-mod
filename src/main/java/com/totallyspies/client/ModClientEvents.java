@@ -37,6 +37,7 @@ public final class ModClientEvents {
         event.enqueueWork(() -> {
             MenuScreens.register(ModMenus.HOVERBOARD.get(), HoverboardScreen::new);
             MenuScreens.register(ModMenus.JETPACK.get(), JetpackScreen::new);
+            MenuScreens.register(ModMenus.WOOHP_CRAFTING.get(), WoohpCraftingScreen::new);
             ItemProperties.register(
                 ModItems.LASER_LIPSTICK.get(),
                 new ResourceLocation(TotallySpies.MOD_ID, "firing"),
@@ -123,6 +124,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(ModEntities.WOOHP_SEAT.get(), EmptyEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.COMPOWDER.get(), CompowderBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WOOHP_DISPLAY_CASE.get(), WoohpDisplayCaseRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.WOOHP_CRAFTING_TABLE.get(), WoohpCraftingTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WOOHP_HOLO_GLOBE.get(), WoohpHoloGlobeRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WOOHP_SECURITY_CAMERA.get(), WoohpSecurityCameraRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WOOHP_LASER_EMITTER.get(), WoohpLaserEmitterRenderer::new);

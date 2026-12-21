@@ -2,6 +2,7 @@ package com.totallyspies.recipe;
 
 import com.totallyspies.registry.ModItems;
 import com.totallyspies.registry.ModRecipeSerializers;
+import com.totallyspies.registry.ModRecipeTypes;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
@@ -9,11 +10,17 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
-public class TitaniumSpiderWebRefillRecipe extends CustomRecipe {
+public class TitaniumSpiderWebRefillRecipe extends CustomRecipe implements WoohpCraftingRecipe {
     public TitaniumSpiderWebRefillRecipe(ResourceLocation id, CraftingBookCategory category) {
         super(id, category);
+    }
+
+    @Override
+    public RecipeType<?> getType() {
+        return ModRecipeTypes.WOOHP_CRAFTING.get();
     }
 
     @Override

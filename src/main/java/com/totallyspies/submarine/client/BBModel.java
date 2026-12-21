@@ -26,8 +26,22 @@ public final class BBModel {
     public static final class Group {
         public String name = "";
         public float ox, oy, oz, rx, ry, rz;
+        public boolean hasRotation;
+        public boolean interior;
+        public int animType;
         public final List<Quad> quads = new ArrayList<>();
         public final List<Group> children = new ArrayList<>();
+        public Quad[] quadArray = new Quad[0];
+        public Group[] childArray = new Group[0];
+
+        public void bakeArrays() {
+            this.hasRotation = (rx != 0 || ry != 0 || rz != 0);
+            this.quadArray = quads.toArray(new Quad[0]);
+            this.childArray = children.toArray(new Group[0]);
+            for (Group c : childArray) {
+                c.bakeArrays();
+            }
+        }
     }
 
     public record Texture(ResourceLocation location, String name) {}
@@ -76,6 +90,7 @@ public final class BBModel {
         m.readChildren(json.getAsJsonArray("outliner"), m.root, elements, groupDefs, texByUuid, texSize, placed);
         for (Map.Entry<String, JsonObject> e : elements.entrySet())   // elements outside any group
             if (!placed.contains(e.getKey())) m.addElement(e.getValue(), m.root, texByUuid, texSize);
+        m.root.bakeArrays();
         return m;
     }
 

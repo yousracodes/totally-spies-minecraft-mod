@@ -311,6 +311,11 @@ public final class ModItems {
             () -> new BlockItem(ModBlocks.GADGET_WORKBENCH.get(), new Item.Properties())
     );
 
+    public static final RegistryObject<Item> WOOHP_CRAFTING_TABLE = ITEMS.register(
+            "woohp_crafting_table",
+            () -> new BlockItem(ModBlocks.WOOHP_CRAFTING_TABLE.get(), new Item.Properties())
+    );
+
     public static final RegistryObject<Item> SUIT_WARDROBE = ITEMS.register(
             "suit_wardrobe",
             () -> new BlockItem(ModBlocks.SUIT_WARDROBE.get(), new Item.Properties())

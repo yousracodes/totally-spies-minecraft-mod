@@ -3,6 +3,7 @@ package com.totallyspies.registry;
 import com.totallyspies.TotallySpies;
 import com.totallyspies.menu.HoverboardMenu;
 import com.totallyspies.menu.JetpackMenu;
+import com.totallyspies.menu.WoohpCraftingMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -16,6 +17,8 @@ public final class ModMenus {
             "hoverboard", () -> IForgeMenuType.create(HoverboardMenu::new));
     public static final RegistryObject<MenuType<JetpackMenu>> JETPACK = MENUS.register(
             "jetpack", () -> IForgeMenuType.create(JetpackMenu::new));
+    public static final RegistryObject<MenuType<WoohpCraftingMenu>> WOOHP_CRAFTING = MENUS.register(
+            "woohp_crafting", () -> IForgeMenuType.create(WoohpCraftingMenu::new));
 
     private ModMenus() {
     }

@@ -9,6 +9,7 @@ import com.totallyspies.registry.ModItems;
 import com.totallyspies.registry.ModMenus;
 import com.totallyspies.registry.ModParticles;
 import com.totallyspies.registry.ModRecipeSerializers;
+import com.totallyspies.registry.ModRecipeTypes;
 import com.totallyspies.registry.ModSounds;
 import com.totallyspies.effect.ModEffects;
 import com.totallyspies.network.ModNetworking;
@@ -35,6 +36,7 @@ public class TotallySpies {
         ModBlockEntities.register(modEventBus);
         ModEntities.register(modEventBus);
         ModParticles.register(modEventBus);
+        ModRecipeTypes.register(modEventBus);
         ModRecipeSerializers.register(modEventBus);
         ModSounds.register(modEventBus);
         ModEffects.register(modEventBus);

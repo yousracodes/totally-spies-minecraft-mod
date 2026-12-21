@@ -34,41 +34,92 @@ import org.joml.Matrix4f;
 import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 
 /** Renders the hull straight from the Blockbench project, animating the named groups. */
 public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final ResourceLocation MODEL_LOCATION = new ResourceLocation(SubmarineModule.MODID, "models/entity/submarine_hq.bbmodel");
+    private static final ResourceLocation DEFAULT_TEXTURE = new ResourceLocation(SubmarineModule.MODID, "textures/entity/submarine/hull_purple.png");
     private static final Set<String> INTERIOR_GROUPS = Set.of("interior", "lights", "door_inner", "airlock_water", "engine_fire");
     private static final Set<String> INTERIOR_TEXTURES = Set.of("interior_wall", "floor_tile", "ceiling_panel", "airlock_wall", "airlock_grate");
     private static final float[][] AMBIENT_TINT = {{1.0F, 0.62F, 0.9F}, {0.55F, 0.95F, 1.0F}, {0.52F, 0.40F, 0.72F}};
     private static final float[][] INTERIOR_WASH = {{1.0F, 0.84F, 0.95F}, {0.82F, 0.97F, 1.0F}, {0.72F, 0.62F, 0.88F}};
+    private static final double[][] WATER_SAMPLES = {{0, 0}, {0, 4.0}, {0, -4.0}, {2.5, 0}, {-2.5, 0}};
+    private static final double INTERIOR_DETAIL_DIST_SQR = 36.0D * 36.0D;
+
+    private static final int ANIM_NONE = 0;
+    private static final int ANIM_HATCH_OUTER = 1;
+    private static final int ANIM_DOOR_INNER = 2;
+    private static final int ANIM_AIRLOCK_WATER = 3;
+    private static final int ANIM_THRUSTER_LEFT = 4;
+    private static final int ANIM_THRUSTER_RIGHT = 5;
+    private static final int ANIM_PROPELLER_LEFT = 6;
+    private static final int ANIM_PROPELLER_RIGHT = 7;
+    private static final int ANIM_ENGINE_FIRE = 8;
 
     static BBModel model;
     private static RenderType[] types;
-    private static boolean[] emissive, interiorTex, ambientTex, headlightTex;
+    private static boolean[] emissive, interiorTex, ambientTex, headlightTex, translucentTex;
+
+    // Reusable per-tick scratch structures (render thread only)
+    private static final BlockPos.MutableBlockPos SCRATCH_POS = new BlockPos.MutableBlockPos();
+    private static final BlockPos.MutableBlockPos SCRATCH_ABOVE = new BlockPos.MutableBlockPos();
+    private static final Map<Integer, WaterMaskCache> WATER_MASK_CACHE = new HashMap<>();
 
     public static final ResourceManagerReloadListener RELOADER = rm -> {
         try {
             model = BBModel.load(rm, MODEL_LOCATION, SubmarineModule.MODID);
             int n = model.textures.size();
-            types = new RenderType[n]; emissive = new boolean[n]; interiorTex = new boolean[n]; ambientTex = new boolean[n]; headlightTex = new boolean[n];
+            types = new RenderType[n]; emissive = new boolean[n]; interiorTex = new boolean[n]; ambientTex = new boolean[n]; headlightTex = new boolean[n]; translucentTex = new boolean[n];
             for (int i = 0; i < n; i++) {
                 BBModel.Texture t = model.textures.get(i);
                 emissive[i] = t.name().startsWith("glow_");
                 interiorTex[i] = INTERIOR_TEXTURES.contains(t.name());
                 ambientTex[i] = t.name().equals("glow_ambient");
                 headlightTex[i] = t.name().equals("glow_headlight");
+                translucentTex[i] = t.name().startsWith("glass_") || t.name().equals("glow_holo");
                 // glow_* textures are drawn full-bright; only the hologram one needs blending
                 types[i] = t.name().startsWith("glass_") ? RenderType.entityTranslucent(t.location())
                         : t.name().equals("glow_holo") ? RenderType.entityTranslucentEmissive(t.location()) : RenderType.entityCutout(t.location());
             }
+            bakeGroupMetadata(model.root, false);
+            WATER_MASK_CACHE.clear();
         } catch (Exception ex) {
             LOGGER.error("Could not load submarine model {}", MODEL_LOCATION, ex);
             model = null;
         }
     };
+
+    private static void bakeGroupMetadata(BBModel.Group g, boolean parentInterior) {
+        g.interior = parentInterior || INTERIOR_GROUPS.contains(g.name);
+        g.animType = switch (g.name) {
+            case "hatch_outer" -> ANIM_HATCH_OUTER;
+            case "door_inner" -> ANIM_DOOR_INNER;
+            case "airlock_water" -> ANIM_AIRLOCK_WATER;
+            case "thruster_left" -> ANIM_THRUSTER_LEFT;
+            case "thruster_right" -> ANIM_THRUSTER_RIGHT;
+            case "propeller_left" -> ANIM_PROPELLER_LEFT;
+            case "propeller_right" -> ANIM_PROPELLER_RIGHT;
+            case "engine_fire" -> ANIM_ENGINE_FIRE;
+            default -> ANIM_NONE;
+        };
+        // Group opaque quads by texture to batch draw calls, while keeping translucent quads last
+        if (g.quadArray.length > 1) {
+            Arrays.sort(g.quadArray, (a, b) -> {
+                boolean ta = translucentTex[a.texture];
+                boolean tb = translucentTex[b.texture];
+                if (ta != tb) return ta ? 1 : -1;
+                return Integer.compare(a.texture, b.texture);
+            });
+        }
+        for (BBModel.Group child : g.childArray) {
+            bakeGroupMetadata(child, g.interior);
+        }
+    }
 
     public SubmarineRenderer(EntityRendererProvider.Context ctx) {
         super(ctx);
@@ -77,7 +128,7 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
 
     @Override
     public ResourceLocation getTextureLocation(SubmarineEntity e) {
-        return new ResourceLocation(SubmarineModule.MODID, "textures/entity/submarine/hull_purple.png");
+        return DEFAULT_TEXTURE;
     }
 
     @Override
@@ -90,13 +141,21 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
         int mode = Mth.clamp(sub.lightMode(), 0, 2);
         int interiorBlock = mode == 2 ? 9 : 14;
         int interiorLight = LightTexture.pack(Math.max(LightTexture.block(packedLight), interiorBlock), LightTexture.sky(packedLight));
+
         Ctx c = new Ctx(buffers, packedLight, interiorLight, AMBIENT_TINT[mode], INTERIOR_WASH[mode], sub.lightsOn());
         ps.pushPose();
         ps.scale(1 / 16F, 1 / 16F, 1 / 16F);
-        renderGroup(model.root, sub, partialTick, ps, c, false);
+        renderGroup(model.root, sub, partialTick, ps, c);
         ps.popPose();
-        renderTableItems(sub, ps, buffers, interiorLight);
-        renderAmbientGlows(ps, buffers, AMBIENT_TINT[mode], mode == 2 ? 0.06F : 0.11F);
+
+        // Distance-cull fine interior details (table items & subtle floor/ceiling light halos) beyond 36 blocks
+        Vec3 camPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        double camDistSqr = sub.distanceToSqr(camPos.x, camPos.y, camPos.z);
+        if (camDistSqr <= INTERIOR_DETAIL_DIST_SQR) {
+            renderTableItems(sub, ps, buffers, interiorLight);
+            renderAmbientGlows(ps, buffers, AMBIENT_TINT[mode], mode == 2 ? 0.06F : 0.11F);
+        }
+
         renderWaterMask(sub, partialTick, ps, buffers);
         if (sub.lightsOn()) renderBeams(ps, buffers);
         renderHoveredPart(sub, ps, buffers);
@@ -104,72 +163,121 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
         super.render(sub, entityYaw, partialTick, ps, buffers, packedLight);
     }
 
-    private record Ctx(MultiBufferSource buffers, int light, int interiorLight, float[] tint, float[] wash, boolean lights) {}
+    private record Ctx(MultiBufferSource buffers, int light, int interiorLight,
+                       float[] tint, float[] wash, boolean lights) {}
 
-    private void renderGroup(BBModel.Group g, SubmarineEntity sub, float pt, PoseStack ps, Ctx c, boolean interior) {
-        boolean inner = interior || INTERIOR_GROUPS.contains(g.name);
-        ps.pushPose();
-        if (!animate(g, sub, pt, ps)) { ps.popPose(); return; }
-        if (g.rx != 0 || g.ry != 0 || g.rz != 0) {
-            ps.translate(g.ox, g.oy, g.oz);
-            ps.mulPose(Axis.ZP.rotationDegrees(g.rz)); ps.mulPose(Axis.YP.rotationDegrees(g.ry)); ps.mulPose(Axis.XP.rotationDegrees(g.rx));
-            ps.translate(-g.ox, -g.oy, -g.oz);
-        }
-        Matrix4f pose = ps.last().pose();
-        Matrix3f normal = ps.last().normal();
-        for (BBModel.Quad q : g.quads) {
-            int t = q.texture;
-            boolean glow = emissive[t] && !(headlightTex[t] && !c.lights());
-            int light = glow ? LightTexture.FULL_BRIGHT : (inner || interiorTex[t]) ? c.interiorLight() : c.light();
-            float r = 1, gr = 1, b = 1;
-            if (ambientTex[t]) {
-                r = c.tint()[0]; gr = c.tint()[1]; b = c.tint()[2];
-            } else if ((inner || interiorTex[t]) && !glow) {
-                r = c.wash()[0]; gr = c.wash()[1]; b = c.wash()[2];
+    private void renderGroup(BBModel.Group g, SubmarineEntity sub, float pt, PoseStack ps, Ctx c) {
+        boolean pushed = false;
+        if (g.animType != ANIM_NONE || g.hasRotation) {
+            ps.pushPose();
+            pushed = true;
+            if (g.animType != ANIM_NONE && !animate(g, sub, pt, ps)) {
+                ps.popPose();
+                return;
             }
-            if (headlightTex[t] && !c.lights()) { r = gr = b = 0.45F; }
-            VertexConsumer vc = c.buffers().getBuffer(types[t]);
-            for (int i = 0; i < 4; i++) {
-                vc.vertex(pose, q.pos[i * 3], q.pos[i * 3 + 1], q.pos[i * 3 + 2]).color(r, gr, b, 1F)
-                        .uv(q.uv[i * 2], q.uv[i * 2 + 1]).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
-                        .normal(normal, q.nx, q.ny, q.nz).endVertex();
+            if (g.hasRotation) {
+                ps.translate(g.ox, g.oy, g.oz);
+                ps.mulPose(Axis.ZP.rotationDegrees(g.rz));
+                ps.mulPose(Axis.YP.rotationDegrees(g.ry));
+                ps.mulPose(Axis.XP.rotationDegrees(g.rx));
+                ps.translate(-g.ox, -g.oy, -g.oz);
             }
         }
-        for (BBModel.Group child : g.children) renderGroup(child, sub, pt, ps, c, inner);
-        ps.popPose();
+
+        BBModel.Quad[] quads = g.quadArray;
+        if (quads.length > 0) {
+            Matrix4f pose = ps.last().pose();
+            Matrix3f normal = ps.last().normal();
+            boolean inner = g.interior;
+            float[] tint = c.tint();
+            float[] wash = c.wash();
+            boolean lightsOn = c.lights();
+            int extLight = c.light();
+            int intLight = c.interiorLight();
+            MultiBufferSource buffers = c.buffers();
+            int lastTex = -1;
+            VertexConsumer vc = null;
+
+            for (int qi = 0; qi < quads.length; qi++) {
+                BBModel.Quad q = quads[qi];
+                int t = q.texture;
+                if (t != lastTex) {
+                    vc = buffers.getBuffer(types[t]);
+                    lastTex = t;
+                }
+                boolean isHeadlight = headlightTex[t];
+                boolean glow = emissive[t] && !(isHeadlight && !lightsOn);
+                boolean isInner = inner || interiorTex[t];
+                int light = glow ? LightTexture.FULL_BRIGHT : isInner ? intLight : extLight;
+                float r = 1F, gr = 1F, b = 1F;
+                if (ambientTex[t]) {
+                    r = tint[0]; gr = tint[1]; b = tint[2];
+                } else if (isInner && !glow) {
+                    r = wash[0]; gr = wash[1]; b = wash[2];
+                }
+                if (isHeadlight && !lightsOn) {
+                    r = gr = b = 0.45F;
+                }
+                float[] pos = q.pos;
+                float[] uv = q.uv;
+                float nx = q.nx, ny = q.ny, nz = q.nz;
+                vc.vertex(pose, pos[0], pos[1], pos[2]).color(r, gr, b, 1F).uv(uv[0], uv[1]).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(normal, nx, ny, nz).endVertex();
+                vc.vertex(pose, pos[3], pos[4], pos[5]).color(r, gr, b, 1F).uv(uv[2], uv[3]).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(normal, nx, ny, nz).endVertex();
+                vc.vertex(pose, pos[6], pos[7], pos[8]).color(r, gr, b, 1F).uv(uv[4], uv[5]).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(normal, nx, ny, nz).endVertex();
+                vc.vertex(pose, pos[9], pos[10], pos[11]).color(r, gr, b, 1F).uv(uv[6], uv[7]).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(normal, nx, ny, nz).endVertex();
+            }
+        }
+
+        BBModel.Group[] children = g.childArray;
+        for (int ci = 0; ci < children.length; ci++) {
+            renderGroup(children[ci], sub, pt, ps, c);
+        }
+        if (pushed) {
+            ps.popPose();
+        }
     }
 
-    /** Animated groups, by name. Returns false to skip drawing the group. Pivots come from the Blockbench groups. */
+    /** Animated groups, by baked animType. Returns false to skip drawing the group. */
     private static boolean animate(BBModel.Group g, SubmarineEntity sub, float pt, PoseStack ps) {
         AirlockController a = sub.airlock;
-        switch (g.name) {
-            case "hatch_outer" -> {
+        switch (g.animType) {
+            case ANIM_HATCH_OUTER -> {
                 float p = smooth(Mth.lerp(pt, sub.outerProgressO, a.outerProgress));
                 ps.translate(g.ox, g.oy, g.oz);
                 ps.mulPose(Axis.XP.rotationDegrees(80 * p));    // swings up and out like an awning
                 ps.translate(-g.ox, -g.oy, -g.oz);
             }
-            case "door_inner" -> {
+            case ANIM_DOOR_INNER -> {
                 float p = smooth(Mth.lerp(pt, sub.innerProgressO, a.innerProgress));
                 ps.translate(20 * p, 0, 0);                     // slides into the bulkhead
             }
-            case "airlock_water" -> {
+            case ANIM_AIRLOCK_WATER -> {
                 if (a.water < 0.02F) return false;
                 ps.translate(g.ox, g.oy, g.oz);
                 ps.scale(1, a.water, 1);
                 ps.translate(-g.ox, -g.oy, -g.oz);
             }
-            case "thruster_left", "thruster_right" -> {
+            case ANIM_THRUSTER_LEFT -> {
                 float d = smooth(Mth.lerp(pt, sub.thrusterDeployO, sub.thrusterDeploy));
-                ps.translate((g.name.endsWith("left") ? 16 : -16) * d, 0, -4 * d);
+                ps.translate(16 * d, 0, -4 * d);
             }
-            case "propeller_left", "propeller_right" -> {
+            case ANIM_THRUSTER_RIGHT -> {
+                float d = smooth(Mth.lerp(pt, sub.thrusterDeployO, sub.thrusterDeploy));
+                ps.translate(-16 * d, 0, -4 * d);
+            }
+            case ANIM_PROPELLER_LEFT -> {
                 float ang = Mth.lerp(pt, sub.propellerAngleO, sub.propellerAngle);
                 ps.translate(g.ox, g.oy, g.oz);
-                ps.mulPose(Axis.ZP.rotationDegrees(g.name.endsWith("left") ? ang : -ang));
+                ps.mulPose(Axis.ZP.rotationDegrees(ang));
                 ps.translate(-g.ox, -g.oy, -g.oz);
             }
-            case "engine_fire" -> {
+            case ANIM_PROPELLER_RIGHT -> {
+                float ang = Mth.lerp(pt, sub.propellerAngleO, sub.propellerAngle);
+                ps.translate(g.ox, g.oy, g.oz);
+                ps.mulPose(Axis.ZP.rotationDegrees(-ang));
+                ps.translate(-g.ox, -g.oy, -g.oz);
+            }
+            case ANIM_ENGINE_FIRE -> {
                 if (!sub.hasFuelVisual()) return false;
                 float t = (sub.tickCount + pt) * (Math.abs(sub.throttle()) > 0.05F ? 0.45F : 0.25F);
                 float flicker = 0.92F + 0.14F * Mth.sin(t) + 0.05F * Mth.sin(t * 2.3F);
@@ -212,50 +320,59 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
      * Depth-only water mask (same technique as vanilla's Boat waterPatch): writes depth at the world water-surface
      * plane inside the sealed cabin (and dry airlock) before RenderType.translucent() runs, so the water surface
      * plane never slices visibly through the interior while ascending or descending through the ocean surface.
+     * Water surface Y levels are sampled once per tick per submarine (instead of every frame) to avoid 40+
+     * getFluidState() calls per frame.
      */
     private static void renderWaterMask(SubmarineEntity sub, float pt, PoseStack ps, MultiBufferSource buffers) {
         Level level = sub.level();
-        double subX = Mth.lerp(pt, sub.xOld, sub.getX());
         double subY = Mth.lerp(pt, sub.yOld, sub.getY());
-        double subZ = Mth.lerp(pt, sub.zOld, sub.getZ());
-        float yaw = Mth.rotLerp(pt, sub.yRotO, sub.getYRot());
-        SubFrame f = new SubFrame(subX, subY, subZ, yaw);
+        WaterMaskCache cache = WATER_MASK_CACHE.get(sub.getId());
+        if (cache == null) {
+            if (WATER_MASK_CACHE.size() > 16) WATER_MASK_CACHE.clear();
+            cache = new WaterMaskCache();
+            WATER_MASK_CACHE.put(sub.getId(), cache);
+        }
 
-        // Find distinct water surface Y levels intersecting the hull's height
-        double[] surfaces = new double[4];
-        int surfaceCount = 0;
-        int minY = Mth.floor(subY);
-        int maxY = Mth.floor(subY + SubmarineGeometry.HEIGHT);
-        double[][] samples = {{0, 0}, {0, 4.0}, {0, -4.0}, {2.5, 0}, {-2.5, 0}};
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        BlockPos.MutableBlockPos above = new BlockPos.MutableBlockPos();
-        for (double[] s : samples) {
-            int bx = Mth.floor(f.worldX(s[0], s[1]));
-            int bz = Mth.floor(f.worldZ(s[0], s[1]));
-            for (int by = minY; by <= maxY; by++) {
-                pos.set(bx, by, bz);
-                FluidState fs = level.getFluidState(pos);
-                if (!fs.is(FluidTags.WATER)) continue;
-                above.set(bx, by + 1, bz);
-                if (level.getFluidState(above).is(FluidTags.WATER)) continue;
-                double sy = by + fs.getHeight(level, pos);
-                boolean dup = false;
-                for (int i = 0; i < surfaceCount; i++) {
-                    if (Math.abs(surfaces[i] - sy) < 0.01) { dup = true; break; }
+        if (cache.tick != sub.tickCount) {
+            cache.tick = sub.tickCount;
+            cache.count = 0;
+            SubFrame f = sub.frame();
+            int minY = Mth.floor(sub.getY());
+            int maxY = Mth.floor(sub.getY() + SubmarineGeometry.HEIGHT);
+            for (double[] s : WATER_SAMPLES) {
+                int bx = Mth.floor(f.worldX(s[0], s[1]));
+                int bz = Mth.floor(f.worldZ(s[0], s[1]));
+                for (int by = minY; by <= maxY; by++) {
+                    SCRATCH_POS.set(bx, by, bz);
+                    FluidState fs = level.getFluidState(SCRATCH_POS);
+                    if (!fs.is(FluidTags.WATER)) continue;
+                    SCRATCH_ABOVE.set(bx, by + 1, bz);
+                    if (level.getFluidState(SCRATCH_ABOVE).is(FluidTags.WATER)) continue;
+                    double sy = by + fs.getHeight(level, SCRATCH_POS);
+                    boolean dup = false;
+                    for (int i = 0; i < cache.count; i++) {
+                        if (Math.abs(cache.surfaces[i] - sy) < 0.01) { dup = true; break; }
+                    }
+                    if (!dup && cache.count < cache.surfaces.length) cache.surfaces[cache.count++] = sy;
                 }
-                if (!dup && surfaceCount < surfaces.length) surfaces[surfaceCount++] = sy;
             }
         }
-        if (surfaceCount == 0) return;
+        if (cache.count == 0) return;
 
         VertexConsumer vc = buffers.getBuffer(RenderType.waterMask());
         Matrix4f m = ps.last().pose();
         boolean dryAirlock = sub.airlock.airlockDry(sub.isInWaterFlag());
-        for (int i = 0; i < surfaceCount; i++) {
-            float ly = (float) (surfaces[i] - subY);
+        for (int i = 0; i < cache.count; i++) {
+            float ly = (float) (cache.surfaces[i] - subY);
             emitWaterMaskBoxes(vc, m, SubmarineGeometry.CABIN, ly);
             if (dryAirlock) emitWaterMaskBoxes(vc, m, SubmarineGeometry.AIRLOCK, ly);
         }
+    }
+
+    private static final class WaterMaskCache {
+        int tick = Integer.MIN_VALUE;
+        int count = 0;
+        final double[] surfaces = new double[4];
     }
 
     private static void emitWaterMaskBoxes(VertexConsumer vc, Matrix4f m, double[][] boxes, float ly) {
@@ -316,39 +433,49 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
         vc.vertex(m, x3, y3, z3).color(r, g, b, 0F).endVertex();
     }
 
-    /** Two soft additive light cones from the chin lamps (render-only; see README for real block light). */
+    /** Two soft additive light cones from the chin lamps (zero per-frame array allocations). */
     private static void renderBeams(PoseStack ps, MultiBufferSource buffers) {
         VertexConsumer vc = buffers.getBuffer(RenderType.lightning());
         Matrix4f m = ps.last().pose();
+        final float cy = 1.125F, z0 = 5.57F, z1 = z0 + 12F;
+        final float a = 0.22F, r0 = 0.22F, r1 = 2.6F;
+        final float ny0 = cy - r0, ny1 = cy + r0;
+        final float fy0 = cy - r1 * 0.7F, fy1 = cy + r1 * 0.5F;
         for (int side = -1; side <= 1; side += 2) {
-            float cx = side * 1.0625F, cy = 1.125F, z0 = 5.57F, z1 = z0 + 12F;
-            float a = 0.22F, r0 = 0.22F, r1 = 2.6F;
-            float[][] near = {{cx - r0, cy - r0}, {cx + r0, cy - r0}, {cx + r0, cy + r0}, {cx - r0, cy + r0}};
-            float[][] far = {{cx - r1, cy - r1 * 0.7F}, {cx + r1, cy - r1 * 0.7F}, {cx + r1, cy + r1 * 0.5F}, {cx - r1, cy + r1 * 0.5F}};
-            for (int i = 0; i < 4; i++) {
-                int j = (i + 1) % 4;
-                quad(vc, m, near[i][0], near[i][1], z0, near[j][0], near[j][1], z0, far[j][0], far[j][1], z1, far[i][0], far[i][1], z1, a);
-                quad(vc, m, far[i][0], far[i][1], z1, far[j][0], far[j][1], z1, near[j][0], near[j][1], z0, near[i][0], near[i][1], z0, a);
-            }
+            float cx = side * 1.0625F;
+            float nx0 = cx - r0, nx1 = cx + r0;
+            float fx0 = cx - r1, fx1 = cx + r1;
+            emitBeamSide(vc, m, nx0, ny0, nx1, ny0, fx1, fy0, fx0, fy0, z0, z1, a);
+            emitBeamSide(vc, m, nx1, ny0, nx1, ny1, fx1, fy1, fx1, fy0, z0, z1, a);
+            emitBeamSide(vc, m, nx1, ny1, nx0, ny1, fx0, fy1, fx1, fy1, z0, z1, a);
+            emitBeamSide(vc, m, nx0, ny1, nx0, ny0, fx0, fy0, fx0, fy1, z0, z1, a);
         }
     }
 
-    private static void quad(VertexConsumer vc, Matrix4f m, float x0, float y0, float z0, float x1, float y1, float z1,
-                             float x2, float y2, float z2, float x3, float y3, float z3, float alpha) {
-        boolean firstNear = z0 < z2;
-        float an = firstNear ? alpha : 0, af = firstNear ? 0 : alpha;
-        vc.vertex(m, x0, y0, z0).color(1F, 0.97F, 0.82F, an).endVertex();
-        vc.vertex(m, x1, y1, z1).color(1F, 0.97F, 0.82F, an).endVertex();
-        vc.vertex(m, x2, y2, z2).color(1F, 0.97F, 0.82F, af).endVertex();
-        vc.vertex(m, x3, y3, z3).color(1F, 0.97F, 0.82F, af).endVertex();
+    private static void emitBeamSide(VertexConsumer vc, Matrix4f m,
+                                     float nxA, float nyA, float nxB, float nyB,
+                                     float fxB, float fyB, float fxA, float fyA,
+                                     float z0, float z1, float alpha) {
+        vc.vertex(m, nxA, nyA, z0).color(1F, 0.97F, 0.82F, alpha).endVertex();
+        vc.vertex(m, nxB, nyB, z0).color(1F, 0.97F, 0.82F, alpha).endVertex();
+        vc.vertex(m, fxB, fyB, z1).color(1F, 0.97F, 0.82F, 0F).endVertex();
+        vc.vertex(m, fxA, fyA, z1).color(1F, 0.97F, 0.82F, 0F).endVertex();
+
+        vc.vertex(m, fxA, fyA, z1).color(1F, 0.97F, 0.82F, 0F).endVertex();
+        vc.vertex(m, fxB, fyB, z1).color(1F, 0.97F, 0.82F, 0F).endVertex();
+        vc.vertex(m, nxB, nyB, z0).color(1F, 0.97F, 0.82F, alpha).endVertex();
+        vc.vertex(m, nxA, nyA, z0).color(1F, 0.97F, 0.82F, alpha).endVertex();
     }
 
     /** Outline the part under the crosshair so players can see what a right-click will do. */
     private static void renderHoveredPart(SubmarineEntity sub, PoseStack ps, MultiBufferSource buffers) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
+        double reach = mc.player.getBlockReach();
+        double maxDist = reach + 10.0D;
+        if (sub.distanceToSqr(mc.player) > maxDist * maxDist) return;
         Vec3 eye = mc.player.getEyePosition();
-        SubmarineCollision.Hit h = SubmarineCollision.raycast(mc.level, mc.player, eye, mc.player.getViewVector(1F), mc.player.getBlockReach());
+        SubmarineCollision.Hit h = SubmarineCollision.raycast(mc.level, mc.player, eye, mc.player.getViewVector(1F), reach);
         if (h == null || h.sub() != sub || h.part() == null) return;
         double[] b = h.part().box;
         LevelRenderer.renderLineBox(ps, buffers.getBuffer(RenderType.lines()), b[0], b[1], b[2], b[3], b[4], b[5], 0.4F, 1F, 1F, 0.6F);

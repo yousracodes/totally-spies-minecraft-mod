@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "totallyspies:block/woohp_crafting_table" },
+    "facing=east":  { "model": "totallyspies:block/woohp_crafting_table", "y": 90 },
+    "facing=south": { "model": "totallyspies:block/woohp_crafting_table", "y": 180 },
+    "facing=west":  { "model": "totallyspies:block/woohp_crafting_table", "y": 270 }
+  }
+}

@@ -20,6 +20,7 @@ public final class ModCreativeModeTabs {
                     .icon(() -> new ItemStack(ModItems.COMPOWDER.get()))
                     .title(Component.translatable("creativetab.totallyspies.totally_spies"))
                     .displayItems((parameters, output) -> {
+                        output.accept(ModItems.WOOHP_CRAFTING_TABLE.get());
                         output.accept(ModItems.COMPOWDER.get());
                         output.accept(ModItems.CAT_FIGHT_GLOVE.get());
                         output.accept(ModItems.CASHMERE_DEFLECTOR_SHIELD.get());
@@ -83,6 +84,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.WOOHP_TUBE_PAD.get());
                         output.accept(ModItems.MISSION_TERMINAL.get());
                         output.accept(ModItems.GADGET_WORKBENCH.get());
+                        output.accept(ModItems.WOOHP_CRAFTING_TABLE.get());
                         output.accept(ModItems.SUIT_WARDROBE.get());
                         output.accept(ModItems.TRAINING_CONSOLE.get());
                         output.accept(ModItems.TROPHY_PEDESTAL.get());

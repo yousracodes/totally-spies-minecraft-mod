@@ -15,6 +15,7 @@ import com.totallyspies.block.SuitWardrobeBlock;
 import com.totallyspies.block.TrainingConsoleBlock;
 import com.totallyspies.block.TrackingDeviceBlock;
 import com.totallyspies.block.WoohpBeverageBarBlock;
+import com.totallyspies.block.WoohpCraftingTableBlock;
 import com.totallyspies.block.WoohpDirectionalDecorBlock;
 import com.totallyspies.block.WoohpDisplayCaseBlock;
 import com.totallyspies.block.WoohpDropChuteBlock;
@@ -103,6 +104,11 @@ public final class ModBlocks {
     public static final RegistryObject<Block> GADGET_WORKBENCH = BLOCKS.register(
             "gadget_workbench",
             () -> new GadgetWorkbenchBlock(Block.Properties.copy(Blocks.IRON_BLOCK).lightLevel(state -> 5).strength(3.0F, 12.0F).sound(SoundType.METAL))
+    );
+
+    public static final RegistryObject<Block> WOOHP_CRAFTING_TABLE = BLOCKS.register(
+            "woohp_crafting_table",
+            () -> new WoohpCraftingTableBlock(Block.Properties.copy(Blocks.IRON_BLOCK).lightLevel(state -> 9).strength(3.0F, 12.0F).sound(SoundType.METAL).noOcclusion())
     );
 
     public static final RegistryObject<Block> SUIT_WARDROBE = BLOCKS.register(
