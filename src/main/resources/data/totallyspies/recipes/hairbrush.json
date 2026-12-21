@@ -1,0 +1,26 @@
+{
+  "type": "totallyspies:woohp_shaped",
+  "pattern": [
+    "PIP",
+    "ISI",
+    " R "
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:pink_dye"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "S": {
+      "item": "minecraft:string"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "totallyspies:hairbrush",
+    "count": 1
+  }
+}

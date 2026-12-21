@@ -5,6 +5,7 @@ import com.totallyspies.entity.BananaClipBoomerangEntity;
 import com.totallyspies.entity.DynamiteExplodingDiamondEarringEntity;
 import com.totallyspies.entity.EjectabeaMarbleEntity;
 import com.totallyspies.entity.GrapplingHookEntity;
+import com.totallyspies.entity.HairbrushGrappleEntity;
 import com.totallyspies.entity.HologramCloneEntity;
 import com.totallyspies.entity.HoverboardEntity;
 import com.totallyspies.entity.InflatableAnvilEntity;
@@ -44,6 +45,15 @@ public final class ModEntities {
                     .clientTrackingRange(64)
                     .updateInterval(1)
                     .build("grappling_hook")
+    );
+
+    public static final RegistryObject<EntityType<HairbrushGrappleEntity>> HAIRBRUSH_GRAPPLE = ENTITY_TYPES.register(
+            "hairbrush_grapple",
+            () -> EntityType.Builder.<HairbrushGrappleEntity>of(HairbrushGrappleEntity::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F)
+                    .clientTrackingRange(64)
+                    .updateInterval(1)
+                    .build("hairbrush_grapple")
     );
 
     public static final RegistryObject<EntityType<TitaniumWebProjectileEntity>> TITANIUM_WEB_PROJECTILE = ENTITY_TYPES.register(

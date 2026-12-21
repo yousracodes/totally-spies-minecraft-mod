@@ -7,7 +7,7 @@ import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetworking {
-    private static final String PROTOCOL_VERSION = "15";
+    private static final String PROTOCOL_VERSION = "16";
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(TotallySpies.MOD_ID, "main"))
             .networkProtocolVersion(() -> PROTOCOL_VERSION)
@@ -163,6 +163,12 @@ public final class ModNetworking {
                 .encoder(WoohpCraftingActionPacket::encode)
                 .decoder(WoohpCraftingActionPacket::decode)
                 .consumerMainThread(WoohpCraftingActionPacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(HairbrushGrappleInputPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(HairbrushGrappleInputPacket::encode)
+                .decoder(HairbrushGrappleInputPacket::decode)
+                .consumerMainThread(HairbrushGrappleInputPacket::handle)
                 .add();
 
     }

@@ -17,6 +17,7 @@ import com.totallyspies.item.FreezeSprayItem;
 import com.totallyspies.item.GiantSoapBubbleBalloonItem;
 import com.totallyspies.item.GogoBootFigureSkateItem;
 import com.totallyspies.item.GrapplingHookItem;
+import com.totallyspies.item.HairbrushItem;
 import com.totallyspies.item.HairDryerItem;
 import com.totallyspies.item.HologramProjectingMoodRingItem;
 import com.totallyspies.item.HoverboardItem;
@@ -77,6 +78,11 @@ public final class ModItems {
     public static final RegistryObject<Item> GRAPPLING_HOOK = ITEMS.register(
             "grappling_hook",
             () -> new GrapplingHookItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> HAIRBRUSH = ITEMS.register(
+            "hairbrush",
+            () -> new HairbrushItem(new Item.Properties().stacksTo(1).durability(HairbrushItem.MAX_DURABILITY))
     );
 
     public static final RegistryObject<Item> JETPACK = ITEMS.register(

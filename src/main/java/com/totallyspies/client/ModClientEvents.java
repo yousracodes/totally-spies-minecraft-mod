@@ -85,6 +85,7 @@ public final class ModClientEvents {
         event.registerLayerDefinition(TitaniumSpiderWebModel.SLIM_LAYER, () -> TitaniumSpiderWebModel.createLayer(true));
         event.registerLayerDefinition(GrapplingHookBeltModel.LAYER_LOCATION, GrapplingHookBeltModel::createLayer);
         event.registerLayerDefinition(GrapplingHookRenderer.LAYER_LOCATION, GrapplingHookRenderer::createBodyLayer);
+        event.registerLayerDefinition(HairbrushGrappleRenderer.LAYER_LOCATION, HairbrushGrappleRenderer::createBodyLayer);
         event.registerLayerDefinition(EjectabeaMarbleRenderer.LAYER_LOCATION, EjectabeaMarbleRenderer::createBodyLayer);
         event.registerLayerDefinition(ReversePolarisingHairclipModel.LAYER_LOCATION, ReversePolarisingHairclipModel::createLayer);
         event.registerLayerDefinition(DynamiteExplodingDiamondEarringsModel.LAYER_LOCATION, DynamiteExplodingDiamondEarringsModel::createLayer);
@@ -108,6 +109,7 @@ public final class ModClientEvents {
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.LASER_BOLT.get(), EmptyEntityRenderer::new);
         event.registerEntityRenderer(ModEntities.GRAPPLING_HOOK.get(), GrapplingHookRenderer::new);
+        event.registerEntityRenderer(ModEntities.HAIRBRUSH_GRAPPLE.get(), HairbrushGrappleRenderer::new);
         event.registerEntityRenderer(ModEntities.TITANIUM_WEB_PROJECTILE.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.TITANIUM_WEB_FIELD.get(), TitaniumWebFieldRenderer::new);
         event.registerEntityRenderer(ModEntities.INFLATABLE_ANVIL.get(), InflatableAnvilRenderer::new);
