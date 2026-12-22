@@ -90,6 +90,11 @@ public final class ModItems {
             () -> new JetpackItem(new Item.Properties().stacksTo(1))
     );
 
+    public static final RegistryObject<Item> FAUX_SNAKESKIN_PARACHUTE_PURSE = ITEMS.register(
+            "faux_snakeskin_parachute_purse",
+            () -> new com.totallyspies.item.FauxSnakeskinParachutePurseItem(new Item.Properties().stacksTo(1))
+    );
+
     public static final RegistryObject<Item> HOVERBOARD = ITEMS.register(
             "hoverboard",
             () -> new HoverboardItem(new Item.Properties().stacksTo(1))

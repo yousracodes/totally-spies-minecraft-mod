@@ -29,6 +29,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.GRAPPLING_HOOK.get());
                         output.accept(ModItems.HAIRBRUSH.get());
                         output.accept(ModItems.JETPACK.get());
+                        output.accept(ModItems.FAUX_SNAKESKIN_PARACHUTE_PURSE.get());
                         output.accept(ModItems.HOVERBOARD.get());
                         output.accept(ModItems.SUCTION_BOOTS.get());
                         output.accept(ModItems.RED_SUCTION_BOOTS.get());

@@ -44,6 +44,11 @@ public final class ModClientEvents {
                 (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F
             );
             ItemProperties.register(
+                ModItems.FAUX_SNAKESKIN_PARACHUTE_PURSE.get(),
+                new ResourceLocation(TotallySpies.MOD_ID, "deployed"),
+                (stack, level, entity, seed) -> com.totallyspies.item.FauxSnakeskinParachutePurseItem.isDeployed(stack) ? 1.0F : 0.0F
+            );
+            ItemProperties.register(
                 ModItems.HOLOGRAM_PROJECTING_MOOD_RING.get(),
                 new ResourceLocation(TotallySpies.MOD_ID, "mood"),
                 (stack, level, entity, seed) -> HologramProjectingMoodRingItem.resolveMood(entity).propertyValue()
@@ -160,6 +165,7 @@ public final class ModClientEvents {
             renderer.addLayer(new UpwatiRenderLayer(renderer));
             renderer.addLayer(new SecondSkinRenderLayer(renderer));
             renderer.addLayer(new JetpackRenderLayer(renderer));
+            renderer.addLayer(new FauxSnakeskinParachutePurseRenderLayer(renderer));
         }
     }
 
@@ -188,6 +194,7 @@ public final class ModClientEvents {
     @SubscribeEvent
     public static void registerAdditionalModels(ModelEvent.RegisterAdditional event) {
         event.register(SoapBubbleModelRenderer.BUBBLE_MODEL_LOCATION);
+        event.register(FauxSnakeskinParachutePurseRenderLayer.CANOPY_MODEL);
         event.register(CompowderModel.BASE_MODEL_LOCATION);
         event.register(CompowderModel.BASE_INTERIOR_MODEL_LOCATION);
         event.register(CompowderModel.LID_MODEL_LOCATION);

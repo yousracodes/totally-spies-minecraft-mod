@@ -6,6 +6,7 @@ import com.totallyspies.gui.CompowderScreen;
 import com.totallyspies.item.BananaClipBoomerangItem;
 import com.totallyspies.item.CatFightGloveItem;
 import com.totallyspies.item.DynamiteExplodingDiamondEarringsItem;
+import com.totallyspies.item.FauxSnakeskinParachutePurseItem;
 import com.totallyspies.item.EjectabeaBraceletItem;
 import com.totallyspies.item.TitaniumSpiderWebItem;
 import com.totallyspies.item.GrapplingHookItem;
@@ -73,6 +74,7 @@ public final class GadgetWheelClientEvents {
         BANANA_CLIP_BOOMERANG,
         DYNAMITE_EXPLODING_DIAMOND_EARRINGS,
         BUTTERFLY_LASER_EMITTING_PENDANT,
+        FAUX_SNAKESKIN_PARACHUTE_PURSE,
         COMPOWDER
     }
 
@@ -296,6 +298,21 @@ public final class GadgetWheelClientEvents {
             ));
         }
 
+        ItemStack parachutePurse = FauxSnakeskinParachutePurseItem.getWornStack(player);
+        if (!parachutePurse.isEmpty()) {
+            boolean open = FauxSnakeskinParachutePurseItem.isDeployed(parachutePurse);
+            entries.add(new WheelEntry(
+                    GadgetId.FAUX_SNAKESKIN_PARACHUTE_PURSE,
+                    parachutePurse,
+                    null,
+                    Component.translatable("gui.totallyspies.gadget_wheel.parachute_purse"),
+                    Component.translatable(open
+                            ? "gui.totallyspies.gadget_wheel.action.close_parachute"
+                            : "gui.totallyspies.gadget_wheel.action.open_parachute"),
+                    0x8FC63F
+            ));
+        }
+
         if (WoohpTeleportService.hasCompowder(player)) {
             entries.add(new WheelEntry(
                     GadgetId.COMPOWDER,
@@ -351,6 +368,8 @@ public final class GadgetWheelClientEvents {
                     new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.DYNAMITE_EXPLODING_DIAMOND_EARRINGS));
             case BUTTERFLY_LASER_EMITTING_PENDANT -> ModNetworking.CHANNEL.sendToServer(
                     new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.BUTTERFLY_LASER_EMITTING_PENDANT));
+            case FAUX_SNAKESKIN_PARACHUTE_PURSE -> ModNetworking.CHANNEL.sendToServer(
+                    new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.FAUX_SNAKESKIN_PARACHUTE_PURSE));
             case COMPOWDER -> {
                 if (mc.level != null) {
                     mc.level.playLocalSound(player.getX(), player.getY(), player.getZ(),
