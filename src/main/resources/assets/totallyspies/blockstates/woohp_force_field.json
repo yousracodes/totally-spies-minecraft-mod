@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=true": {
+      "model": "totallyspies:block/woohp_force_field_active"
+    },
+    "active=false": {
+      "model": "totallyspies:block/woohp_force_field_inactive"
+    }
+  }
+}

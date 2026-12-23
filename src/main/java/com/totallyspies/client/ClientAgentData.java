@@ -5,8 +5,10 @@ import com.totallyspies.item.CompowderTheme;
 import com.totallyspies.spy.SpyOutfit;
 import net.minecraft.core.BlockPos;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 public final class ClientAgentData {
@@ -19,6 +21,8 @@ public final class ClientAgentData {
     private static boolean missionComplete;
     private static final Set<String> COMPLETED_MISSIONS = new LinkedHashSet<>();
     private static final Set<String> UNLOCKED_GADGETS = new LinkedHashSet<>();
+    private static String offeredMissionId = "";
+    private static final List<String> BOARD_MISSION_IDS = new ArrayList<>();
     private static CompowderTheme compowderTheme = CompowderTheme.PINK;
     private static boolean alertsMuted;
     private static boolean pendingJerryCall;
@@ -57,7 +61,9 @@ public final class ClientAgentData {
             boolean newHasReturnPoint,
             int newTeleportCooldownTicks,
             BlockPos newWoohpHqPos,
-            SpyOutfit[] newOutfitPresets
+            SpyOutfit[] newOutfitPresets,
+            String newOfferedMissionId,
+            List<String> newBoardMissionIds
     ) {
         level = newLevel;
         xp = newXp;
@@ -84,6 +90,11 @@ public final class ClientAgentData {
                         : SpyOutfit.defaultPreset(i);
             }
         }
+        offeredMissionId = newOfferedMissionId == null ? "" : newOfferedMissionId;
+        BOARD_MISSION_IDS.clear();
+        if (newBoardMissionIds != null) {
+            BOARD_MISSION_IDS.addAll(newBoardMissionIds);
+        }
     }
 
     public static void clear() {
@@ -96,6 +107,8 @@ public final class ClientAgentData {
         missionComplete = false;
         COMPLETED_MISSIONS.clear();
         UNLOCKED_GADGETS.clear();
+        offeredMissionId = "";
+        BOARD_MISSION_IDS.clear();
         compowderTheme = CompowderTheme.PINK;
         alertsMuted = false;
         pendingJerryCall = false;
@@ -149,6 +162,14 @@ public final class ClientAgentData {
 
     public static Set<String> getCompletedMissions() {
         return Collections.unmodifiableSet(COMPLETED_MISSIONS);
+    }
+
+    public static String getOfferedMissionId() {
+        return offeredMissionId;
+    }
+
+    public static List<String> getBoardMissionIds() {
+        return Collections.unmodifiableList(BOARD_MISSION_IDS);
     }
 
     public static Set<String> getUnlockedGadgets() {

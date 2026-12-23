@@ -371,11 +371,10 @@ public class CompowderScreen extends Screen {
         drawFittedString(graphics, "No active mission assigned.", left, maxW, top + scaled(68), TEXT_SOFT, 0.78F, true);
         int done = ClientAgentData.getCompletedMissions().size();
         int total = MissionRegistry.all().size();
-        drawFittedString(graphics, "Completed: " + done + " / " + total, left, maxW, top + scaled(122), TEXT_MAIN, 0.72F, true);
+        drawFittedString(graphics, "Unique Ops Cleared: " + done + " / " + total, left, maxW, top + scaled(122), TEXT_MAIN, 0.72F, true);
 
-        boolean hasMore = done < total;
-        drawFittedString(graphics, hasMore ? "Jerry has a briefing ready!" : "All WOOHP missions cleared!",
-                left, maxW, top + scaled(176), hasMore ? TEXT_GREEN : TEXT_WARNING, 0.70F, true);
+        drawFittedString(graphics, "Jerry has a randomized briefing ready!",
+                left, maxW, top + scaled(176), TEXT_GREEN, 0.70F, true);
 
         addButton(new TextureArea(730, 720, 540, 86), "CALL JERRY", 0xCC227858, TEXT_MAIN, () -> {
             playUiBeep(1.45F);
@@ -975,7 +974,7 @@ public class CompowderScreen extends Screen {
                     ModNetworking.CHANNEL.sendToServer(new CompowderActionPacket(CompowderActionPacket.Action.ACCEPT_JERRY_MISSION));
                     selectedApp = App.MISSIONS;
                 });
-                addButton(new TextureArea(1135, 720, 245, 80), "LATER", 0xAA6E3648, TEXT_MAIN, () -> {
+                addButton(new TextureArea(1135, 720, 245, 80), "DECLINE", 0xAA6E3648, TEXT_MAIN, () -> {
                     playUiBeep(0.85F);
                     ClientAgentData.setPendingJerryCallLocal(false);
                     ModNetworking.CHANNEL.sendToServer(new CompowderActionPacket(CompowderActionPacket.Action.DECLINE_JERRY_CALL));
@@ -1716,12 +1715,19 @@ public class CompowderScreen extends Screen {
     }
 
     private Optional<Mission> findNextClientMission() {
+        String offeredId = ClientAgentData.getOfferedMissionId();
+        if (!offeredId.isBlank()) {
+            Optional<Mission> offered = MissionRegistry.get(offeredId);
+            if (offered.isPresent()) {
+                return offered;
+            }
+        }
         for (Mission mission : MissionRegistry.all()) {
             if (!ClientAgentData.getCompletedMissions().contains(mission.id())) {
                 return Optional.of(mission);
             }
         }
-        return Optional.empty();
+        return MissionRegistry.all().stream().findFirst();
     }
 
     private String getActiveMissionTitleShort() {

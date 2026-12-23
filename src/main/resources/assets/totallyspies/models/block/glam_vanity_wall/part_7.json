@@ -43,13 +43,10 @@
    "to": [
     16,
     16,
-    16
+    13
    ],
    "faces": {
     "north": {
-     "texture": "#pink_lacquer"
-    },
-    "south": {
      "texture": "#pink_lacquer"
     },
     "up": {
@@ -69,13 +66,10 @@
    "to": [
     16,
     13,
-    16
+    13
    ],
    "faces": {
     "north": {
-     "texture": "#chrome"
-    },
-    "south": {
      "texture": "#chrome"
     },
     "up": {
@@ -89,22 +83,16 @@
   {
    "from": [
     0,
-    12,
+    11.5,
     9
    ],
    "to": [
     16,
-    12.5,
-    13
+    12,
+    12.5
    ],
    "faces": {
     "north": {
-     "texture": "#shelf_glow"
-    },
-    "south": {
-     "texture": "#shelf_glow"
-    },
-    "up": {
      "texture": "#shelf_glow"
     },
     "down": {
@@ -235,9 +223,6 @@
    ],
    "faces": {
     "north": {
-     "texture": "#hot_pink"
-    },
-    "south": {
      "texture": "#hot_pink"
     },
     "east": {

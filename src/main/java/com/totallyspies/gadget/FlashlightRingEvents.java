@@ -3,6 +3,7 @@ package com.totallyspies.gadget;
 import com.totallyspies.TotallySpies;
 import com.totallyspies.block.FlashlightLightBlock;
 import com.totallyspies.item.FlashlightRingItem;
+import com.totallyspies.item.HeadbandIlluminatorItem;
 import com.totallyspies.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,7 +28,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Maintains a dynamic, invisible light block around players holding or wearing the Flashlight Ring.
+ * Maintains a dynamic, invisible light block around players holding or wearing the Flashlight Ring
+ * or the Headband Illuminator.
  */
 @Mod.EventBusSubscriber(modid = TotallySpies.MOD_ID)
 public final class FlashlightRingEvents {
@@ -53,7 +55,7 @@ public final class FlashlightRingEvents {
         }
 
         UUID playerId = player.getUUID();
-        if (!FlashlightRingItem.isLightActive(player)) {
+        if (!FlashlightRingItem.isLightActive(player) && !HeadbandIlluminatorItem.isLightActive(player)) {
             clearPlayerLight(player.server, playerId);
             return;
         }

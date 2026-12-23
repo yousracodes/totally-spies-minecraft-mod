@@ -2,6 +2,7 @@ package com.totallyspies.network;
 
 import com.totallyspies.capability.AgentData;
 import com.totallyspies.capability.AgentDataHelper;
+import com.totallyspies.mission.MissionService;
 import com.totallyspies.world.ModDimensions;
 import com.totallyspies.world.WoohpWorldData;
 import net.minecraft.core.BlockPos;
@@ -10,6 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.network.PacketDistributor;
 
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 
 public final class AgentDataSync {
@@ -42,6 +44,12 @@ public final class AgentDataSync {
             hasSavedWorldReturn = worldData.getReturnPoint(player.getUUID()).isPresent();
         }
 
+        // Ensure offered mission and rotating board contracts are always populated before syncing
+        if (!data.hasActiveMission()) {
+            MissionService.getOrRollOfferedMission(data);
+        }
+        MissionService.getOrRollBoardMissions(data);
+
         SyncAgentDataPacket packet = new SyncAgentDataPacket(
                 data.getLevel(),
                 data.getXp(),
@@ -60,7 +68,9 @@ public final class AgentDataSync {
                 cooldownRemaining,
                 hqPos != null,
                 hqPos,
-                data.getOutfitPresets()
+                data.getOutfitPresets(),
+                data.getOfferedMissionId(),
+                new ArrayList<>(data.getBoardMissionIds())
         );
         ModNetworking.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
     }

@@ -1,0 +1,19 @@
+{
+  "type": "totallyspies:woohp_shaped",
+  "category": "equipment",
+  "pattern": [
+    " R ",
+    "GCG",
+    " I "
+  ],
+  "key": {
+    "R": { "item": "minecraft:redstone" },
+    "G": { "item": "minecraft:gold_ingot" },
+    "C": { "item": "minecraft:compass" },
+    "I": { "item": "minecraft:iron_ingot" }
+  },
+  "result": {
+    "item": "totallyspies:tracking_device",
+    "count": 2
+  }
+}

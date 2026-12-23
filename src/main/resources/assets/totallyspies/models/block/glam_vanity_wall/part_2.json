@@ -40,19 +40,39 @@
   {
    "from": [
     14,
-    0,
+    13,
     9
    ],
    "to": [
     16,
     16,
-    16
+    13
    ],
    "faces": {
     "north": {
      "texture": "#pink_lacquer"
     },
-    "south": {
+    "east": {
+     "texture": "#pink_lacquer"
+    },
+    "west": {
+     "texture": "#pink_lacquer"
+    }
+   }
+  },
+  {
+   "from": [
+    15,
+    0,
+    9
+   ],
+   "to": [
+    16,
+    10,
+    13
+   ],
+   "faces": {
+    "north": {
      "texture": "#pink_lacquer"
     },
     "east": {
@@ -162,13 +182,10 @@
    "to": [
     16,
     13,
-    16
+    13
    ],
    "faces": {
     "north": {
-     "texture": "#marble"
-    },
-    "south": {
      "texture": "#marble"
     },
     "east": {
@@ -191,7 +208,7 @@
    "to": [
     16,
     10.5,
-    3.5
+    3
    ],
    "faces": {
     "north": {

@@ -13,6 +13,7 @@ import com.totallyspies.item.DrillHeelBootsItem;
 import com.totallyspies.item.DynamiteExplodingDiamondEarringsItem;
 import com.totallyspies.item.EjectabeaBraceletItem;
 import com.totallyspies.item.FlashlightRingItem;
+import com.totallyspies.item.HeadbandIlluminatorItem;
 import com.totallyspies.item.FreezeSprayItem;
 import com.totallyspies.item.GiantSoapBubbleBalloonItem;
 import com.totallyspies.item.GogoBootFigureSkateItem;
@@ -202,6 +203,11 @@ public final class ModItems {
             () -> new FlashlightRingItem(new Item.Properties().stacksTo(1))
     );
 
+    public static final RegistryObject<Item> HEADBAND_ILLUMINATOR = ITEMS.register(
+            "headband_illuminator",
+            () -> new HeadbandIlluminatorItem(new Item.Properties().stacksTo(1))
+    );
+
     public static final RegistryObject<Item> HOLOGRAM_PROJECTING_MOOD_RING = ITEMS.register(
             "hologram_projecting_mood_ring",
             () -> new HologramProjectingMoodRingItem(new Item.Properties().stacksTo(1).durability(64))
@@ -325,11 +331,6 @@ public final class ModItems {
     public static final RegistryObject<Item> WOOHP_CRAFTING_TABLE = ITEMS.register(
             "woohp_crafting_table",
             () -> new BlockItem(ModBlocks.WOOHP_CRAFTING_TABLE.get(), new Item.Properties())
-    );
-
-    public static final RegistryObject<Item> SUIT_WARDROBE = ITEMS.register(
-            "suit_wardrobe",
-            () -> new BlockItem(ModBlocks.SUIT_WARDROBE.get(), new Item.Properties())
     );
 
     public static final RegistryObject<Item> TRAINING_CONSOLE = ITEMS.register(
@@ -480,6 +481,46 @@ public final class ModItems {
     public static final RegistryObject<Item> WOOHP_DRESSING_POD = ITEMS.register(
             "woohp_dressing_pod",
             () -> new BlockItem(ModBlocks.WOOHP_DRESSING_POD.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> HACKING_TERMINAL = ITEMS.register(
+            "hacking_terminal",
+            () -> new BlockItem(ModBlocks.HACKING_TERMINAL.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_SOFA = ITEMS.register(
+            "woohp_sofa",
+            () -> new BlockItem(ModBlocks.WOOHP_SOFA.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_FORCE_FIELD = ITEMS.register(
+            "woohp_force_field",
+            () -> new BlockItem(ModBlocks.WOOHP_FORCE_FIELD.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_PANEL_STAIRS = ITEMS.register(
+            "woohp_panel_stairs",
+            () -> new BlockItem(ModBlocks.WOOHP_PANEL_STAIRS.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_PANEL_SLAB = ITEMS.register(
+            "woohp_panel_slab",
+            () -> new BlockItem(ModBlocks.WOOHP_PANEL_SLAB.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_TRIM_SLAB = ITEMS.register(
+            "woohp_trim_slab",
+            () -> new BlockItem(ModBlocks.WOOHP_TRIM_SLAB.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_TUBE_PIPE = ITEMS.register(
+            "woohp_tube_pipe",
+            () -> new BlockItem(ModBlocks.WOOHP_TUBE_PIPE.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WOOHP_WORLD_MAP = ITEMS.register(
+            "woohp_world_map",
+            () -> new BlockItem(ModBlocks.WOOHP_WORLD_MAP.get(), new Item.Properties())
     );
 
     private ModItems() {

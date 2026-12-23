@@ -11,9 +11,11 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -34,8 +36,14 @@ public class AgentData {
     }
     private AgentRank rank = AgentRank.RECRUIT;
     private final MissionState missionState = new MissionState();
+    public static final int MAX_RECENT_MISSIONS = 5;
+    public static final int BOARD_MISSION_SLOTS = 4;
+
     private final Set<String> unlockedGadgets = new LinkedHashSet<>();
     private final Set<String> completedMissionIds = new LinkedHashSet<>();
+    private final List<String> recentMissionIds = new ArrayList<>();
+    private final List<String> boardMissionIds = new ArrayList<>();
+    private String offeredMissionId = "";
     private final Map<String, Integer> gadgetUpgrades = new HashMap<>();
     private CompowderTheme compowderTheme = CompowderTheme.PINK;
     private boolean alertsMuted;
@@ -81,6 +89,44 @@ public class AgentData {
 
     public Set<String> getCompletedMissionIds() {
         return Collections.unmodifiableSet(completedMissionIds);
+    }
+
+    public String getOfferedMissionId() {
+        return offeredMissionId;
+    }
+
+    public void setOfferedMissionId(String missionId) {
+        this.offeredMissionId = missionId == null ? "" : missionId;
+    }
+
+    public List<String> getRecentMissionIds() {
+        return Collections.unmodifiableList(recentMissionIds);
+    }
+
+    public void recordRecentMission(String missionId) {
+        if (missionId == null || missionId.isBlank()) {
+            return;
+        }
+        recentMissionIds.remove(missionId);
+        recentMissionIds.add(missionId);
+        while (recentMissionIds.size() > MAX_RECENT_MISSIONS) {
+            recentMissionIds.remove(0);
+        }
+    }
+
+    public List<String> getBoardMissionIds() {
+        return Collections.unmodifiableList(boardMissionIds);
+    }
+
+    public void setBoardMissionIds(List<String> missionIds) {
+        boardMissionIds.clear();
+        if (missionIds != null) {
+            for (String id : missionIds) {
+                if (id != null && !id.isBlank() && !boardMissionIds.contains(id)) {
+                    boardMissionIds.add(id);
+                }
+            }
+        }
     }
 
     public String getActiveHackCode() {
@@ -191,13 +237,19 @@ public class AgentData {
 
     public void completeActiveMission() {
         if (hasActiveMission()) {
-            completedMissionIds.add(missionState.getActiveMissionId());
+            String finishedId = missionState.getActiveMissionId();
+            completedMissionIds.add(finishedId);
+            recordRecentMission(finishedId);
+            if (finishedId.equals(offeredMissionId)) {
+                offeredMissionId = "";
+            }
             missionState.clear();
         }
     }
 
     public void abandonActiveMission() {
         if (hasActiveMission()) {
+            recordRecentMission(missionState.getActiveMissionId());
             missionState.clear();
         }
     }
@@ -303,6 +355,11 @@ public class AgentData {
         unlockedGadgets.addAll(other.unlockedGadgets);
         completedMissionIds.clear();
         completedMissionIds.addAll(other.completedMissionIds);
+        recentMissionIds.clear();
+        recentMissionIds.addAll(other.recentMissionIds);
+        boardMissionIds.clear();
+        boardMissionIds.addAll(other.boardMissionIds);
+        offeredMissionId = other.offeredMissionId;
         gadgetUpgrades.clear();
         gadgetUpgrades.putAll(other.gadgetUpgrades);
         compowderTheme = other.compowderTheme;
@@ -343,6 +400,19 @@ public class AgentData {
             missions.add(StringTag.valueOf(missionId));
         }
         tag.put("CompletedMissions", missions);
+
+        ListTag recentMissions = new ListTag();
+        for (String missionId : recentMissionIds) {
+            recentMissions.add(StringTag.valueOf(missionId));
+        }
+        tag.put("RecentMissions", recentMissions);
+
+        ListTag boardMissions = new ListTag();
+        for (String missionId : boardMissionIds) {
+            boardMissions.add(StringTag.valueOf(missionId));
+        }
+        tag.put("BoardMissions", boardMissions);
+        tag.putString("OfferedMissionId", offeredMissionId);
 
         CompoundTag upgrades = new CompoundTag();
         for (Map.Entry<String, Integer> entry : gadgetUpgrades.entrySet()) {
@@ -408,6 +478,22 @@ public class AgentData {
         for (int index = 0; index < missions.size(); index++) {
             completedMissionIds.add(missions.getString(index));
         }
+
+        recentMissionIds.clear();
+        ListTag recentMissions = tag.getList("RecentMissions", Tag.TAG_STRING);
+        for (int index = 0; index < recentMissions.size(); index++) {
+            recordRecentMission(recentMissions.getString(index));
+        }
+
+        boardMissionIds.clear();
+        ListTag boardMissions = tag.getList("BoardMissions", Tag.TAG_STRING);
+        for (int index = 0; index < boardMissions.size(); index++) {
+            String id = boardMissions.getString(index);
+            if (!id.isBlank() && !boardMissionIds.contains(id)) {
+                boardMissionIds.add(id);
+            }
+        }
+        offeredMissionId = tag.getString("OfferedMissionId");
 
         gadgetUpgrades.clear();
         CompoundTag upgrades = tag.getCompound("GadgetUpgrades");

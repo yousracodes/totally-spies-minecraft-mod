@@ -2,10 +2,15 @@ package com.totallyspies.world;
 
 import com.totallyspies.TotallySpies;
 import com.totallyspies.block.WoohpDirectionalDecorBlock;
+import com.totallyspies.block.WoohpForceFieldBlock;
 import com.totallyspies.block.WoohpLaserEmitterBlock;
 import com.totallyspies.block.WoohpSlidingDoorBlock;
+import com.totallyspies.block.WoohpTubePipeBlock;
 import com.totallyspies.block.WoohpWallDecorBlock;
 import com.totallyspies.block.WoohpWallSignBlock;
+import com.totallyspies.block.glam.GlamMultiblockBlock;
+import com.totallyspies.block.glam.GlamVanityWallBlock;
+import com.totallyspies.block.glam.WoohpDressingPodBlock;
 import com.totallyspies.blockentity.WoohpDisplayCaseBlockEntity;
 import com.totallyspies.entity.JerryEntity;
 import com.totallyspies.entity.WoohpStaffEntity;
@@ -38,8 +43,9 @@ import java.util.List;
 import java.util.Optional;
 
 public final class WoohpHeadquartersBuilder {
-    public static final int CURRENT_HQ_VERSION = 5;
+    public static final int CURRENT_HQ_VERSION = 8;
     public static final BlockPos HQ_ORIGIN = new BlockPos(0, 64, 0);
+    public static final int SUB_LEVEL_Y = 56;
     public static final int FLOOR_0_Y = 64;
     public static final int FLOOR_1_Y = 71;
     public static final int FLOOR_2_Y = 78;
@@ -85,13 +91,13 @@ public final class WoohpHeadquartersBuilder {
         int floorHeight = 7;
         int totalHeight = floorHeight * 3; // 21 blocks (Y+0 .. Y+21 is roof)
 
-        // Clear building volume and build structural shell for 3 floors
+        // Clear building volume and build structural shell for 3 floors (skipping redundant AIR->AIR sets!)
         for (int dy = 0; dy <= totalHeight + 14; dy++) {
             for (int dx = -HALF_SIZE; dx <= HALF_SIZE; dx++) {
                 for (int dz = -HALF_SIZE; dz <= HALF_SIZE; dz++) {
                     BlockPos p = origin.offset(dx, dy, dz);
                     if (dy > totalHeight) {
-                        level.setBlock(p, air, Block.UPDATE_CLIENTS);
+                        fastSet(level, p, air);
                         continue;
                     }
 
@@ -101,15 +107,15 @@ public final class WoohpHeadquartersBuilder {
 
                     if (isFloorSlab) {
                         if (isOuterX || isOuterZ) {
-                            level.setBlock(p, trim, Block.UPDATE_CLIENTS);
+                            fastSet(level, p, trim);
                         } else if (dy == totalHeight) {
                             // Roof plaza with light grid
                             boolean grid = (Math.abs(dx) % 6 == 0 || Math.abs(dz) % 6 == 0);
-                            level.setBlock(p, grid ? panel : floor, Block.UPDATE_CLIENTS);
+                            fastSet(level, p, grid ? panel : floor);
                         } else {
                             // Interior floors with sleek light strips along corridors
                             boolean strip = (Math.abs(dx) == 6 || Math.abs(dz) == 6) && (Math.abs(dx) <= 18 && Math.abs(dz) <= 18);
-                            level.setBlock(p, strip ? light : floor, Block.UPDATE_CLIENTS);
+                            fastSet(level, p, strip ? light : floor);
                         }
                     } else if (isOuterX || isOuterZ) {
                         int localY = dy % floorHeight;
@@ -117,61 +123,76 @@ public final class WoohpHeadquartersBuilder {
                                 || (isOuterX && Math.abs(dz) % 8 == 0)
                                 || (isOuterZ && Math.abs(dx) % 8 == 0);
                         if (isCornerPillar) {
-                            level.setBlock(p, trim, Block.UPDATE_CLIENTS);
+                            fastSet(level, p, trim);
                         } else if (localY >= 2 && localY <= 5) {
-                            level.setBlock(p, glass, Block.UPDATE_CLIENTS);
+                            fastSet(level, p, glass);
                         } else if (localY == 6) {
-                            level.setBlock(p, trim, Block.UPDATE_CLIENTS);
+                            fastSet(level, p, trim);
                         } else {
-                            level.setBlock(p, panel, Block.UPDATE_CLIENTS);
+                            fastSet(level, p, panel);
                         }
                     } else {
-                        level.setBlock(p, air, Block.UPDATE_CLIENTS);
+                        fastSet(level, p, air);
                     }
                 }
             }
         }
 
-        // Build central glowing Pneumatic Elevator Tube (3x3 ring around x=0, z=0)
-        for (int dy = 0; dy <= totalHeight; dy++) {
+        // Build central glowing Pneumatic Elevator Tube (3x3 ring around x=0, z=0, extending down to Sub-Level B1 at dy = -8)
+        int subDy = SUB_LEVEL_Y - FLOOR_0_Y; // -8
+        for (int dy = subDy; dy <= totalHeight; dy++) {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
                     BlockPos p = origin.offset(dx, dy, dz);
                     boolean isCenter = (dx == 0 && dz == 0);
                     boolean isCorner = (Math.abs(dx) == 1 && Math.abs(dz) == 1);
-                    boolean isFloorLevel = (dy == 0 || dy == floorHeight || dy == floorHeight * 2 || dy == totalHeight);
-                    int localY = dy % floorHeight;
+                    boolean isFloorLevel = (dy == subDy || dy == 0 || dy == floorHeight || dy == floorHeight * 2 || dy == totalHeight);
+                    int localY = dy < 0 ? (dy - subDy) : (dy % floorHeight);
 
                     if (isCenter) {
-                        level.setBlock(p, isFloorLevel ? tubePad : air, Block.UPDATE_CLIENTS);
+                        fastSet(level, p, isFloorLevel ? tubePad : air);
                     } else if (isCorner) {
-                        level.setBlock(p, isFloorLevel ? trim : tubeGlass, Block.UPDATE_CLIENTS);
+                        fastSet(level, p, isFloorLevel ? trim : tubeGlass);
                     } else if (!isFloorLevel && localY >= 3) {
-                        level.setBlock(p, tubeGlass, Block.UPDATE_CLIENTS);
+                        fastSet(level, p, tubeGlass);
                     } else if (isFloorLevel) {
-                        level.setBlock(p, trim, Block.UPDATE_CLIENTS);
+                        fastSet(level, p, trim);
                     } else {
-                        level.setBlock(p, air, Block.UPDATE_CLIENTS);
+                        fastSet(level, p, air);
                     }
                 }
             }
         }
 
-        // ==================== PASS 1-3: LOWER SKYSCRAPER SHAFT, CLOUDS & EXTERIOR FACADE DEPTH ====================
+        // ==================== PASS 1-3: LOWER SKYSCRAPER SHAFT, CLOUDS, SKYLINE & EXTERIOR FACADE DEPTH ====================
         buildLowerShaftAndExterior(level, origin, panel, trim, glass, light, totalHeight, floorHeight);
+
+        // ==================== SUB-LEVEL B1: VILLAIN CONTAINMENT VAULT & UNDERGROUND VEHICLE BAY ====================
+        buildSubLevelB1(level, origin, subDy, panel, trim, floor, glass, light, logo, tubeGlass, tubePad);
 
         // ==================== FLOOR 0: ARRIVAL LOBBY & TRAINING HOLODECK ====================
         // Partition wall separating Lobby (south) from Training Holodeck (north) at z = -4
+        // Wide 3-wide x 3-tall open illuminated archway (dx = -1..+1, dy = 1..3) — no cramped 1-wide door!
         for (int dx = -HALF_SIZE + 1; dx <= HALF_SIZE - 1; dx++) {
             for (int dy = 1; dy < floorHeight; dy++) {
-                if (Math.abs(dx) <= 1 && dy <= 2) {
-                    continue; // doorway into holodeck
+                if (Math.abs(dx) <= 1 && dy <= 3) {
+                    continue; // wide open archway into holodeck
                 }
-                BlockState wallState = (dy == 1 || dy == floorHeight - 1) ? trim : (Math.abs(dx) > 4 && dy >= 2 && dy <= 4 ? glass : panel);
-                level.setBlock(origin.offset(dx, dy, -4), wallState, Block.UPDATE_CLIENTS);
+                BlockState wallState;
+                if (Math.abs(dx) == 2 && dy <= 4) {
+                    wallState = trim; // archway frame pillars
+                } else if (Math.abs(dx) <= 1 && dy == 4) {
+                    wallState = light; // glowing archway header
+                } else if (dy == 1 || dy == floorHeight - 1) {
+                    wallState = trim;
+                } else if (Math.abs(dx) > 4 && dy >= 2 && dy <= 4) {
+                    wallState = glass;
+                } else {
+                    wallState = panel;
+                }
+                fastSet(level, origin.offset(dx, dy, -4), wallState);
             }
         }
-        placeDoor(level, origin.offset(0, 1, -4), Direction.NORTH);
 
         buildFloor0Lobby(level, origin, panel, trim, floor, glass, light, logo, tubeGlass, tubePad);
 
@@ -209,7 +230,7 @@ public final class WoohpHeadquartersBuilder {
             int totalHeight,
             int floorHeight
     ) {
-        BlockState topQuartzSlab = Blocks.QUARTZ_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
+        BlockState topTrimSlab = ModBlocks.WOOHP_TRIM_SLAB.get().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
         BlockState whiteCloud = Blocks.WHITE_STAINED_GLASS.defaultBlockState();
         BlockState blueCloud = Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState();
 
@@ -328,11 +349,11 @@ public final class WoohpHeadquartersBuilder {
                     if (Math.abs(i) == 16 || Math.abs(i) == 8) {
                         continue; // preserve vertical fins
                     }
-                    level.setBlock(origin.offset(outer, dy, i), topQuartzSlab, Block.UPDATE_CLIENTS);
-                    level.setBlock(origin.offset(-outer, dy, i), topQuartzSlab, Block.UPDATE_CLIENTS);
-                    level.setBlock(origin.offset(i, dy, -outer), topQuartzSlab, Block.UPDATE_CLIENTS);
+                    level.setBlock(origin.offset(outer, dy, i), topTrimSlab, Block.UPDATE_CLIENTS);
+                    level.setBlock(origin.offset(-outer, dy, i), topTrimSlab, Block.UPDATE_CLIENTS);
+                    level.setBlock(origin.offset(i, dy, -outer), topTrimSlab, Block.UPDATE_CLIENTS);
                     if (Math.abs(i) > 5) {
-                        level.setBlock(origin.offset(i, dy, outer), topQuartzSlab, Block.UPDATE_CLIENTS);
+                        level.setBlock(origin.offset(i, dy, outer), topTrimSlab, Block.UPDATE_CLIENTS);
                     }
                 }
             }
@@ -342,6 +363,9 @@ public final class WoohpHeadquartersBuilder {
         for (int dx = -4; dx <= 4; dx++) {
             level.setBlock(origin.offset(dx, totalHeight, outer), Math.abs(dx) <= 1 ? light : trim, Block.UPDATE_CLIENTS);
         }
+
+        // 5. Distant Futuristic Beverly Hills Skyline Silhouettes rising out of the clouds
+        buildDistantSkyline(level, origin, light);
     }
 
     private static void buildFloor0Lobby(
@@ -364,10 +388,15 @@ public final class WoohpHeadquartersBuilder {
         BlockState lamp = ModBlocks.WOOHP_CEILING_LAMP.get().defaultBlockState();
         BlockState pedestal = ModBlocks.TROPHY_PEDESTAL.get().defaultBlockState();
         BlockState missionTerm = ModBlocks.MISSION_TERMINAL.get().defaultBlockState();
-        BlockState hackTerm = Blocks.OBSERVER.defaultBlockState();
-        BlockState missionFloor = Blocks.QUARTZ_BLOCK.defaultBlockState();
-        BlockState labFloor = Blocks.IRON_BLOCK.defaultBlockState();
-        BlockState officeFloor = Blocks.PURPUR_BLOCK.defaultBlockState();
+        BlockState hackTerm = ModBlocks.HACKING_TERMINAL.get().defaultBlockState();
+        BlockState beverageBar = ModBlocks.WOOHP_BEVERAGE_BAR.get().defaultBlockState();
+        BlockState teaService = ModBlocks.WOOHP_TEA_SERVICE.get().defaultBlockState();
+        BlockState dossierPad = ModBlocks.WOOHP_DOSSIER_PAD.get().defaultBlockState();
+        BlockState pipeX = ModBlocks.WOOHP_TUBE_PIPE.get().defaultBlockState().setValue(WoohpTubePipeBlock.AXIS, Direction.Axis.X);
+        BlockState pipeZ = ModBlocks.WOOHP_TUBE_PIPE.get().defaultBlockState().setValue(WoohpTubePipeBlock.AXIS, Direction.Axis.Z);
+        BlockState missionFloor = Blocks.SMOOTH_QUARTZ.defaultBlockState();
+        BlockState labFloor = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+        BlockState officeFloor = Blocks.POLISHED_BLACKSTONE.defaultBlockState();
         BlockState purpleCarpet = Blocks.PURPLE_CARPET.defaultBlockState();
         BlockState magentaCarpet = Blocks.MAGENTA_CARPET.defaultBlockState();
         BlockState cyanCarpet = Blocks.CYAN_CARPET.defaultBlockState();
@@ -441,17 +470,17 @@ public final class WoohpHeadquartersBuilder {
                 level.setBlock(origin.offset(lx, 6, lz), lamp, Block.UPDATE_CLIENTS);
             }
         }
-        // Overhead horizontal pneumatic glass tubes radiating from central elevator
+        // Overhead horizontal cylindrical pneumatic glass pipes radiating from central elevator
         for (int dx = -10; dx <= 16; dx++) {
             if (Math.abs(dx) > 1) {
-                level.setBlock(origin.offset(dx, 5, 0), tubeGlass, Block.UPDATE_CLIENTS);
+                level.setBlock(origin.offset(dx, 5, 0), pipeX, Block.UPDATE_CLIENTS);
             }
         }
         for (int dz = 1; dz <= 10; dz++) {
-            level.setBlock(origin.offset(-10, 5, dz), tubeGlass, Block.UPDATE_CLIENTS);
+            level.setBlock(origin.offset(-10, 5, dz), pipeZ, Block.UPDATE_CLIENTS);
         }
         for (int dz = 2; dz <= 15; dz++) {
-            level.setBlock(origin.offset(0, 5, dz), tubeGlass, Block.UPDATE_CLIENTS);
+            level.setBlock(origin.offset(0, 5, dz), pipeZ, Block.UPDATE_CLIENTS);
         }
 
         // 3. Grand Arrival Plaza (dx = -2..+2, dz = 8..12) — ARRIVAL_POS is (0, 65, 10)
@@ -500,11 +529,12 @@ public final class WoohpHeadquartersBuilder {
         placeFacing(level, origin.offset(-2, 2, 17), holo, Direction.NORTH);
         placeFacing(level, origin.offset(2, 2, 17), holo, Direction.NORTH);
         level.setBlock(origin.offset(0, 2, 17), ModBlocks.COMPOWDER.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+        placeFacing(level, origin.offset(-1, 2, 17), dossierPad, Direction.NORTH);
         // Behind reception: agent consoles, chairs, planters & glowing WOOHP emblem totem
         placeFacing(level, origin.offset(-2, 1, 19), chair, Direction.NORTH);
         placeFacing(level, origin.offset(2, 1, 19), chair, Direction.NORTH);
         level.setBlock(origin.offset(-4, 1, 19), missionTerm, Block.UPDATE_CLIENTS);
-        level.setBlock(origin.offset(4, 1, 19), hackTerm, Block.UPDATE_CLIENTS);
+        placeFacing(level, origin.offset(4, 1, 19), hackTerm, Direction.NORTH);
         level.setBlock(origin.offset(-6, 1, 17), planter, Block.UPDATE_CLIENTS);
         level.setBlock(origin.offset(6, 1, 17), planter, Block.UPDATE_CLIENTS);
         for (int dy = 1; dy <= 4; dy++) {
@@ -571,14 +601,14 @@ public final class WoohpHeadquartersBuilder {
         placeFacing(level, origin.offset(16, 1, 17), chair, Direction.NORTH);
         placeFacing(level, origin.offset(16, 1, 19), chair, Direction.NORTH);
         level.setBlock(origin.offset(16, 1, 18), table, Block.UPDATE_CLIENTS);
-        // East wall WOOHP Refreshment Bar
+        // East wall WOOHP Refreshment Bar (proper WOOHP Beverage Bar & Silver Tea Service)
         for (int dz = 15; dz <= 19; dz++) {
             level.setBlock(origin.offset(20, 1, dz), dz == 17 ? logo : panel, Block.UPDATE_CLIENTS);
             level.setBlock(origin.offset(20, 4, dz), light, Block.UPDATE_CLIENTS);
         }
-        level.setBlock(origin.offset(20, 2, 16), Blocks.BREWING_STAND.defaultBlockState(), Block.UPDATE_CLIENTS);
-        level.setBlock(origin.offset(20, 2, 17), Blocks.CAULDRON.defaultBlockState(), Block.UPDATE_CLIENTS);
-        level.setBlock(origin.offset(20, 2, 18), Blocks.FLOWER_POT.defaultBlockState(), Block.UPDATE_CLIENTS);
+        placeFacing(level, origin.offset(20, 2, 16), beverageBar, Direction.WEST);
+        placeFacing(level, origin.offset(20, 2, 17), teaService, Direction.WEST);
+        placeFacing(level, origin.offset(20, 2, 18), beverageBar, Direction.WEST);
         level.setBlock(origin.offset(20, 1, 20), planter, Block.UPDATE_CLIENTS);
         level.setBlock(origin.offset(8, 1, 20), planter, Block.UPDATE_CLIENTS);
         placeFacing(level, origin.offset(18, 1, 15), holo, Direction.SOUTH);
@@ -657,16 +687,17 @@ public final class WoohpHeadquartersBuilder {
             level.setBlock(origin.offset(dx, 1, 0), (dx == -12) ? logo : panel, Block.UPDATE_CLIENTS);
         }
         level.setBlock(origin.offset(-15, 1, 0), missionTerm, Block.UPDATE_CLIENTS);
-        level.setBlock(origin.offset(-9, 1, 0), hackTerm, Block.UPDATE_CLIENTS);
+        placeFacing(level, origin.offset(-9, 1, 0), hackTerm, Direction.SOUTH);
         placeFacing(level, origin.offset(-13, 2, 0), holo, Direction.SOUTH);
         placeFacing(level, origin.offset(-11, 2, 0), holo, Direction.SOUTH);
         placeFacing(level, origin.offset(-15, 1, 2), chair, Direction.NORTH);
         placeFacing(level, origin.offset(-12, 1, 2), chair, Direction.NORTH);
         placeFacing(level, origin.offset(-9, 1, 2), chair, Direction.NORTH);
         // Server rack columns along the west wall (dx = -20, dz = -2..2)
+        BlockState serverRack = ModBlocks.WOOHP_SERVER_RACK.get().defaultBlockState();
         for (int dz = -2; dz <= 2; dz += 2) {
-            level.setBlock(origin.offset(-20, 1, dz), trim, Block.UPDATE_CLIENTS);
-            level.setBlock(origin.offset(-20, 2, dz), hackTerm, Block.UPDATE_CLIENTS);
+            placeFacing(level, origin.offset(-20, 1, dz), serverRack, Direction.EAST);
+            placeFacing(level, origin.offset(-20, 2, dz), serverRack, Direction.EAST);
             level.setBlock(origin.offset(-20, 3, dz), light, Block.UPDATE_CLIENTS);
             level.setBlock(origin.offset(-20, 4, dz), trim, Block.UPDATE_CLIENTS);
         }
@@ -712,17 +743,16 @@ public final class WoohpHeadquartersBuilder {
             BlockState logo,
             BlockState tubeGlass
     ) {
-        BlockState trainingFloor = Blocks.SMOOTH_STONE.defaultBlockState();
+        BlockState trainingFloor = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
         BlockState lamp = ModBlocks.WOOHP_CEILING_LAMP.get().defaultBlockState();
         BlockState labTable = ModBlocks.WOOHP_LAB_TABLE.get().defaultBlockState();
         BlockState holo = ModBlocks.WOOHP_HOLO_DISPLAY.get().defaultBlockState();
         BlockState scanner = ModBlocks.WOOHP_SECURITY_SCANNER.get().defaultBlockState();
         BlockState planter = ModBlocks.WOOHP_PLANTER.get().defaultBlockState();
-        BlockState rail = Blocks.IRON_BARS.defaultBlockState();
-        BlockState target = Blocks.TARGET.defaultBlockState();
-        BlockState redstoneLamp = Blocks.REDSTONE_LAMP.defaultBlockState();
-        BlockState laserBeam = Blocks.END_ROD.defaultBlockState().setValue(EndRodBlock.FACING, Direction.EAST);
-        BlockState laserGlass = Blocks.MAGENTA_STAINED_GLASS_PANE.defaultBlockState();
+        BlockState rail = ModBlocks.WOOHP_RAILING.get().defaultBlockState().setValue(WoohpWallDecorBlock.FACING, Direction.SOUTH);
+        BlockState holoTarget = ModBlocks.WOOHP_HOLO_TARGET.get().defaultBlockState();
+        BlockState laserEmitter = ModBlocks.WOOHP_LASER_EMITTER.get().defaultBlockState();
+        BlockState pipeZ = ModBlocks.WOOHP_TUBE_PIPE.get().defaultBlockState().setValue(WoohpTubePipeBlock.AXIS, Direction.Axis.Z);
         BlockState air = Blocks.AIR.defaultBlockState();
 
         // 1. Zoned Holodeck Flooring (dy = 0, dx = -21..+21, dz = -21..-5)
@@ -765,7 +795,7 @@ public final class WoohpHeadquartersBuilder {
             }
         }
         for (int dz = -5; dz >= -13; dz--) {
-            level.setBlock(origin.offset(0, 5, dz), tubeGlass, Block.UPDATE_CLIENTS);
+            level.setBlock(origin.offset(0, 5, dz), pipeZ, Block.UPDATE_CLIENTS);
         }
 
         // 3. Entry Security Gate & Training Control Console (keeps dz = -5..-6 clear for doorway)
@@ -805,7 +835,7 @@ public final class WoohpHeadquartersBuilder {
         level.setBlock(origin.offset(0, 3, -19), logo, Block.UPDATE_CLIENTS);
 
         // 5. Two Symmetrical 1:1 Staircases up to Catwalk (dx = -6 and dx = +6, dz = -15..-17 -> top landing at dz = -18)
-        BlockState northStair = Blocks.QUARTZ_STAIRS.defaultBlockState()
+        BlockState northStair = ModBlocks.WOOHP_PANEL_STAIRS.get().defaultBlockState()
                 .setValue(StairBlock.FACING, Direction.NORTH)
                 .setValue(StairBlock.HALF, Half.BOTTOM)
                 .setValue(StairBlock.SHAPE, StairsShape.STRAIGHT);
@@ -827,21 +857,25 @@ public final class WoohpHeadquartersBuilder {
             level.setBlock(origin.offset(sx, 2, -17), trim, Block.UPDATE_CLIENTS);
         }
 
-        // 6. West Wing: Laser-Grid Obstacle Corridor & Parkour Jump Pad (dx = -19..-10, dz = -16..-8)
+        // 6. West Wing: Live Security Laser-Grid Gauntlet & Parkour Jump Pad (dx = -19..-10, dz = -16..-8)
         int[] laserZs = {-9, -12, -15};
         for (int idx = 0; idx < laserZs.length; idx++) {
             int lz = laserZs[idx];
+            int beamY = (idx == 1) ? 2 : 1;
             for (int dy = 1; dy <= 4; dy++) {
                 level.setBlock(origin.offset(-19, dy, lz), dy == 4 ? light : trim, Block.UPDATE_CLIENTS);
                 level.setBlock(origin.offset(-10, dy, lz), dy == 4 ? light : trim, Block.UPDATE_CLIENTS);
             }
-            // Alternating laser heights for weaving/jumping
-            int beamY = (idx == 1) ? 2 : 1;
-            for (int dx = -18; dx <= -11; dx++) {
-                level.setBlock(origin.offset(dx, beamY, lz), (dx % 2 == 0) ? laserBeam : laserGlass, Block.UPDATE_CLIENTS);
-                if (idx == 2) {
-                    level.setBlock(origin.offset(dx, 3, lz), laserBeam, Block.UPDATE_CLIENTS);
-                }
+            // Live WOOHP Security Laser Emitters controlled by the Training Console!
+            level.setBlock(origin.offset(-19, beamY, lz),
+                    laserEmitter.setValue(WoohpLaserEmitterBlock.FACING, Direction.EAST)
+                            .setValue(WoohpLaserEmitterBlock.ACTIVE, true),
+                    Block.UPDATE_CLIENTS);
+            if (idx == 2) {
+                level.setBlock(origin.offset(-19, 3, lz),
+                        laserEmitter.setValue(WoohpLaserEmitterBlock.FACING, Direction.EAST)
+                                .setValue(WoohpLaserEmitterBlock.ACTIVE, true),
+                        Block.UPDATE_CLIENTS);
             }
         }
         // Slime jump pad to launch directly onto the West catwalk
@@ -852,12 +886,12 @@ public final class WoohpHeadquartersBuilder {
             }
         }
 
-        // 7. East Wing: Target-Practice Range & Tactical Combat Cover (dx = +9..+20, dz = -16..-7)
-        for (int tz : new int[]{-15, -11, -7}) {
+        // 7. East Wing: Live Holographic Pop-Up Target Range & Tactical Combat Cover (dx = +9..+20, dz = -16..-7)
+        for (int tz : new int[]{-15, -13, -11, -9, -7}) {
             level.setBlock(origin.offset(20, 1, tz), trim, Block.UPDATE_CLIENTS);
-            level.setBlock(origin.offset(20, 2, tz), target, Block.UPDATE_CLIENTS);
-            level.setBlock(origin.offset(20, 3, tz), redstoneLamp, Block.UPDATE_CLIENTS);
-            level.setBlock(origin.offset(20, 4, tz), light, Block.UPDATE_CLIENTS);
+            level.setBlock(origin.offset(20, 2, tz), panel, Block.UPDATE_CLIENTS);
+            level.setBlock(origin.offset(20, 3, tz), light, Block.UPDATE_CLIENTS);
+            placeFacing(level, origin.offset(19, 1, tz), holoTarget, Direction.WEST);
         }
         // Tactical L-shaped cover barriers with clear >= 2-block lanes around them
         for (int dx = 10; dx <= 12; dx++) {
@@ -900,12 +934,15 @@ public final class WoohpHeadquartersBuilder {
         BlockState displayCase = ModBlocks.WOOHP_DISPLAY_CASE.get().defaultBlockState();
         BlockState pedestal = ModBlocks.TROPHY_PEDESTAL.get().defaultBlockState();
         BlockState workbench = ModBlocks.GADGET_WORKBENCH.get().defaultBlockState();
-        BlockState hackTerm = Blocks.OBSERVER.defaultBlockState();
+        BlockState woohpCraft = ModBlocks.WOOHP_CRAFTING_TABLE.get().defaultBlockState();
+        BlockState hackTerm = ModBlocks.HACKING_TERMINAL.get().defaultBlockState();
         BlockState missionTerm = ModBlocks.MISSION_TERMINAL.get().defaultBlockState();
-        BlockState wardrobe = ModBlocks.SUIT_WARDROBE.get().defaultBlockState();
-        BlockState missionFloor = Blocks.QUARTZ_BLOCK.defaultBlockState();
-        BlockState labFloor = Blocks.IRON_BLOCK.defaultBlockState();
-        BlockState officeFloor = Blocks.PURPUR_BLOCK.defaultBlockState();
+        BlockState railing = ModBlocks.WOOHP_RAILING.get().defaultBlockState();
+        BlockState pipeX = ModBlocks.WOOHP_TUBE_PIPE.get().defaultBlockState().setValue(WoohpTubePipeBlock.AXIS, Direction.Axis.X);
+        BlockState pipeZ = ModBlocks.WOOHP_TUBE_PIPE.get().defaultBlockState().setValue(WoohpTubePipeBlock.AXIS, Direction.Axis.Z);
+        BlockState missionFloor = Blocks.SMOOTH_QUARTZ.defaultBlockState();
+        BlockState labFloor = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+        BlockState officeFloor = Blocks.POLISHED_BLACKSTONE.defaultBlockState();
         BlockState trainingFloor = Blocks.SMOOTH_STONE.defaultBlockState();
 
         // 1. Zoned Flooring for all 4 wings + Illuminated Cross-Corridors
@@ -947,39 +984,64 @@ public final class WoohpHeadquartersBuilder {
             }
         }
 
-        // 2. Glass & Trim Partition Walls creating 4 distinct rooms + Blast Doors
+        // 2. Glass & Trim Partition Walls creating 4 distinct rooms (2-wide double doors on West Labs, wide 3-wide open archways elsewhere!)
         for (int dy = 1; dy <= 5; dy++) {
-            // Vertical walls at x = -5 and x = +5
+            // Vertical walls at x = -5 (West Lab double doors) and x = +5 (East Boutique/Mobility wide 3-wide open archways)
             for (int dz = -HALF_SIZE + 1; dz <= HALF_SIZE - 1; dz++) {
                 if (Math.abs(dz) <= 4) {
                     continue; // East-West corridor opening
                 }
-                // Doorways at dz = -12 and dz = +12
-                if ((Math.abs(dz - (-12)) <= 1 || Math.abs(dz - 12) <= 1) && dy <= 2) {
-                    continue;
+                // West wall (x = -5): 2-wide sealed double doors at dz = -12..-11 and dz = +11..+12
+                if (!((dz == -12 || dz == -11 || dz == 11 || dz == 12) && dy <= 2)) {
+                    BlockState wWest = (dy == 1 || dy == 5) ? trim : ((Math.abs(dz) % 4 == 0) ? panel : glass);
+                    level.setBlock(origin.offset(-5, f1 + dy, dz), wWest, Block.UPDATE_CLIENTS);
                 }
-                BlockState w = (dy == 1 || dy == 5) ? trim : ((Math.abs(dz) % 4 == 0) ? panel : glass);
-                level.setBlock(origin.offset(-5, f1 + dy, dz), w, Block.UPDATE_CLIENTS);
-                level.setBlock(origin.offset(5, f1 + dy, dz), w, Block.UPDATE_CLIENTS);
+                // East wall (x = +5): wide 3-wide x 3-tall open archways at dz = -13..-11 and dz = +11..+13
+                if (!((Math.abs(dz - (-12)) <= 1 || Math.abs(dz - 12) <= 1) && dy <= 3)) {
+                    BlockState wEast = ((Math.abs(dz - (-12)) <= 1 || Math.abs(dz - 12) <= 1) && dy == 4)
+                            ? light
+                            : ((dy == 1 || dy == 5) ? trim : ((Math.abs(dz) % 4 == 0) ? panel : glass));
+                    level.setBlock(origin.offset(5, f1 + dy, dz), wEast, Block.UPDATE_CLIENTS);
+                }
             }
-            // Horizontal walls at z = -4 and z = +4
+            // Horizontal walls at z = -4 and z = +4: wide 3-wide x 3-tall open archways at dx = -14..-12 and dx = +12..+14 (no doors!)
             for (int dx = -HALF_SIZE + 1; dx <= HALF_SIZE - 1; dx++) {
                 if (Math.abs(dx) <= 5) {
                     continue; // North-South corridor opening
                 }
-                // Secondary corridor doorways at dx = -13 and dx = +13
-                if ((Math.abs(dx - (-13)) <= 1 || Math.abs(dx - 13) <= 1) && dy <= 2) {
-                    continue;
+                if ((Math.abs(dx - (-13)) <= 1 || Math.abs(dx - 13) <= 1) && dy <= 3) {
+                    continue; // wide open archway
                 }
-                BlockState w = (dy == 1 || dy == 5) ? trim : ((Math.abs(dx) % 4 == 0) ? panel : glass);
+                BlockState w = ((Math.abs(dx - (-13)) <= 1 || Math.abs(dx - 13) <= 1) && dy == 4)
+                        ? light
+                        : ((dy == 1 || dy == 5) ? trim : ((Math.abs(dx) % 4 == 0) ? panel : glass));
                 level.setBlock(origin.offset(dx, f1 + dy, -4), w, Block.UPDATE_CLIENTS);
                 level.setBlock(origin.offset(dx, f1 + dy, 4), w, Block.UPDATE_CLIENTS);
             }
         }
-        placeDoor(level, origin.offset(-5, f1 + 1, -12), Direction.WEST);
-        placeDoor(level, origin.offset(-5, f1 + 1, 12), Direction.WEST);
-        placeDoor(level, origin.offset(5, f1 + 1, -12), Direction.EAST);
-        placeDoor(level, origin.offset(5, f1 + 1, 12), Direction.EAST);
+        placeDoubleDoor(level, origin.offset(-5, f1 + 1, -12), Direction.WEST, Direction.SOUTH);
+        placeDoubleDoor(level, origin.offset(-5, f1 + 1, 11), Direction.WEST, Direction.SOUTH);
+
+        // 2b. Double-Height Atrium Lightwells around Central Elevator (4 corner openings looking down into Floor 0 Lobby!)
+        for (int sx : new int[]{-1, 1}) {
+            for (int sz : new int[]{-1, 1}) {
+                for (int ax = 2; ax <= 3; ax++) {
+                    for (int az = 2; az <= 3; az++) {
+                        int px = sx * ax;
+                        int pz = sz * az;
+                        level.setBlock(origin.offset(px, f1, pz), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                        level.setBlock(origin.offset(px, f1 - 1, pz), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
+                }
+                // Sleek glass balustrades framing the outer edges of each lightwell on Floor 1
+                Direction railFaceZ = sz > 0 ? Direction.NORTH : Direction.SOUTH;
+                Direction railFaceX = sx > 0 ? Direction.WEST : Direction.EAST;
+                level.setBlock(origin.offset(sx * 2, f1 + 1, sz * 4), railing.setValue(WoohpWallDecorBlock.FACING, railFaceZ), Block.UPDATE_CLIENTS);
+                level.setBlock(origin.offset(sx * 3, f1 + 1, sz * 4), railing.setValue(WoohpWallDecorBlock.FACING, railFaceZ), Block.UPDATE_CLIENTS);
+                level.setBlock(origin.offset(sx * 4, f1 + 1, sz * 2), railing.setValue(WoohpWallDecorBlock.FACING, railFaceX), Block.UPDATE_CLIENTS);
+                level.setBlock(origin.offset(sx * 4, f1 + 1, sz * 3), railing.setValue(WoohpWallDecorBlock.FACING, railFaceX), Block.UPDATE_CLIENTS);
+            }
+        }
 
         // 3. Ceiling Coffer Beams (f1 + 6), Suspended Ceiling Lamps & Overhead Pneumatic Tubes (f1 + 5)
         int[] beamCoords = {-13, -5, 5, 13};
@@ -1002,20 +1064,20 @@ public final class WoohpHeadquartersBuilder {
         }
         for (int i = -18; i <= 18; i++) {
             if (Math.abs(i) > 1) {
-                level.setBlock(origin.offset(i, f1 + 5, 0), tubeGlass, Block.UPDATE_CLIENTS);
-                level.setBlock(origin.offset(0, f1 + 5, i), tubeGlass, Block.UPDATE_CLIENTS);
+                level.setBlock(origin.offset(i, f1 + 5, 0), pipeX, Block.UPDATE_CLIENTS);
+                level.setBlock(origin.offset(0, f1 + 5, i), pipeZ, Block.UPDATE_CLIENTS);
             }
         }
 
-        // 4. Central Elevator Atrium & North/South Corridor Lounges
-        level.setBlock(origin.offset(-3, f1 + 1, -3), planter, Block.UPDATE_CLIENTS);
-        level.setBlock(origin.offset(3, f1 + 1, -3), planter, Block.UPDATE_CLIENTS);
-        level.setBlock(origin.offset(-3, f1 + 1, 3), planter, Block.UPDATE_CLIENTS);
-        level.setBlock(origin.offset(3, f1 + 1, 3), planter, Block.UPDATE_CLIENTS);
-        placeFacing(level, origin.offset(-4, f1 + 1, -2), holo, Direction.EAST);
-        placeFacing(level, origin.offset(4, f1 + 1, -2), holo, Direction.WEST);
-        placeFacing(level, origin.offset(-4, f1 + 1, 2), holo, Direction.EAST);
-        placeFacing(level, origin.offset(4, f1 + 1, 2), holo, Direction.WEST);
+        // 4. Central Elevator Atrium & North/South Corridor Lounges (keeping lightwell edges clean)
+        level.setBlock(origin.offset(-4, f1 + 1, -4), planter, Block.UPDATE_CLIENTS);
+        level.setBlock(origin.offset(4, f1 + 1, -4), planter, Block.UPDATE_CLIENTS);
+        level.setBlock(origin.offset(-4, f1 + 1, 4), planter, Block.UPDATE_CLIENTS);
+        level.setBlock(origin.offset(4, f1 + 1, 4), planter, Block.UPDATE_CLIENTS);
+        placeFacing(level, origin.offset(-4, f1 + 1, -1), holo, Direction.EAST);
+        placeFacing(level, origin.offset(4, f1 + 1, -1), holo, Direction.WEST);
+        placeFacing(level, origin.offset(-4, f1 + 1, 1), holo, Direction.EAST);
+        placeFacing(level, origin.offset(4, f1 + 1, 1), holo, Direction.WEST);
         // Corridor end window seating (North & South)
         level.setBlock(origin.offset(-3, f1 + 1, -20), planter, Block.UPDATE_CLIENTS);
         level.setBlock(origin.offset(3, f1 + 1, -20), planter, Block.UPDATE_CLIENTS);
@@ -1057,7 +1119,11 @@ public final class WoohpHeadquartersBuilder {
         for (int rz : hackRows) {
             for (int dx = -17; dx <= -9; dx++) {
                 boolean isTerminal = (dx == -16 || dx == -13 || dx == -10);
-                level.setBlock(origin.offset(dx, f1 + 1, rz), isTerminal ? hackTerm : labTable, Block.UPDATE_CLIENTS);
+                if (isTerminal) {
+                    placeFacing(level, origin.offset(dx, f1 + 1, rz), hackTerm, Direction.SOUTH);
+                } else {
+                    level.setBlock(origin.offset(dx, f1 + 1, rz), labTable, Block.UPDATE_CLIENTS);
+                }
                 if (dx == -14 || dx == -12) {
                     placeFacing(level, origin.offset(dx, f1 + 2, rz), holo, Direction.SOUTH);
                 }
@@ -1078,11 +1144,11 @@ public final class WoohpHeadquartersBuilder {
         placeFacing(level, origin.offset(-7, f1 + 1, -18), scanner, Direction.WEST);
 
         // 6. SOUTH-WEST WING: Gadget R&D Workshop & Prototype Showcase (dx = -20..-6, dz = +5..+20)
-        // Two long R&D Workbench Islands (dz = +9 and dz = +15)
+        // Two long R&D Workbench Islands (dz = +9 and dz = +15) featuring the custom WOOHP Crafting Table!
         for (int dx = -17; dx <= -9; dx++) {
-            boolean isBench = (dx % 2 != 0);
-            level.setBlock(origin.offset(dx, f1 + 1, 9), isBench ? workbench : labTable, Block.UPDATE_CLIENTS);
-            level.setBlock(origin.offset(dx, f1 + 1, 15), isBench ? workbench : labTable, Block.UPDATE_CLIENTS);
+            BlockState benchState = (dx == -13) ? woohpCraft : ((dx % 2 != 0) ? workbench : labTable);
+            level.setBlock(origin.offset(dx, f1 + 1, 9), benchState, Block.UPDATE_CLIENTS);
+            level.setBlock(origin.offset(dx, f1 + 1, 15), benchState, Block.UPDATE_CLIENTS);
         }
         // Gadgets & holo-schematics on the lab islands
         level.setBlock(origin.offset(-16, f1 + 2, 9), ModBlocks.LASER_LIPSTICK.get().defaultBlockState(), Block.UPDATE_CLIENTS);
@@ -1117,15 +1183,20 @@ public final class WoohpHeadquartersBuilder {
         level.setBlock(origin.offset(-19, f1 + 1, 19), planter, Block.UPDATE_CLIENTS);
         level.setBlock(origin.offset(-7, f1 + 1, 6), planter, Block.UPDATE_CLIENTS);
 
-        // 7. NORTH-EAST WING: Spy Suit Locker & Illuminated Changing Pods (dx = +6..+20, dz = -20..-5)
-        // Runway carpet leading from corridor to the 3 Spy Changing Pods
+        // 7. NORTH-EAST WING: Spy Suit Boutique & Mini WOOHP Dressing Pods (dx = +6..+20, dz = -20..-5)
+        // Runway carpet leading from corridor to the 3 Mini WOOHP Dressing Pods
         for (int dz = -16; dz <= -6; dz++) {
             level.setBlock(origin.offset(13, f1 + 1, dz), Blocks.MAGENTA_CARPET.defaultBlockState(), Block.UPDATE_CLIENTS);
             level.setBlock(origin.offset(12, f1 + 1, dz), Blocks.PURPLE_CARPET.defaultBlockState(), Block.UPDATE_CLIENTS);
             level.setBlock(origin.offset(14, f1 + 1, dz), Blocks.PURPLE_CARPET.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
-        // 3 Illuminated Changing Booths (Sam = Green, Clover = Red, Alex = Yellow)
+        // 3 Mini WOOHP Dressing Pods (Sam = Green, Clover = Red, Alex = Yellow) facing South into the boutique
         int[] podXs = {9, 13, 17};
+        WoohpDressingPodBlock.Suit[] podSuits = {
+                WoohpDressingPodBlock.Suit.SAM,
+                WoohpDressingPodBlock.Suit.CLOVER,
+                WoohpDressingPodBlock.Suit.ALEX
+        };
         BlockState[] spyCarpets = {
                 Blocks.LIME_CARPET.defaultBlockState(),
                 Blocks.RED_CARPET.defaultBlockState(),
@@ -1133,42 +1204,42 @@ public final class WoohpHeadquartersBuilder {
         };
         for (int i = 0; i < podXs.length; i++) {
             int px = podXs[i];
-            level.setBlock(origin.offset(px, f1 + 1, -19), wardrobe, Block.UPDATE_CLIENTS);
-            level.setBlock(origin.offset(px, f1 + 1, -17), spyCarpets[i], Block.UPDATE_CLIENTS);
-            for (int dy = 1; dy <= 4; dy++) {
-                level.setBlock(origin.offset(px - 1, f1 + dy, -19), dy == 1 || dy == 4 ? trim : tubeGlass, Block.UPDATE_CLIENTS);
-                level.setBlock(origin.offset(px + 1, f1 + dy, -19), dy == 1 || dy == 4 ? trim : tubeGlass, Block.UPDATE_CLIENTS);
-                level.setBlock(origin.offset(px - 1, f1 + dy, -18), dy == 1 || dy == 4 ? trim : tubeGlass, Block.UPDATE_CLIENTS);
-                level.setBlock(origin.offset(px + 1, f1 + dy, -18), dy == 1 || dy == 4 ? trim : tubeGlass, Block.UPDATE_CLIENTS);
+            placeDressingPod(level, origin.offset(px, f1 + 1, -18), Direction.SOUTH, podSuits[i]);
+            // Signature 3-wide color-coded welcome mat in front of each Dressing Pod
+            for (int mx = px - 1; mx <= px + 1; mx++) {
+                level.setBlock(origin.offset(mx, f1 + 1, -17), spyCarpets[i], Block.UPDATE_CLIENTS);
             }
-            level.setBlock(origin.offset(px, f1 + 4, -19), logo, Block.UPDATE_CLIENTS);
-            level.setBlock(origin.offset(px, f1 + 4, -18), light, Block.UPDATE_CLIENTS);
         }
-        // Center Vanity & Holo-Mirror Lounge Island
+        // Illuminated boutique divider pillars & sleek overhead canopy bar framing the 3 Dressing Pods
+        for (int pillarX : new int[]{7, 11, 15, 19}) {
+            for (int dy = 1; dy <= 4; dy++) {
+                BlockState col = (dy == 1 || dy == 4) ? trim : (dy == 2 ? light : tubeGlass);
+                level.setBlock(origin.offset(pillarX, f1 + dy, -20), col, Block.UPDATE_CLIENTS);
+            }
+        }
+        for (int hx = 7; hx <= 19; hx++) {
+            BlockState header = (hx == 13) ? logo : ((hx == 9 || hx == 17) ? light : trim);
+            level.setBlock(origin.offset(hx, f1 + 4, -18), header, Block.UPDATE_CLIENTS);
+        }
+        // West Vanity & Holo-Mirror Lounge Island
         level.setBlock(origin.offset(9, f1 + 1, -11), labTable, Block.UPDATE_CLIENTS);
         level.setBlock(origin.offset(9, f1 + 1, -10), labTable, Block.UPDATE_CLIENTS);
         placeFacing(level, origin.offset(9, f1 + 2, -11), holo, Direction.EAST);
         placeFacing(level, origin.offset(7, f1 + 1, -11), chair, Direction.EAST);
         placeFacing(level, origin.offset(7, f1 + 1, -10), chair, Direction.EAST);
 
-        level.setBlock(origin.offset(17, f1 + 1, -11), labTable, Block.UPDATE_CLIENTS);
-        level.setBlock(origin.offset(17, f1 + 1, -10), labTable, Block.UPDATE_CLIENTS);
-        placeFacing(level, origin.offset(17, f1 + 2, -11), holo, Direction.WEST);
-        placeFacing(level, origin.offset(19, f1 + 1, -11), chair, Direction.WEST);
-        placeFacing(level, origin.offset(19, f1 + 1, -10), chair, Direction.WEST);
-
-        // East wall accessory showcases & extra wardrobes
-        for (int dz = -16; dz <= -7; dz += 3) {
-            level.setBlock(origin.offset(20, f1 + 1, dz), dz == -13 ? wardrobe : pedestal, Block.UPDATE_CLIENTS);
-            if (dz != -13) {
-                level.setBlock(origin.offset(20, f1 + 2, dz), displayCase, Block.UPDATE_CLIENTS);
-                level.setBlock(origin.offset(20, f1 + 3, dz), light, Block.UPDATE_CLIENTS);
-            }
+        // East Wall: Glam Gadget Vanity Wall (3x3x1, facing West into the boutique) flanked by accessory showcases
+        placeVanityWall(level, origin.offset(20, f1 + 1, -11), Direction.WEST);
+        placeFacing(level, origin.offset(17, f1 + 1, -11), chair, Direction.EAST);
+        for (int dz : new int[]{-15, -7}) {
+            level.setBlock(origin.offset(20, f1 + 1, dz), pedestal, Block.UPDATE_CLIENTS);
+            level.setBlock(origin.offset(20, f1 + 2, dz), displayCase, Block.UPDATE_CLIENTS);
+            level.setBlock(origin.offset(20, f1 + 3, dz), light, Block.UPDATE_CLIENTS);
         }
         level.setBlock(origin.offset(7, f1 + 1, -6), planter, Block.UPDATE_CLIENTS);
         level.setBlock(origin.offset(19, f1 + 1, -6), planter, Block.UPDATE_CLIENTS);
-        level.setBlock(origin.offset(7, f1 + 1, -19), planter, Block.UPDATE_CLIENTS);
-        level.setBlock(origin.offset(19, f1 + 1, -19), planter, Block.UPDATE_CLIENTS);
+        level.setBlock(origin.offset(6, f1 + 1, -19), planter, Block.UPDATE_CLIENTS);
+        level.setBlock(origin.offset(20, f1 + 1, -19), planter, Block.UPDATE_CLIENTS);
 
         // 8. SOUTH-EAST WING: Mobility, Suction Boots & Flight Test Bay (dx = +6..+20, dz = +5..+20)
         // Upgraded Iron Suction Boots Climbing Wall + Ceiling Overhang (east side)
@@ -1244,10 +1315,18 @@ public final class WoohpHeadquartersBuilder {
         BlockState displayCase = ModBlocks.WOOHP_DISPLAY_CASE.get().defaultBlockState();
         BlockState pedestal = ModBlocks.TROPHY_PEDESTAL.get().defaultBlockState();
         BlockState missionTerm = ModBlocks.MISSION_TERMINAL.get().defaultBlockState();
-        BlockState hackTerm = Blocks.OBSERVER.defaultBlockState();
-        BlockState officeFloor = Blocks.PURPUR_BLOCK.defaultBlockState();
-        BlockState missionFloor = Blocks.QUARTZ_BLOCK.defaultBlockState();
-        BlockState secretFloor = Blocks.DEEPSLATE_TILES.defaultBlockState();
+        BlockState hackTerm = ModBlocks.HACKING_TERMINAL.get().defaultBlockState();
+        BlockState sofa = ModBlocks.WOOHP_SOFA.get().defaultBlockState();
+        BlockState worldMap = ModBlocks.WOOHP_WORLD_MAP.get().defaultBlockState();
+        BlockState neonTrim = ModBlocks.WOOHP_NEON_TRIM.get().defaultBlockState();
+        BlockState teaService = ModBlocks.WOOHP_TEA_SERVICE.get().defaultBlockState();
+        BlockState beverageBar = ModBlocks.WOOHP_BEVERAGE_BAR.get().defaultBlockState();
+        BlockState dossierPad = ModBlocks.WOOHP_DOSSIER_PAD.get().defaultBlockState();
+        BlockState pipeX = ModBlocks.WOOHP_TUBE_PIPE.get().defaultBlockState().setValue(WoohpTubePipeBlock.AXIS, Direction.Axis.X);
+        BlockState pipeZ = ModBlocks.WOOHP_TUBE_PIPE.get().defaultBlockState().setValue(WoohpTubePipeBlock.AXIS, Direction.Axis.Z);
+        BlockState officeFloor = Blocks.POLISHED_BLACKSTONE.defaultBlockState();
+        BlockState missionFloor = Blocks.SMOOTH_QUARTZ.defaultBlockState();
+        BlockState secretFloor = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
         BlockState purpleCarpet = Blocks.PURPLE_CARPET.defaultBlockState();
         BlockState magentaCarpet = Blocks.MAGENTA_CARPET.defaultBlockState();
         BlockState bookshelf = Blocks.BOOKSHELF.defaultBlockState();
@@ -1280,22 +1359,23 @@ public final class WoohpHeadquartersBuilder {
             }
         }
 
-        // 2. Glass & Trim Partition Walls at dx = -11 and dx = +11 with Blast Doors (dz = -8 and dz = +8)
+        // 2. Glass & Trim Partition Walls at dx = -11 and dx = +11 (1 paired 2-wide door north + 1 wide 3-wide open archway south per wing)
         for (int dy = 1; dy <= 5; dy++) {
             for (int dz = -HALF_SIZE + 1; dz <= HALF_SIZE - 1; dz++) {
-                boolean isDoorOpening = (Math.abs(dz - (-8)) <= 1 || Math.abs(dz - 8) <= 1) && dy <= 2;
-                if (isDoorOpening) {
+                boolean isNorthDoor = (dz == -8 || dz == -7) && dy <= 2;
+                boolean isSouthArch = (dz >= 7 && dz <= 9) && dy <= 3;
+                if (isNorthDoor || isSouthArch) {
                     continue;
                 }
-                BlockState w = (dy == 1 || dy == 5) ? trim : ((Math.abs(dz) % 4 == 0) ? panel : glass);
+                BlockState w = (dz >= 7 && dz <= 9 && dy == 4)
+                        ? light
+                        : ((dy == 1 || dy == 5) ? trim : ((Math.abs(dz) % 4 == 0) ? panel : glass));
                 level.setBlock(origin.offset(-11, f2 + dy, dz), w, Block.UPDATE_CLIENTS);
                 level.setBlock(origin.offset(11, f2 + dy, dz), w, Block.UPDATE_CLIENTS);
             }
         }
-        placeDoor(level, origin.offset(-11, f2 + 1, -8), Direction.WEST);
-        placeDoor(level, origin.offset(-11, f2 + 1, 8), Direction.WEST);
-        placeDoor(level, origin.offset(11, f2 + 1, -8), Direction.EAST);
-        placeDoor(level, origin.offset(11, f2 + 1, 8), Direction.EAST);
+        placeDoubleDoor(level, origin.offset(-11, f2 + 1, -8), Direction.WEST, Direction.SOUTH);
+        placeDoubleDoor(level, origin.offset(11, f2 + 1, -8), Direction.EAST, Direction.SOUTH);
 
         // 3. Ceiling Coffer Beams (f2 + 6), Suspended Lamps (>= 1 per 4x4) & Overhead Pneumatic Tubes (f2 + 5)
         for (int i = -HALF_SIZE + 1; i <= HALF_SIZE - 1; i++) {
@@ -1317,37 +1397,28 @@ public final class WoohpHeadquartersBuilder {
         }
         for (int i = -18; i <= 18; i++) {
             if (Math.abs(i) > 1) {
-                level.setBlock(origin.offset(i, f2 + 5, 0), tubeGlass, Block.UPDATE_CLIENTS);
+                level.setBlock(origin.offset(i, f2 + 5, 0), pipeX, Block.UPDATE_CLIENTS);
                 if (i >= -15 && i <= 15) {
-                    level.setBlock(origin.offset(0, f2 + 5, i), tubeGlass, Block.UPDATE_CLIENTS);
+                    level.setBlock(origin.offset(0, f2 + 5, i), pipeZ, Block.UPDATE_CLIENTS);
                 }
             }
         }
 
-        // 4. Giant Curved Global World Map / Crime Hotspot Briefing Screen behind Jerry (dz = -20..-18, dx = -8..+8)
-        BlockState ocean = Blocks.BLUE_CONCRETE.defaultBlockState();
-        BlockState deepOcean = Blocks.CYAN_TERRACOTTA.defaultBlockState();
-        BlockState land = Blocks.LIME_TERRACOTTA.defaultBlockState();
-        BlockState hotspot = Blocks.SEA_LANTERN.defaultBlockState();
-        String[] mapRows = {
-                "..LLL....LLLLL...",
-                ".LLHLL..LLLHLLL..",
-                "..LLL....LLLL....",
-                "...LL...LLHLL...."
-        };
+        // 4. Giant Curved Holographic World Map / Crime Hotspot Briefing Screen behind Jerry (dz = -20..-18, dx = -8..+8)
         for (int dx = -8; dx <= 8; dx++) {
             int screenZ = (Math.abs(dx) <= 4) ? -20 : (Math.abs(dx) <= 6 ? -19 : -18);
             level.setBlock(origin.offset(dx, f2 + 1, screenZ), trim, Block.UPDATE_CLIENTS);
             level.setBlock(origin.offset(dx, f2 + 5, screenZ), Math.abs(dx) % 4 == 0 ? light : trim, Block.UPDATE_CLIENTS);
-            for (int row = 0; row < mapRows.length; row++) {
-                int dy = f2 + 4 - row;
+            for (int dy = f2 + 2; dy <= f2 + 4; dy++) {
                 if (Math.abs(dx) == 8) {
                     level.setBlock(origin.offset(dx, dy, screenZ), trim, Block.UPDATE_CLIENTS);
-                    continue;
+                } else {
+                    level.setBlock(origin.offset(dx, dy, screenZ), panel, Block.UPDATE_CLIENTS);
+                    level.setBlock(origin.offset(dx, dy, screenZ + 1), worldMap.setValue(WoohpWallDecorBlock.FACING, Direction.SOUTH), Block.UPDATE_CLIENTS);
                 }
-                char c = mapRows[row].charAt(dx + 8);
-                BlockState pixel = (c == 'H') ? hotspot : (c == 'L' ? land : ((dx + row) % 2 == 0 ? ocean : deepOcean));
-                level.setBlock(origin.offset(dx, dy, screenZ), pixel, Block.UPDATE_CLIENTS);
+            }
+            if (Math.abs(dx) <= 7) {
+                level.setBlock(origin.offset(dx, f2 + 5, screenZ + 1), neonTrim.setValue(WoohpWallDecorBlock.FACING, Direction.SOUTH), Block.UPDATE_CLIENTS);
             }
         }
 
@@ -1360,6 +1431,8 @@ public final class WoohpHeadquartersBuilder {
         level.setBlock(origin.offset(5, f2 + 1, -12), trim, Block.UPDATE_CLIENTS);
         placeFacing(level, origin.offset(-3, f2 + 2, -11), holo, Direction.SOUTH);
         placeFacing(level, origin.offset(3, f2 + 2, -11), holo, Direction.SOUTH);
+        placeFacing(level, origin.offset(-2, f2 + 2, -11), dossierPad, Direction.SOUTH);
+        placeFacing(level, origin.offset(2, f2 + 2, -11), teaService, Direction.SOUTH);
         level.setBlock(origin.offset(0, f2 + 2, -11), ModBlocks.COMPOWDER.get().defaultBlockState(), Block.UPDATE_CLIENTS);
         // Subtle carpet under Jerry's spawn at (0, f2 + 1, -13) without colliding with him
         for (int dx = -2; dx <= 2; dx++) {
@@ -1385,12 +1458,8 @@ public final class WoohpHeadquartersBuilder {
             }
         }
         level.setBlock(origin.offset(0, f2, -8), logo, Block.UPDATE_CLIENTS);
-        BlockState sofa = Blocks.QUARTZ_STAIRS.defaultBlockState()
-                .setValue(StairBlock.FACING, Direction.SOUTH)
-                .setValue(StairBlock.HALF, Half.BOTTOM)
-                .setValue(StairBlock.SHAPE, StairsShape.STRAIGHT);
         for (int dx = -4; dx <= 4; dx++) {
-            level.setBlock(origin.offset(dx, f2 + 1, -5), sofa, Block.UPDATE_CLIENTS);
+            placeFacing(level, origin.offset(dx, f2 + 1, -5), sofa, Direction.NORTH);
         }
         level.setBlock(origin.offset(-5, f2 + 1, -5), trim, Block.UPDATE_CLIENTS);
         level.setBlock(origin.offset(5, f2 + 1, -5), trim, Block.UPDATE_CLIENTS);
@@ -1420,9 +1489,9 @@ public final class WoohpHeadquartersBuilder {
             level.setBlock(origin.offset(dx, f2 + 1, 19), dx == 0 ? logo : panel, Block.UPDATE_CLIENTS);
             level.setBlock(origin.offset(dx, f2 + 4, 19), Math.abs(dx) % 2 == 0 ? light : trim, Block.UPDATE_CLIENTS);
         }
-        level.setBlock(origin.offset(-2, f2 + 2, 19), Blocks.BREWING_STAND.defaultBlockState(), Block.UPDATE_CLIENTS);
-        level.setBlock(origin.offset(0, f2 + 2, 19), Blocks.CAULDRON.defaultBlockState(), Block.UPDATE_CLIENTS);
-        level.setBlock(origin.offset(2, f2 + 2, 19), Blocks.FLOWER_POT.defaultBlockState(), Block.UPDATE_CLIENTS);
+        placeFacing(level, origin.offset(-2, f2 + 2, 19), beverageBar, Direction.NORTH);
+        placeFacing(level, origin.offset(0, f2 + 2, 19), teaService, Direction.NORTH);
+        placeFacing(level, origin.offset(2, f2 + 2, 19), beverageBar, Direction.NORTH);
         // Bookshelves / Filing Cabinets flanking Tea Bar
         for (int side : new int[]{-1, 1}) {
             for (int off = 5; off <= 7; off++) {
@@ -1443,11 +1512,15 @@ public final class WoohpHeadquartersBuilder {
         level.setBlock(origin.offset(0, f2 + 2, 13), displayCase, Block.UPDATE_CLIENTS);
 
         // 7. WEST WING: Global Intel & Analyst Operations (dx = -20..-12, dz = -20..+20)
-        // Two rows of Analyst Desks in North Half (dz = -15 and dz = -11)
+        // Two rows of Analyst Desks in North Half (dz = -16 and dz = -11)
         for (int rz : new int[]{-16, -11}) {
             for (int dx = -18; dx <= -13; dx++) {
                 boolean term = (dx == -17 || dx == -14);
-                level.setBlock(origin.offset(dx, f2 + 1, rz), term ? (rz == -16 ? missionTerm : hackTerm) : labTable, Block.UPDATE_CLIENTS);
+                if (term && rz == -11) {
+                    placeFacing(level, origin.offset(dx, f2 + 1, rz), hackTerm, Direction.SOUTH);
+                } else {
+                    level.setBlock(origin.offset(dx, f2 + 1, rz), term ? missionTerm : labTable, Block.UPDATE_CLIENTS);
+                }
                 if (dx == -16 || dx == -13) {
                     placeFacing(level, origin.offset(dx, f2 + 2, rz), holo, Direction.SOUTH);
                 }
@@ -1548,18 +1621,20 @@ public final class WoohpHeadquartersBuilder {
         BlockState displayCase = ModBlocks.WOOHP_DISPLAY_CASE.get().defaultBlockState();
         BlockState pedestal = ModBlocks.TROPHY_PEDESTAL.get().defaultBlockState();
         BlockState missionTerm = ModBlocks.MISSION_TERMINAL.get().defaultBlockState();
-        BlockState hackTerm = Blocks.OBSERVER.defaultBlockState();
-        BlockState wardrobe = ModBlocks.SUIT_WARDROBE.get().defaultBlockState();
-        BlockState secretFloor = Blocks.DEEPSLATE_TILES.defaultBlockState();
+        BlockState hackTerm = ModBlocks.HACKING_TERMINAL.get().defaultBlockState();
+        BlockState railing = ModBlocks.WOOHP_RAILING.get().defaultBlockState();
+        BlockState panelSlab = ModBlocks.WOOHP_PANEL_SLAB.get().defaultBlockState();
+        BlockState trimSlab = ModBlocks.WOOHP_TRIM_SLAB.get().defaultBlockState();
+        BlockState secretFloor = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
         BlockState air = Blocks.AIR.defaultBlockState();
 
-        // 1. Safety glass railing around main roof perimeter with glowing corner posts
+        // 1. Sleek WOOHP Glass Balustrade Railing around main roof perimeter with glowing corner/interval posts
         for (int i = -HALF_SIZE; i <= HALF_SIZE; i++) {
             boolean post = (Math.abs(i) == HALF_SIZE || Math.abs(i) % 8 == 0);
-            level.setBlock(origin.offset(i, roofY + 1, -HALF_SIZE), post ? trim : glass, Block.UPDATE_CLIENTS);
-            level.setBlock(origin.offset(i, roofY + 1, HALF_SIZE), post ? trim : glass, Block.UPDATE_CLIENTS);
-            level.setBlock(origin.offset(-HALF_SIZE, roofY + 1, i), post ? trim : glass, Block.UPDATE_CLIENTS);
-            level.setBlock(origin.offset(HALF_SIZE, roofY + 1, i), post ? trim : glass, Block.UPDATE_CLIENTS);
+            level.setBlock(origin.offset(i, roofY + 1, -HALF_SIZE), post ? trim : railing.setValue(WoohpWallDecorBlock.FACING, Direction.SOUTH), Block.UPDATE_CLIENTS);
+            level.setBlock(origin.offset(i, roofY + 1, HALF_SIZE), post ? trim : railing.setValue(WoohpWallDecorBlock.FACING, Direction.NORTH), Block.UPDATE_CLIENTS);
+            level.setBlock(origin.offset(-HALF_SIZE, roofY + 1, i), post ? trim : railing.setValue(WoohpWallDecorBlock.FACING, Direction.EAST), Block.UPDATE_CLIENTS);
+            level.setBlock(origin.offset(HALF_SIZE, roofY + 1, i), post ? trim : railing.setValue(WoohpWallDecorBlock.FACING, Direction.WEST), Block.UPDATE_CLIENTS);
             if (post) {
                 level.setBlock(origin.offset(i, roofY + 2, -HALF_SIZE), light, Block.UPDATE_CLIENTS);
                 level.setBlock(origin.offset(i, roofY + 2, HALF_SIZE), light, Block.UPDATE_CLIENTS);
@@ -1586,11 +1661,11 @@ public final class WoohpHeadquartersBuilder {
         }
 
         // Sleek illuminated stairways connecting Main Roof Plaza (y=roofY) up to East & West Wing Decks (y=roofY+3)
-        BlockState eastStair = Blocks.QUARTZ_STAIRS.defaultBlockState()
+        BlockState eastStair = ModBlocks.WOOHP_PANEL_STAIRS.get().defaultBlockState()
                 .setValue(StairBlock.FACING, Direction.EAST)
                 .setValue(StairBlock.HALF, Half.BOTTOM)
                 .setValue(StairBlock.SHAPE, StairsShape.STRAIGHT);
-        BlockState westStair = Blocks.QUARTZ_STAIRS.defaultBlockState()
+        BlockState westStair = ModBlocks.WOOHP_PANEL_STAIRS.get().defaultBlockState()
                 .setValue(StairBlock.FACING, Direction.WEST)
                 .setValue(StairBlock.HALF, Half.BOTTOM)
                 .setValue(StairBlock.SHAPE, StairsShape.STRAIGHT);
@@ -1621,23 +1696,37 @@ public final class WoohpHeadquartersBuilder {
                 }
             }
         }
-        // Parked Futuristic WOOHP Spy Jet centered on the East Helipad (facing North)
-        level.setBlock(origin.offset(heliX, heliY + 1, heliZ - 3), panel, Block.UPDATE_CLIENTS); // nose
+        // Parked Sleek Futuristic WOOHP Spy Jet centered on the East Helipad (facing North)
+        BlockState jetNose = ModBlocks.WOOHP_PANEL_STAIRS.get().defaultBlockState()
+                .setValue(StairBlock.FACING, Direction.SOUTH)
+                .setValue(StairBlock.HALF, Half.BOTTOM);
+        BlockState jetTail = ModBlocks.WOOHP_PANEL_STAIRS.get().defaultBlockState()
+                .setValue(StairBlock.FACING, Direction.NORTH)
+                .setValue(StairBlock.HALF, Half.BOTTOM);
+        BlockState jetCanopy = Blocks.CYAN_STAINED_GLASS.defaultBlockState();
+        BlockState wingTip = Blocks.END_ROD.defaultBlockState().setValue(EndRodBlock.FACING, Direction.NORTH);
+
+        level.setBlock(origin.offset(heliX, heliY + 1, heliZ - 4), panelSlab, Block.UPDATE_CLIENTS); // needle nose tip
+        level.setBlock(origin.offset(heliX, heliY + 1, heliZ - 3), jetNose, Block.UPDATE_CLIENTS);   // sloped nose cone
         for (int dz = -2; dz <= 2; dz++) {
             level.setBlock(origin.offset(heliX, heliY + 1, heliZ + dz), trim, Block.UPDATE_CLIENTS);
         }
-        level.setBlock(origin.offset(heliX, heliY + 2, heliZ - 1), glass, Block.UPDATE_CLIENTS); // cockpit
-        level.setBlock(origin.offset(heliX, heliY + 2, heliZ), glass, Block.UPDATE_CLIENTS);
+        level.setBlock(origin.offset(heliX, heliY + 2, heliZ - 1), jetCanopy, Block.UPDATE_CLIENTS); // tinted cockpit
+        level.setBlock(origin.offset(heliX, heliY + 2, heliZ), jetCanopy, Block.UPDATE_CLIENTS);
         level.setBlock(origin.offset(heliX, heliY + 2, heliZ + 1), magentaBody, Block.UPDATE_CLIENTS); // spine
-        level.setBlock(origin.offset(heliX, heliY + 3, heliZ + 2), magentaBody, Block.UPDATE_CLIENTS); // tail fin
-        // Swept wings & glowing twin thrusters
+        level.setBlock(origin.offset(heliX, heliY + 2, heliZ + 2), jetTail, Block.UPDATE_CLIENTS);
+        level.setBlock(origin.offset(heliX, heliY + 3, heliZ + 2), magentaBody, Block.UPDATE_CLIENTS); // vertical stabilizer
+        level.setBlock(origin.offset(heliX, heliY + 3, heliZ + 3), trimSlab, Block.UPDATE_CLIENTS);
+        // Swept delta wings, end-rod wingtip lasers & glowing twin thrusters
         for (int side : new int[]{-1, 1}) {
+            level.setBlock(origin.offset(heliX + side, heliY + 1, heliZ - 1), panelSlab, Block.UPDATE_CLIENTS);
             level.setBlock(origin.offset(heliX + side, heliY + 1, heliZ), magentaBody, Block.UPDATE_CLIENTS);
             level.setBlock(origin.offset(heliX + side, heliY + 1, heliZ + 1), panel, Block.UPDATE_CLIENTS);
             level.setBlock(origin.offset(heliX + side * 2, heliY + 1, heliZ + 1), magentaBody, Block.UPDATE_CLIENTS);
-            level.setBlock(origin.offset(heliX + side * 2, heliY + 1, heliZ + 2), trim, Block.UPDATE_CLIENTS);
-            level.setBlock(origin.offset(heliX + side * 3, heliY + 1, heliZ + 2), light, Block.UPDATE_CLIENTS);
-            level.setBlock(origin.offset(heliX + side, heliY + 1, heliZ + 2), light, Block.UPDATE_CLIENTS); // thruster
+            level.setBlock(origin.offset(heliX + side * 2, heliY + 1, heliZ + 2), trimSlab, Block.UPDATE_CLIENTS);
+            level.setBlock(origin.offset(heliX + side * 3, heliY + 1, heliZ + 2), trimSlab, Block.UPDATE_CLIENTS);
+            level.setBlock(origin.offset(heliX + side * 3, heliY + 1, heliZ + 1), wingTip, Block.UPDATE_CLIENTS);
+            level.setBlock(origin.offset(heliX + side, heliY + 1, heliZ + 2), light, Block.UPDATE_CLIENTS); // twin thrusters
         }
         // North-East Wing Deck: Air-Traffic Beacon & Maintenance Station
         for (int dy = 1; dy <= 4; dy++) {
@@ -1710,7 +1799,7 @@ public final class WoohpHeadquartersBuilder {
         level.setBlock(origin.offset(-15, westY + 1, 16), planter, Block.UPDATE_CLIENTS);
         level.setBlock(origin.offset(-17, westY + 1, 16), planter, Block.UPDATE_CLIENTS);
 
-        // 5. Tall Central Cyan "W" Crown Tower shell (x=-10..+10, z=-10..+10, height +11) with 4 Blast Door Exits
+        // 5. Tall Central Cyan "W" Crown Tower shell (x=-10..+10, z=-10..+10, height +11) with 4 Wide 3x3 Open Sky Archways
         int crownTop = roofY + 11;
         for (int dy = roofY + 1; dy <= crownTop; dy++) {
             for (int dx = -10; dx <= 10; dx++) {
@@ -1719,13 +1808,19 @@ public final class WoohpHeadquartersBuilder {
                     boolean outerZ = Math.abs(dz) == 10;
                     if (outerX || outerZ) {
                         boolean isCorner = outerX && outerZ;
-                        boolean isDoorway = (dy <= roofY + 2)
+                        boolean isArchway = (dy <= roofY + 3)
                                 && ((outerZ && Math.abs(dx) <= 1) || (outerX && Math.abs(dz) <= 1));
+                        boolean isArchHeader = (dy == roofY + 4)
+                                && ((outerZ && Math.abs(dx) <= 1) || (outerX && Math.abs(dz) <= 1));
+                        boolean isArchPillar = (dy <= roofY + 4)
+                                && ((outerZ && Math.abs(dx) == 2) || (outerX && Math.abs(dz) == 2));
                         boolean isWindowBand = (dy >= roofY + 2 && dy <= roofY + 5)
                                 && ((outerZ && Math.abs(dx) <= 5) || (outerX && Math.abs(dz) <= 5));
-                        if (isDoorway) {
+                        if (isArchway) {
                             level.setBlock(origin.offset(dx, dy, dz), air, Block.UPDATE_CLIENTS);
-                        } else if (isCorner) {
+                        } else if (isArchHeader) {
+                            level.setBlock(origin.offset(dx, dy, dz), light, Block.UPDATE_CLIENTS);
+                        } else if (isCorner || isArchPillar) {
                             level.setBlock(origin.offset(dx, dy, dz), trim, Block.UPDATE_CLIENTS);
                         } else if (isWindowBand) {
                             level.setBlock(origin.offset(dx, dy, dz), glass, Block.UPDATE_CLIENTS);
@@ -1736,11 +1831,6 @@ public final class WoohpHeadquartersBuilder {
                 }
             }
         }
-        // 4 Blast Doors connecting the Crown Tower Atrium to all 4 Roof Decks
-        placeDoor(level, origin.offset(0, roofY + 1, 10), Direction.SOUTH);
-        placeDoor(level, origin.offset(0, roofY + 1, -10), Direction.NORTH);
-        placeDoor(level, origin.offset(-10, roofY + 1, 0), Direction.WEST);
-        placeDoor(level, origin.offset(10, roofY + 1, 0), Direction.EAST);
 
         // 6. Central Crown Tower Interior: WOOHP Sky Command Atrium (dx = -9..+9, dz = -9..+9)
         for (int dx = -9; dx <= 9; dx++) {
@@ -1798,7 +1888,11 @@ public final class WoohpHeadquartersBuilder {
 
         // Crown NE Quadrant: Satellite & Comms Control
         for (int dx = 4; dx <= 8; dx++) {
-            level.setBlock(origin.offset(dx, roofY + 1, -5), dx == 6 ? hackTerm : labTable, Block.UPDATE_CLIENTS);
+            if (dx == 6) {
+                placeFacing(level, origin.offset(dx, roofY + 1, -5), hackTerm, Direction.NORTH);
+            } else {
+                level.setBlock(origin.offset(dx, roofY + 1, -5), labTable, Block.UPDATE_CLIENTS);
+            }
         }
         placeFacing(level, origin.offset(5, roofY + 2, -5), holo, Direction.SOUTH);
         placeFacing(level, origin.offset(7, roofY + 2, -5), holo, Direction.SOUTH);
@@ -1822,7 +1916,8 @@ public final class WoohpHeadquartersBuilder {
         level.setBlock(origin.offset(-4, roofY + 1, 5), planter, Block.UPDATE_CLIENTS);
 
         // Crown SE Quadrant: Pilot Ready Room & Flight Gear Vault
-        level.setBlock(origin.offset(8, roofY + 1, 5), wardrobe, Block.UPDATE_CLIENTS);
+        level.setBlock(origin.offset(8, roofY + 1, 5), pedestal, Block.UPDATE_CLIENTS);
+        level.setBlock(origin.offset(8, roofY + 2, 5), displayCase, Block.UPDATE_CLIENTS);
         level.setBlock(origin.offset(8, roofY + 1, 7), pedestal, Block.UPDATE_CLIENTS);
         level.setBlock(origin.offset(8, roofY + 2, 7), ModBlocks.JETPACK_BACKPACK.get().defaultBlockState(), Block.UPDATE_CLIENTS);
         level.setBlock(origin.offset(8, roofY + 3, 7), glass, Block.UPDATE_CLIENTS);
@@ -1963,24 +2058,17 @@ public final class WoohpHeadquartersBuilder {
         BlockState smartGlass = ModBlocks.WOOHP_SMART_GLASS.get().defaultBlockState();
         BlockState wallScreen = ModBlocks.WOOHP_WALL_SCREEN.get().defaultBlockState();
         BlockState wallSign = ModBlocks.WOOHP_WALL_SIGN.get().defaultBlockState();
-        BlockState neonTrim = ModBlocks.WOOHP_NEON_TRIM.get().defaultBlockState();
         BlockState camera = ModBlocks.WOOHP_SECURITY_CAMERA.get().defaultBlockState();
         BlockState gladis = ModBlocks.GLADIS_TERMINAL.get().defaultBlockState();
-        BlockState beverageBar = ModBlocks.WOOHP_BEVERAGE_BAR.get().defaultBlockState();
-        BlockState teaService = ModBlocks.WOOHP_TEA_SERVICE.get().defaultBlockState();
-        BlockState dossierPad = ModBlocks.WOOHP_DOSSIER_PAD.get().defaultBlockState();
         BlockState messageChute = ModBlocks.WOOHP_MESSAGE_CHUTE.get().defaultBlockState();
-        BlockState holoTarget = ModBlocks.WOOHP_HOLO_TARGET.get().defaultBlockState();
-        BlockState laserEmitter = ModBlocks.WOOHP_LASER_EMITTER.get().defaultBlockState();
-        BlockState railing = ModBlocks.WOOHP_RAILING.get().defaultBlockState();
 
         // --- FLOOR 0: ARRIVAL LOBBY & HOLODECK ---
-        // Suspended halo chandeliers over main arrival corridor
+        // Suspended halo chandeliers over main arrival corridor & double-height atrium
         level.setBlock(origin.offset(0, 5, 10), halo, Block.UPDATE_CLIENTS);
         level.setBlock(origin.offset(-8, 5, 10), halo, Block.UPDATE_CLIENTS);
         level.setBlock(origin.offset(8, 5, 10), halo, Block.UPDATE_CLIENTS);
 
-        // Iconic WOOHP Suction Drop Chute in Lobby (launches up to Jerry's Briefing Area!)
+        // Iconic WOOHP Suction Drop Chute in Lobby (launches straight to Jerry's Briefing Area!)
         level.setBlock(origin.offset(0, 1, 7), dropChute, Block.UPDATE_CLIENTS);
 
         // Switchable Privacy Glass along Holodeck observation wall (z = -4)
@@ -2002,25 +2090,19 @@ public final class WoohpHeadquartersBuilder {
         level.setBlock(origin.offset(-14, 5, -3), camera.setValue(WoohpWallDecorBlock.FACING, Direction.SOUTH), Block.UPDATE_CLIENTS);
         level.setBlock(origin.offset(14, 5, -3), camera.setValue(WoohpWallDecorBlock.FACING, Direction.SOUTH), Block.UPDATE_CLIENTS);
 
-        // Lobby Beverage Bar & Dossier Pad near cafe / reception
-        placeFacing(level, origin.offset(14, 2, 13), beverageBar, Direction.WEST);
-        placeFacing(level, origin.offset(0, 2, 15), dossierPad, Direction.NORTH);
+        // --- FLOOR 1: GADGET LAB & SUIT LOCKER ---
+        // G.L.A.D.I.S. Gadget Dispenser & Recharge Pillars positioned cleanly outside the atrium lightwells
+        placeFacing(level, origin.offset(4, f1 + 1, 5), gladis, Direction.WEST);
+        placeFacing(level, origin.offset(-4, f1 + 1, 5), gladis, Direction.EAST);
 
-        // Holodeck: Live Security Laser Grid + Pop-Up Holographic Combat Targets
-        level.setBlock(origin.offset(-4, 1, -12), laserEmitter.setValue(WoohpLaserEmitterBlock.FACING, Direction.EAST).setValue(WoohpLaserEmitterBlock.ACTIVE, true), Block.UPDATE_CLIENTS);
-        level.setBlock(origin.offset(-4, 2, -15), laserEmitter.setValue(WoohpLaserEmitterBlock.FACING, Direction.EAST).setValue(WoohpLaserEmitterBlock.ACTIVE, true), Block.UPDATE_CLIENTS);
-        level.setBlock(origin.offset(-4, 1, -18), laserEmitter.setValue(WoohpLaserEmitterBlock.FACING, Direction.EAST).setValue(WoohpLaserEmitterBlock.ACTIVE, true), Block.UPDATE_CLIENTS);
-
-        for (int tx : new int[]{-6, -2, 2, 6}) {
-            placeFacing(level, origin.offset(tx, 1, -20), holoTarget, Direction.SOUTH);
+        // Suspended Halo Chandeliers above the 4 atrium lightwells
+        for (int sx : new int[]{-1, 1}) {
+            for (int sz : new int[]{-1, 1}) {
+                level.setBlock(origin.offset(sx * 3, f1 + 5, sz * 3), halo, Block.UPDATE_CLIENTS);
+            }
         }
 
-        // --- FLOOR 1: GADGET LAB & SUIT LOCKER ---
-        // G.L.A.D.I.S. Gadget Dispenser & Recharge Pillars in central hub
-        placeFacing(level, origin.offset(3, f1 + 1, 3), gladis, Direction.WEST);
-        placeFacing(level, origin.offset(-3, f1 + 1, 3), gladis, Direction.EAST);
-
-        // Lab Wing Signs, Pneumatic Message Chutes, Animated Wall Monitors & Security Cameras
+        // Lab Wing Signs, Pneumatic Message Chutes, Visible Wall Monitors & Security Cameras
         level.setBlock(origin.offset(-4, f1 + 4, -12), wallSign.setValue(WoohpWallSignBlock.FACING, Direction.EAST).setValue(WoohpWallSignBlock.SIGN_TYPE, 1), Block.UPDATE_CLIENTS);
         level.setBlock(origin.offset(-4, f1 + 4, 12), wallSign.setValue(WoohpWallSignBlock.FACING, Direction.EAST).setValue(WoohpWallSignBlock.SIGN_TYPE, 1), Block.UPDATE_CLIENTS);
         level.setBlock(origin.offset(-4, f1 + 5, 0), camera.setValue(WoohpWallDecorBlock.FACING, Direction.EAST), Block.UPDATE_CLIENTS);
@@ -2028,9 +2110,9 @@ public final class WoohpHeadquartersBuilder {
         level.setBlock(origin.offset(-6, f1 + 2, -1), messageChute.setValue(WoohpWallDecorBlock.FACING, Direction.WEST), Block.UPDATE_CLIENTS);
         level.setBlock(origin.offset(6, f1 + 2, -1), messageChute.setValue(WoohpWallDecorBlock.FACING, Direction.EAST), Block.UPDATE_CLIENTS);
 
-        // Panoramic animated monitors in Cyber Lab (NW)
+        // Visible Panoramic Animated Monitors on Cyber Lab South Partition Wall (facing North into the lab)
         for (int mx = -16; mx <= -14; mx++) {
-            level.setBlock(origin.offset(mx, f1 + 3, -21), wallScreen.setValue(WoohpWallDecorBlock.FACING, Direction.SOUTH), Block.UPDATE_CLIENTS);
+            level.setBlock(origin.offset(mx, f1 + 3, -5), wallScreen.setValue(WoohpWallDecorBlock.FACING, Direction.NORTH), Block.UPDATE_CLIENTS);
         }
 
         // --- FLOOR 2: JERRY'S OFFICE & MISSION CONTROL ---
@@ -2038,24 +2120,11 @@ public final class WoohpHeadquartersBuilder {
         level.setBlock(origin.offset(0, f2 + 5, -7), halo, Block.UPDATE_CLIENTS);
         level.setBlock(origin.offset(0, f2 + 1, -3), dropChute, Block.UPDATE_CLIENTS);
 
-        // Jerry's Silver Tea Service, Beverage Station & Spy Dossier Pad
-        placeFacing(level, origin.offset(3, f2 + 2, -14), teaService, Direction.SOUTH);
-        placeFacing(level, origin.offset(6, f2 + 2, -14), beverageBar, Direction.SOUTH);
-        placeFacing(level, origin.offset(-2, f2 + 2, -14), dossierPad, Direction.SOUTH);
-
-        // Executive Office Wall Sign, Neon Wall Trim & Panoramic Intel Screens
-        level.setBlock(origin.offset(0, f2 + 4, -20), wallSign.setValue(WoohpWallSignBlock.FACING, Direction.SOUTH).setValue(WoohpWallSignBlock.SIGN_TYPE, 3), Block.UPDATE_CLIENTS);
-        for (int nx = -9; nx <= -6; nx++) {
-            level.setBlock(origin.offset(nx, f2 + 4, -21), neonTrim.setValue(WoohpWallDecorBlock.FACING, Direction.SOUTH), Block.UPDATE_CLIENTS);
-        }
-        for (int nx = 6; nx <= 9; nx++) {
-            level.setBlock(origin.offset(nx, f2 + 4, -21), neonTrim.setValue(WoohpWallDecorBlock.FACING, Direction.SOUTH), Block.UPDATE_CLIENTS);
-        }
-        for (int sx = -8; sx <= -6; sx++) {
-            level.setBlock(origin.offset(sx, f2 + 3, -21), wallScreen.setValue(WoohpWallDecorBlock.FACING, Direction.SOUTH), Block.UPDATE_CLIENTS);
-        }
-        for (int sx = 6; sx <= 8; sx++) {
-            level.setBlock(origin.offset(sx, f2 + 3, -21), wallScreen.setValue(WoohpWallDecorBlock.FACING, Direction.SOUTH), Block.UPDATE_CLIENTS);
+        // Executive Office Wall Sign above doorway & Panoramic Intel Screens on East/West Wing Walls
+        level.setBlock(origin.offset(0, f2 + 4, 4), wallSign.setValue(WoohpWallSignBlock.FACING, Direction.NORTH).setValue(WoohpWallSignBlock.SIGN_TYPE, 3), Block.UPDATE_CLIENTS);
+        for (int mz = -16; mz <= -14; mz++) {
+            level.setBlock(origin.offset(-12, f2 + 3, mz), wallScreen.setValue(WoohpWallDecorBlock.FACING, Direction.WEST), Block.UPDATE_CLIENTS);
+            level.setBlock(origin.offset(12, f2 + 3, mz), wallScreen.setValue(WoohpWallDecorBlock.FACING, Direction.EAST), Block.UPDATE_CLIENTS);
         }
 
         // 3D Rotating Holographic World Globe in West War Room & East Conference Room
@@ -2067,12 +2136,8 @@ public final class WoohpHeadquartersBuilder {
         // --- ROOF & SKY COMMAND ATRIUM ---
         level.setBlock(origin.offset(0, roofY + 1, -6), holoGlobe, Block.UPDATE_CLIENTS);
         level.setBlock(origin.offset(0, roofY + 5, 0), halo, Block.UPDATE_CLIENTS);
-        for (int rx = -8; rx <= 8; rx += 2) {
-            level.setBlock(origin.offset(rx, roofY + 1, 21), railing.setValue(WoohpWallDecorBlock.FACING, Direction.NORTH), Block.UPDATE_CLIENTS);
-            level.setBlock(origin.offset(rx, roofY + 1, -21), railing.setValue(WoohpWallDecorBlock.FACING, Direction.SOUTH), Block.UPDATE_CLIENTS);
-        }
 
-        // Auto-populate all WOOHP Display Cases in the building with iconic floating, spinning gadgets!
+        // Auto-populate all WOOHP Display Cases across the entire HQ (including Sub-Level B1!) with floating spinning gadgets
         ItemStack[] showcaseGadgets = {
                 new ItemStack(ModItems.COMPOWDER.get()),
                 new ItemStack(ModItems.LASER_LIPSTICK.get()),
@@ -2084,7 +2149,7 @@ public final class WoohpHeadquartersBuilder {
                 new ItemStack(ModItems.BINOCULARS.get())
         };
         int gadgetIdx = 0;
-        for (int dy = 1; dy <= roofY + 4; dy++) {
+        for (int dy = SUB_LEVEL_Y - FLOOR_0_Y + 1; dy <= roofY + 4; dy++) {
             for (int dx = -HALF_SIZE + 1; dx <= HALF_SIZE - 1; dx++) {
                 for (int dz = -HALF_SIZE + 1; dz <= HALF_SIZE - 1; dz++) {
                     BlockPos p = origin.offset(dx, dy, dz);
@@ -2096,6 +2161,213 @@ public final class WoohpHeadquartersBuilder {
                     }
                 }
             }
+        }
+    }
+
+    private static void buildSubLevelB1(
+            ServerLevel level,
+            BlockPos origin,
+            int subDy,
+            BlockState panel,
+            BlockState trim,
+            BlockState floor,
+            BlockState glass,
+            BlockState light,
+            BlockState logo,
+            BlockState tubeGlass,
+            BlockState tubePad
+    ) {
+        BlockState darkFloor = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+        BlockState blackFloor = Blocks.POLISHED_BLACKSTONE.defaultBlockState();
+        BlockState forceField = ModBlocks.WOOHP_FORCE_FIELD.get().defaultBlockState().setValue(WoohpForceFieldBlock.ACTIVE, true);
+        BlockState lamp = ModBlocks.WOOHP_CEILING_LAMP.get().defaultBlockState();
+        BlockState halo = ModBlocks.WOOHP_HALO_LIGHT.get().defaultBlockState();
+        BlockState hackTerm = ModBlocks.HACKING_TERMINAL.get().defaultBlockState();
+        BlockState labTable = ModBlocks.WOOHP_LAB_TABLE.get().defaultBlockState();
+        BlockState chair = ModBlocks.WOOHP_LOUNGE_CHAIR.get().defaultBlockState();
+        BlockState displayCase = ModBlocks.WOOHP_DISPLAY_CASE.get().defaultBlockState();
+        BlockState pedestal = ModBlocks.TROPHY_PEDESTAL.get().defaultBlockState();
+        BlockState camera = ModBlocks.WOOHP_SECURITY_CAMERA.get().defaultBlockState();
+        BlockState wallScreen = ModBlocks.WOOHP_WALL_SCREEN.get().defaultBlockState();
+        BlockState woohpCraft = ModBlocks.WOOHP_CRAFTING_TABLE.get().defaultBlockState();
+        BlockState pipeX = ModBlocks.WOOHP_TUBE_PIPE.get().defaultBlockState().setValue(WoohpTubePipeBlock.AXIS, Direction.Axis.X);
+        BlockState pipeZ = ModBlocks.WOOHP_TUBE_PIPE.get().defaultBlockState().setValue(WoohpTubePipeBlock.AXIS, Direction.Axis.Z);
+        BlockState air = Blocks.AIR.defaultBlockState();
+
+        // 1. Sub-Level B1 Floor (dy = subDy = -8) & Clear Interior (dy = -7 .. -2, radius 16 inside lower shaft)
+        for (int dx = -16; dx <= 16; dx++) {
+            for (int dz = -16; dz <= 16; dz++) {
+                if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1) {
+                    continue; // Central elevator shaft
+                }
+                boolean walkway = Math.abs(dx) <= 2 || Math.abs(dz) <= 2;
+                BlockState tile = walkway
+                        ? ((Math.abs(dx) == 2 || Math.abs(dz) == 2) && (dx + dz) % 2 == 0 ? light : floor)
+                        : (dx < 0 ? blackFloor : darkFloor);
+                fastSet(level, origin.offset(dx, subDy, dz), tile);
+                for (int h = 1; h <= 5; h++) {
+                    fastSet(level, origin.offset(dx, subDy + h, dz), air);
+                }
+                // Ceiling slab at dy = subDy + 6 (-2)
+                if (Math.abs(dx) % 8 == 0 || Math.abs(dz) % 8 == 0) {
+                    fastSet(level, origin.offset(dx, subDy + 6, dz), trim);
+                } else {
+                    fastSet(level, origin.offset(dx, subDy + 6, dz), panel);
+                }
+            }
+        }
+        // Ceiling lamps & overhead pneumatic pipes
+        for (int lx : new int[]{-11, -5, 5, 11}) {
+            for (int lz : new int[]{-11, -5, 5, 11}) {
+                level.setBlock(origin.offset(lx, subDy + 5, lz), lamp, Block.UPDATE_CLIENTS);
+            }
+        }
+        level.setBlock(origin.offset(0, subDy + 5, -5), halo, Block.UPDATE_CLIENTS);
+        level.setBlock(origin.offset(0, subDy + 5, 5), halo, Block.UPDATE_CLIENTS);
+        for (int i = -14; i <= 14; i++) {
+            if (Math.abs(i) > 1) {
+                level.setBlock(origin.offset(i, subDy + 4, 0), pipeX, Block.UPDATE_CLIENTS);
+                level.setBlock(origin.offset(0, subDy + 4, i), pipeZ, Block.UPDATE_CLIENTS);
+            }
+        }
+
+        // 2. WEST WING (dx = -16..-5): WOOHP Villain Containment Vault (3 Force-Field Cells!)
+        int[] cellZs = {-12, -5, 8};
+        for (int cz : cellZs) {
+            // Back/side armored containment walls (4x4 cell)
+            for (int dy = 1; dy <= 4; dy++) {
+                for (int dz = cz - 2; dz <= cz + 2; dz++) {
+                    level.setBlock(origin.offset(-15, subDy + dy, dz), (dy == 1 || dy == 4) ? trim : panel, Block.UPDATE_CLIENTS);
+                }
+                for (int dx = -14; dx <= -10; dx++) {
+                    level.setBlock(origin.offset(dx, subDy + dy, cz - 2), trim, Block.UPDATE_CLIENTS);
+                    level.setBlock(origin.offset(dx, subDy + dy, cz + 2), trim, Block.UPDATE_CLIENTS);
+                }
+                // Front toggleable Force-Field energy barrier (dx = -10, dz = cz-1..cz+1, dy = 1..3)!
+                if (dy <= 3) {
+                    for (int dz = cz - 1; dz <= cz + 1; dz++) {
+                        level.setBlock(origin.offset(-10, subDy + dy, dz), forceField, Block.UPDATE_CLIENTS);
+                    }
+                } else {
+                    for (int dz = cz - 1; dz <= cz + 1; dz++) {
+                        level.setBlock(origin.offset(-10, subDy + dy, dz), light, Block.UPDATE_CLIENTS);
+                    }
+                }
+            }
+            // Containment cell glowing floor pad & prisoner bench
+            level.setBlock(origin.offset(-13, subDy, cz), light, Block.UPDATE_CLIENTS);
+            level.setBlock(origin.offset(-14, subDy + 1, cz), trim, Block.UPDATE_CLIENTS);
+        }
+        // Security Warden Desk facing the Containment Cells
+        for (int dz = -2; dz <= 2; dz++) {
+            if (dz == 0) {
+                placeFacing(level, origin.offset(-6, subDy + 1, dz), hackTerm, Direction.WEST);
+            } else {
+                level.setBlock(origin.offset(-6, subDy + 1, dz), labTable, Block.UPDATE_CLIENTS);
+            }
+        }
+        placeFacing(level, origin.offset(-4, subDy + 1, 0), chair, Direction.WEST);
+        level.setBlock(origin.offset(-10, subDy + 5, 0), camera.setValue(WoohpWallDecorBlock.FACING, Direction.EAST), Block.UPDATE_CLIENTS);
+
+        // 3. EAST WING (dx = +5..+16): Underground Spy Vehicle & Submarine Maintenance Bay
+        for (int dx = 6; dx <= 15; dx++) {
+            for (int dz = -11; dz <= 11; dz++) {
+                boolean bayBorder = (dx == 6 || dx == 15 || Math.abs(dz) == 11);
+                if (bayBorder) {
+                    level.setBlock(origin.offset(dx, subDy, dz), (dx + dz) % 2 == 0 ? light : trim, Block.UPDATE_CLIENTS);
+                }
+            }
+        }
+        // Docked Spy Mini-Sub / Hover-Pod cradle in the East Bay (dx = 9..13, dz = -3..+3)
+        for (int dz = -3; dz <= 3; dz++) {
+            level.setBlock(origin.offset(11, subDy + 1, dz), trim, Block.UPDATE_CLIENTS);
+            if (Math.abs(dz) <= 1) {
+                level.setBlock(origin.offset(11, subDy + 2, dz), glass, Block.UPDATE_CLIENTS);
+                level.setBlock(origin.offset(10, subDy + 1, dz), Blocks.MAGENTA_CONCRETE.defaultBlockState(), Block.UPDATE_CLIENTS);
+                level.setBlock(origin.offset(12, subDy + 1, dz), Blocks.MAGENTA_CONCRETE.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+        level.setBlock(origin.offset(11, subDy + 1, -4), light, Block.UPDATE_CLIENTS);
+        level.setBlock(origin.offset(11, subDy + 1, 4), light, Block.UPDATE_CLIENTS);
+        // Vehicle Bay Repair & Crafting Station + Telemetry Wall Screens
+        level.setBlock(origin.offset(14, subDy + 1, -13), woohpCraft, Block.UPDATE_CLIENTS);
+        level.setBlock(origin.offset(12, subDy + 1, -13), labTable, Block.UPDATE_CLIENTS);
+        placeFacing(level, origin.offset(10, subDy + 1, -13), hackTerm, Direction.SOUTH);
+        for (int dx = 8; dx <= 14; dx += 2) {
+            level.setBlock(origin.offset(dx, subDy + 3, -15), wallScreen.setValue(WoohpWallDecorBlock.FACING, Direction.SOUTH), Block.UPDATE_CLIENTS);
+        }
+
+        // 4. SOUTH-CENTER (dz = +6..+14): WOOHP High-Security Artifact Vault & Power Core
+        for (int dy = 1; dy <= 5; dy++) {
+            level.setBlock(origin.offset(0, subDy + dy, 12), dy % 2 == 0 ? light : tubeGlass, Block.UPDATE_CLIENTS);
+        }
+        for (int dx : new int[]{-3, 3}) {
+            level.setBlock(origin.offset(dx, subDy + 1, 12), pedestal, Block.UPDATE_CLIENTS);
+            level.setBlock(origin.offset(dx, subDy + 2, 12), displayCase, Block.UPDATE_CLIENTS);
+            level.setBlock(origin.offset(dx, subDy + 3, 12), light, Block.UPDATE_CLIENTS);
+        }
+        level.setBlock(origin.offset(0, subDy, 10), logo, Block.UPDATE_CLIENTS);
+    }
+
+    private static void buildDistantSkyline(ServerLevel level, BlockPos origin, BlockState light) {
+        BlockState towerDark = Blocks.DEEPSLATE_TILES.defaultBlockState();
+        BlockState towerGlass = Blocks.TINTED_GLASS.defaultBlockState();
+        BlockState accentPurple = Blocks.PURPLE_STAINED_GLASS.defaultBlockState();
+        BlockState accentCyan = Blocks.CYAN_STAINED_GLASS.defaultBlockState();
+
+        // 6 distant futuristic Beverly Hills skyline silhouette towers around the void horizon
+        // {centerX, centerZ, halfWidth, baseYOffset, topYOffset, accentType}
+        int[][] towers = {
+                {-64, -46, 5, -24, 34, 0},
+                {62, -52, 6, -24, 40, 1},
+                {70, 28, 5, -24, 28, 0},
+                {-68, 38, 6, -24, 36, 1},
+                {16, -72, 5, -24, 44, 0},
+                {-22, 74, 5, -24, 32, 1}
+        };
+
+        for (int[] t : towers) {
+            int cx = t[0];
+            int cz = t[1];
+            int hw = t[2];
+            int minY = t[3];
+            int maxY = t[4];
+            BlockState accent = (t[5] == 0) ? accentCyan : accentPurple;
+
+            for (int dy = minY; dy <= maxY; dy++) {
+                boolean isFloorBand = (dy % 5 == 0);
+                boolean isRoof = (dy == maxY);
+                for (int dx = -hw; dx <= hw; dx++) {
+                    for (int dz = -hw; dz <= hw; dz++) {
+                        boolean outer = (Math.abs(dx) == hw || Math.abs(dz) == hw);
+                        if (!outer && !isRoof) {
+                            continue; // Hollow silhouette for minimal block count!
+                        }
+                        BlockPos p = origin.offset(cx + dx, dy, cz + dz);
+                        if (isRoof) {
+                            fastSet(level, p, (Math.abs(dx) == hw || Math.abs(dz) == hw) ? light : towerDark);
+                        } else if (Math.abs(dx) == hw && Math.abs(dz) == hw) {
+                            fastSet(level, p, towerDark);
+                        } else if (isFloorBand && ((dx + dz) & 1) == 0) {
+                            fastSet(level, p, accent);
+                        } else if ((dy % 5 == 2 || dy % 5 == 3) && ((dx + dz + dy) % 7 == 0)) {
+                            fastSet(level, p, light);
+                        } else {
+                            fastSet(level, p, (dy % 2 == 0) ? towerDark : towerGlass);
+                        }
+                    }
+                }
+            }
+            // Spire beacon on top of each skyline tower
+            for (int s = 1; s <= 6; s++) {
+                fastSet(level, origin.offset(cx, maxY + s, cz), s == 6 ? light : Blocks.IRON_BARS.defaultBlockState());
+            }
+        }
+    }
+
+    private static void fastSet(ServerLevel level, BlockPos pos, BlockState state) {
+        if (!level.getBlockState(pos).equals(state)) {
+            level.setBlock(pos, state, Block.UPDATE_CLIENTS);
         }
     }
 
@@ -2111,6 +2383,30 @@ public final class WoohpHeadquartersBuilder {
         BlockState upper = lower.setValue(WoohpSlidingDoorBlock.HALF, DoubleBlockHalf.UPPER);
         level.setBlock(bottomPos, lower, Block.UPDATE_CLIENTS);
         level.setBlock(bottomPos.above(), upper, Block.UPDATE_CLIENTS);
+    }
+
+    private static void placeDoubleDoor(ServerLevel level, BlockPos firstBottomPos, Direction facing, Direction offsetDir) {
+        placeDoor(level, firstBottomPos, facing);
+        placeDoor(level, firstBottomPos.relative(offsetDir), facing);
+    }
+
+    private static void placeDressingPod(ServerLevel level, BlockPos controllerPos, Direction facing, WoohpDressingPodBlock.Suit suit) {
+        BlockState base = ModBlocks.WOOHP_DRESSING_POD.get().defaultBlockState()
+                .setValue(WoohpDressingPodBlock.FACING, facing)
+                .setValue(WoohpDressingPodBlock.SUIT, suit);
+        for (int part = 0; part < 27; part++) {
+            BlockPos cell = GlamMultiblockBlock.cellPos(controllerPos, facing, part);
+            level.setBlock(cell, base.setValue(WoohpDressingPodBlock.PART, part), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    private static void placeVanityWall(ServerLevel level, BlockPos controllerPos, Direction facing) {
+        BlockState base = ModBlocks.GLAM_VANITY_WALL.get().defaultBlockState()
+                .setValue(GlamVanityWallBlock.FACING, facing);
+        for (int part = 0; part < 9; part++) {
+            BlockPos cell = GlamMultiblockBlock.cellPos(controllerPos, facing, part);
+            level.setBlock(cell, base.setValue(GlamVanityWallBlock.PART, part), Block.UPDATE_CLIENTS);
+        }
     }
 
     public static void ensureJerrySpawned(ServerLevel level, BlockPos pos) {
@@ -2129,10 +2425,12 @@ public final class WoohpHeadquartersBuilder {
     }
 
     public static void ensureWoohpStaffSpawned(ServerLevel level, BlockPos origin) {
+        int sub = SUB_LEVEL_Y - FLOOR_0_Y;
         int f1 = FLOOR_1_Y - FLOOR_0_Y;
         int f2 = FLOOR_2_Y - FLOOR_0_Y;
         int roof = ROOF_Y - FLOOR_0_Y;
 
+        spawnStaffIfAbsent(level, origin.offset(-4, sub + 1, 2), WoohpStaffEntity.ROLE_AGENT, 2, "WOOHP Vault Warden");
         spawnStaffIfAbsent(level, origin.offset(0, 1, 13), WoohpStaffEntity.ROLE_AGENT, 3, "WOOHP Agent");
         spawnStaffIfAbsent(level, origin.offset(-6, 1, -2), WoohpStaffEntity.ROLE_AGENT, 2, "WOOHP Security");
         spawnStaffIfAbsent(level, origin.offset(-12, f1 + 1, 12), WoohpStaffEntity.ROLE_SCIENTIST, 3, "WOOHP Scientist");

@@ -52,6 +52,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.IRON_FIST.get());
                         output.accept(ModItems.GIANT_SOAP_BUBBLE_BALLOON.get());
                         output.accept(ModItems.FLASHLIGHT_RING.get());
+                        output.accept(ModItems.HEADBAND_ILLUMINATOR.get());
                         output.accept(ModItems.HOLOGRAM_PROJECTING_MOOD_RING.get());
                         output.accept(ModItems.ANTI_GRAVITY_PROPULSION_RING.get());
                         output.accept(ModItems.EJECTABEA_BRACELET.get());
@@ -87,7 +88,6 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.MISSION_TERMINAL.get());
                         output.accept(ModItems.GADGET_WORKBENCH.get());
                         output.accept(ModItems.WOOHP_CRAFTING_TABLE.get());
-                        output.accept(ModItems.SUIT_WARDROBE.get());
                         output.accept(ModItems.TRAINING_CONSOLE.get());
                         output.accept(ModItems.TROPHY_PEDESTAL.get());
                         output.accept(ModItems.WOOHP_LOUNGE_CHAIR.get());
@@ -116,6 +116,14 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.WOOHP_HOLO_GLOBE.get());
                         output.accept(ModItems.WOOHP_SECURITY_CAMERA.get());
                         output.accept(ModItems.WOOHP_LASER_EMITTER.get());
+                        output.accept(ModItems.HACKING_TERMINAL.get());
+                        output.accept(ModItems.WOOHP_SOFA.get());
+                        output.accept(ModItems.WOOHP_FORCE_FIELD.get());
+                        output.accept(ModItems.WOOHP_PANEL_STAIRS.get());
+                        output.accept(ModItems.WOOHP_PANEL_SLAB.get());
+                        output.accept(ModItems.WOOHP_TRIM_SLAB.get());
+                        output.accept(ModItems.WOOHP_TUBE_PIPE.get());
+                        output.accept(ModItems.WOOHP_WORLD_MAP.get());
                         output.accept(ModItems.GLAM_VANITY_WALL.get());
                         output.accept(ModItems.WOOHP_DRESSING_POD.get());
                     })

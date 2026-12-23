@@ -6,6 +6,7 @@ import com.totallyspies.capability.AgentData;
 import com.totallyspies.capability.AgentDataHelper;
 import com.totallyspies.entity.IronFistEntity;
 import com.totallyspies.registry.ModEntities;
+import com.totallyspies.spy.SpySuit;
 import com.totallyspies.world.ModDimensions;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -189,6 +190,96 @@ public final class MissionTrackingGameTests {
         MissionService.recordHack(player, data);
         helper.assertTrue(data.getXp() == xpAfterComplete && data.getSpyCredits() == creditsAfterComplete,
                 "Extra hack calls after completion must not double-award rewards");
+
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void decliningMissionRollsDifferentOfferAndRerollsBoard(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        TestAgentPlayer player = new TestAgentPlayer(level.getServer(), level, "RerollTest");
+        AgentData data = AgentDataHelper.get(player).orElseThrow();
+
+        Mission first = MissionService.getOrRollOfferedMission(data).orElseThrow();
+        String prevId = first.id();
+        for (int i = 0; i < 6; i++) {
+            Mission next = MissionService.declineOfferedMission(data).orElseThrow();
+            helper.assertTrue(!next.id().equals(prevId),
+                    "Declining mission " + prevId + " must roll a different mission, got " + next.id());
+            prevId = next.id();
+        }
+
+        java.util.List<Mission> board1 = MissionService.getOrRollBoardMissions(data);
+        helper.assertTrue(board1.size() == AgentData.BOARD_MISSION_SLOTS,
+                "Mission board must have " + AgentData.BOARD_MISSION_SLOTS + " rotating contracts");
+        java.util.Set<String> board1Ids = new java.util.HashSet<>();
+        for (Mission m : board1) {
+            board1Ids.add(m.id());
+        }
+        helper.assertTrue(board1Ids.size() == board1.size(), "Board contracts must be distinct");
+
+        java.util.List<Mission> board2 = MissionService.rerollBoardMissions(data);
+        helper.assertTrue(board2.size() == AgentData.BOARD_MISSION_SLOTS, "Rerolled board must stay full");
+        boolean changed = false;
+        for (Mission m : board2) {
+            if (!board1Ids.contains(m.id())) {
+                changed = true;
+                break;
+            }
+        }
+        helper.assertTrue(changed, "Rerolling board must introduce fresh contracts");
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void tracksNewGadgetCollectVehicleReconAndUndercoverObjectives(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        TestAgentPlayer player = new TestAgentPlayer(level.getServer(), level, "OpsVarietyTest");
+        AgentData data = AgentDataHelper.get(player).orElseThrow();
+
+        // 1. USE_GADGET
+        MissionService.assignMission(player, data, MissionRegistry.OPERATION_DEEP_FREEZE);
+        MissionService.recordGadgetUse(player, data, "totallyspies:laser_lipstick");
+        helper.assertTrue(data.getMissionState().getObjectiveProgress() == 0, "Wrong gadget must not count");
+        for (int i = 0; i < 5; i++) {
+            MissionService.recordGadgetUse(player, data, "totallyspies:freeze_spray");
+        }
+        helper.assertTrue(!data.hasActiveMission() && data.hasCompletedMission(MissionRegistry.OPERATION_DEEP_FREEZE.id()),
+                "Freeze Spray op must complete at 5 uses");
+
+        // 2. COLLECT_ITEM
+        MissionService.assignMission(player, data, MissionRegistry.RECOVER_ENDER_TECH);
+        MissionService.recordItemCollected(player, data, "minecraft:ender_pearl", 3);
+        helper.assertTrue(!data.hasActiveMission() && data.hasCompletedMission(MissionRegistry.RECOVER_ENDER_TECH.id()),
+                "Ender Pearl retrieval must complete at 3 pearls");
+
+        // 3. TRAVEL_VEHICLE
+        MissionService.assignMission(player, data, MissionRegistry.HOVERBOARD_PURSUIT);
+        MissionService.recordVehicleTravel(player, data, "submarine", 100);
+        helper.assertTrue(data.getMissionState().getObjectiveProgress() == 0, "Wrong vehicle must not count");
+        MissionService.recordVehicleTravel(player, data, "hoverboard", 200);
+        helper.assertTrue(!data.hasActiveMission() && data.hasCompletedMission(MissionRegistry.HOVERBOARD_PURSUIT.id()),
+                "Hoverboard pursuit must complete at 200 blocks");
+
+        // 4. SURVEILLANCE
+        MissionService.assignMission(player, data, MissionRegistry.BUG_THE_SECTOR);
+        MissionService.recordSurveillance(player, data, "tracker");
+        MissionService.recordSurveillance(player, data, "binoculars");
+        MissionService.recordSurveillance(player, data, "xray");
+        helper.assertTrue(!data.hasActiveMission() && data.hasCompletedMission(MissionRegistry.BUG_THE_SECTOR.id()),
+                "Recon op must complete at 3 scans/trackers");
+
+        // 5. UNDERCOVER_KILL
+        MissionService.assignMission(player, data, MissionRegistry.UNDERCOVER_TAKEDOWN);
+        data.setActiveSpySuit(SpySuit.NONE);
+        MissionService.recordKill(player, data, "minecraft:zombie", true, false);
+        helper.assertTrue(data.getMissionState().getObjectiveProgress() == 0, "Undercover kill requires Spy Suit");
+        data.setActiveSpySuit(SpySuit.SAM);
+        for (int i = 0; i < 6; i++) {
+            MissionService.recordKill(player, data, "minecraft:zombie", true, false);
+        }
+        helper.assertTrue(!data.hasActiveMission() && data.hasCompletedMission(MissionRegistry.UNDERCOVER_TAKEDOWN.id()),
+                "Undercover takedown must complete at 6 suited kills");
 
         helper.succeed();
     }

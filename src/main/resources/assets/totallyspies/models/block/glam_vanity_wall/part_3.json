@@ -44,13 +44,10 @@
    "to": [
     2,
     16,
-    16
+    13
    ],
    "faces": {
     "north": {
-     "texture": "#pink_lacquer"
-    },
-    "south": {
      "texture": "#pink_lacquer"
     },
     "east": {
@@ -148,13 +145,10 @@
    "to": [
     14,
     6,
-    13
+    12.5
    ],
    "faces": {
     "north": {
-     "texture": "#shelf_glass"
-    },
-    "south": {
      "texture": "#shelf_glass"
     },
     "east": {

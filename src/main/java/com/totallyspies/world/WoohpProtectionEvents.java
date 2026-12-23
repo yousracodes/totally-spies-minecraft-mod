@@ -30,7 +30,6 @@ public final class WoohpProtectionEvents {
     private static final Set<String> PROTECTED_HQ_PATHS = Set.of(
             "mission_terminal",
             "gadget_workbench",
-            "suit_wardrobe",
             "training_console",
             "trophy_pedestal",
             "gladis_terminal"

@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "totallyspies:block/woohp_force_field",
+    "field": "totallyspies:block/woohp_force_field"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#field"
+        },
+        "south": {
+          "texture": "#field"
+        },
+        "east": {
+          "texture": "#field"
+        },
+        "west": {
+          "texture": "#field"
+        },
+        "up": {
+          "texture": "#field"
+        },
+        "down": {
+          "texture": "#field"
+        }
+      }
+    }
+  ],
+  "render_type": "translucent"
+}

@@ -23,6 +23,7 @@ public record JerryActionPacket(Action action, String targetId) {
         ACCEPT_CONTRACT,
         TURN_IN_CONTRACT,
         ABANDON_CONTRACT,
+        REROLL_CONTRACTS,
         BUY_OFFER,
         TELEPORT_RETURN,
         MEDBAY_RESTORE
@@ -71,6 +72,13 @@ public record JerryActionPacket(Action action, String targetId) {
                             data.abandonActiveMission();
                             player.displayClientMessage(Component.literal("Contract abandoned.").withStyle(ChatFormatting.YELLOW), true);
                         }
+                        AgentDataSync.sync(player, data);
+                    }
+                    case REROLL_CONTRACTS -> {
+                        MissionService.rerollBoardMissions(data);
+                        player.level().playSound(null, player.blockPosition(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.7F, 1.35F);
+                        player.displayClientMessage(Component.literal("Jerry: Fresh WOOHP contracts uploaded to your Mission Board!")
+                                .withStyle(ChatFormatting.AQUA), true);
                         AgentDataSync.sync(player, data);
                     }
                     case BUY_OFFER -> {

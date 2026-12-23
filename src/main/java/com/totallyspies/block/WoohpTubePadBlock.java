@@ -1,95 +1,84 @@
 package com.totallyspies.block;
 
+import com.totallyspies.client.WoohpElevatorClient;
 import com.totallyspies.world.ModDimensions;
-import com.totallyspies.world.WoohpHeadquartersBuilder;
+import com.totallyspies.world.WoohpElevatorService;
 import com.totallyspies.world.WoohpTeleportService;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.EntityCollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 
+/**
+ * WOOHP Pneumatic Elevator Pad:
+ * - Stand on it inside the glass tube: [Space] smoothly rides UP 1 floor, [Shift] smoothly rides DOWN 1 floor.
+ * - Right-click opens the WOOHP Floor-Selector GUI to ride smoothly to any floor in 1 click.
+ * - Shift-right-click beams you back to field coordinates (or to WOOHP HQ from the Overworld).
+ * - Becomes pass-through while riding so you glide smoothly through intermediate floors inside the glass tube!
+ */
 public class WoohpTubePadBlock extends Block {
-    private static final int[] HQ_FLOOR_YS = {
-            WoohpHeadquartersBuilder.FLOOR_0_Y + 1,
-            WoohpHeadquartersBuilder.FLOOR_1_Y + 1,
-            WoohpHeadquartersBuilder.FLOOR_2_Y + 1,
-            WoohpHeadquartersBuilder.ROOF_Y + 1
-    };
-    private static final String[] HQ_FLOOR_NAMES = {
-            "Floor 0 — Arrival Lobby & Training Holodeck",
-            "Floor 1 — Gadget Lab & Suit Locker",
-            "Floor 2 — Jerry's Office & Mission Control",
-            "Roof — WOOHP Sky Launchpad"
-    };
-
     public WoohpTubePadBlock(Properties properties) {
         super(properties);
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
-        }
-        if (!(player instanceof ServerPlayer serverPlayer) || !(level instanceof ServerLevel serverLevel)) {
-            return InteractionResult.CONSUME;
-        }
-
-        // Sneak-right-click beams the agent back to their field coordinates (or to HQ if in Overworld)
-        if (serverPlayer.isShiftKeyDown()) {
-            WoohpTeleportService.executeTeleport(serverPlayer, false);
-            return InteractionResult.CONSUME;
-        }
-
-        // Inside WOOHP HQ dimension, normal right-click zips between HQ floors
-        if (serverLevel.dimension().equals(ModDimensions.WOOHP_LEVEL)) {
-            int currentFloorIndex = 0;
-            int playerY = serverPlayer.blockPosition().getY();
-            int bestDiff = Integer.MAX_VALUE;
-            for (int i = 0; i < HQ_FLOOR_YS.length; i++) {
-                int diff = Math.abs(playerY - HQ_FLOOR_YS[i]);
-                if (diff < bestDiff) {
-                    bestDiff = diff;
-                    currentFloorIndex = i;
-                }
+    public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        if (context instanceof EntityCollisionContext entityCtx) {
+            Entity entity = entityCtx.getEntity();
+            if (entity != null && WoohpElevatorService.isRiding(entity)) {
+                return Shapes.empty();
             }
-            int nextIndex = (currentFloorIndex + 1) % HQ_FLOOR_YS.length;
-            double targetX = pos.getX() + 0.5D;
-            double targetY = HQ_FLOOR_YS[nextIndex];
-            double targetZ = pos.getZ() + 0.5D;
-
-            serverLevel.playSound(null, pos, SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.PLAYERS, 0.7F, 1.4F);
-            serverLevel.sendParticles(ParticleTypes.END_ROD, targetX, serverPlayer.getY() + 1.0D, targetZ, 12, 0.25D, 0.5D, 0.25D, 0.04D);
-
-            serverPlayer.teleportTo(serverLevel, targetX, targetY, targetZ, serverPlayer.getYRot(), serverPlayer.getXRot());
-            serverPlayer.fallDistance = 0.0F;
-
-            serverLevel.playSound(null, BlockPos.containing(targetX, targetY, targetZ), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.45F, 1.7F);
-            serverLevel.sendParticles(ParticleTypes.END_ROD, targetX, targetY + 1.0D, targetZ, 16, 0.3D, 0.6D, 0.3D, 0.04D);
-
-            serverPlayer.displayClientMessage(Component.literal("WOOHP Tube: " + HQ_FLOOR_NAMES[nextIndex])
-                    .withStyle(ChatFormatting.AQUA), true);
-            return InteractionResult.CONSUME;
         }
-
-        // Outside WOOHP dimension, right-clicking a placed tube pad beams you to WOOHP HQ
-        WoohpTeleportService.executeTeleport(serverPlayer, false);
-        return InteractionResult.CONSUME;
+        return Shapes.block();
     }
 
     @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (hand != InteractionHand.MAIN_HAND) {
+            return InteractionResult.PASS;
+        }
+
+        // Sneak-right-click beams the agent back to their field coordinates (or to HQ if in Overworld)
+        if (player.isShiftKeyDown()) {
+            if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
+                WoohpTeleportService.executeTeleport(serverPlayer, false);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+
+        // Inside WOOHP HQ dimension, normal right-click opens the sleek Floor-Selector GUI!
+        if (level.dimension().equals(ModDimensions.WOOHP_LEVEL)) {
+            if (level.isClientSide) {
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> WoohpElevatorClient.openElevatorScreen(pos));
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+
+        // Outside WOOHP dimension, right-clicking a placed tube pad beams you to WOOHP HQ
+        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer && level instanceof ServerLevel) {
+            WoohpTeleportService.executeTeleport(serverPlayer, false);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (random.nextInt(10) == 0) {
             level.addParticle(ParticleTypes.END_ROD,
                     pos.getX() + 0.5D + (random.nextDouble() - 0.5D) * 0.55D,

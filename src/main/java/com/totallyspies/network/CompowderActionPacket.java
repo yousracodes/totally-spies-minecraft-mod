@@ -69,7 +69,9 @@ public record CompowderActionPacket(Action action) {
                         TrackerEvents.syncToPlayer(player);
                     }
                     case DECLINE_JERRY_CALL -> {
-                        data.setPendingJerryCall(false);
+                        MissionService.declineOfferedMission(data);
+                        player.displayClientMessage(Component.literal("Jerry: Understood, agent. I'll prepare a different assignment next time!")
+                                .withStyle(ChatFormatting.YELLOW), true);
                         AgentDataSync.sync(player, data);
                         TrackerEvents.syncToPlayer(player);
                     }

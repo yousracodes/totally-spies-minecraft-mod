@@ -99,10 +99,24 @@ public class WoohpSlidingDoorBlock extends HorizontalDirectionalBlock {
             return InteractionResult.SUCCESS;
         }
         boolean nextOpen = !state.getValue(OPEN);
-        setOpen(level, pos, state, nextOpen);
+        BlockPos lowerPos = state.getValue(HALF) == DoubleBlockHalf.LOWER ? pos : pos.below();
+        setOpen(level, lowerPos, state, nextOpen);
         if (nextOpen) {
-            BlockPos lowerPos = state.getValue(HALF) == DoubleBlockHalf.LOWER ? pos : pos.below();
-            level.scheduleTick(lowerPos, this, 60);
+            level.scheduleTick(lowerPos, this, 100);
+        }
+        // Sync paired adjacent double sliding door if present
+        Direction facing = state.getValue(FACING);
+        for (Direction side : new Direction[]{facing.getClockWise(), facing.getCounterClockWise()}) {
+            BlockPos adjLower = lowerPos.relative(side);
+            BlockState adjState = level.getBlockState(adjLower);
+            if (adjState.is(this) && adjState.getValue(HALF) == DoubleBlockHalf.LOWER
+                    && adjState.getValue(FACING).getAxis() == facing.getAxis()
+                    && adjState.getValue(OPEN) != nextOpen) {
+                setOpen(level, adjLower, adjState, nextOpen);
+                if (nextOpen) {
+                    level.scheduleTick(adjLower, this, 100);
+                }
+            }
         }
         return InteractionResult.CONSUME;
     }

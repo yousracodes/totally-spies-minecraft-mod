@@ -1,5 +1,6 @@
 package com.totallyspies.block;
 
+import com.totallyspies.registry.ModBlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -45,13 +46,14 @@ public class TrainingConsoleBlock extends Block {
                 entity -> entity.getTags().contains(TRAINING_TAG)
         );
 
-        // Sneak-right-click clears active training bots
+        // Sneak-right-click clears active training bots and disarms Holodeck lasers
         if (serverPlayer.isShiftKeyDown()) {
             for (Zombie bot : existing) {
                 serverLevel.sendParticles(ParticleTypes.POOF, bot.getX(), bot.getY() + 1.0D, bot.getZ(), 8, 0.3D, 0.5D, 0.3D, 0.02D);
                 bot.discard();
             }
-            serverPlayer.displayClientMessage(Component.literal("Training Holodeck reset.").withStyle(ChatFormatting.YELLOW), true);
+            setHolodeckDevices(serverLevel, pos, false);
+            serverPlayer.displayClientMessage(Component.literal("Training Holodeck reset — lasers disarmed.").withStyle(ChatFormatting.YELLOW), true);
             level.playSound(null, pos, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 0.6F, 1.3F);
             return InteractionResult.CONSUME;
         }
@@ -77,9 +79,29 @@ public class TrainingConsoleBlock extends Block {
             }
         }
 
+        setHolodeckDevices(serverLevel, pos, true);
         level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.7F, 1.4F);
-        serverPlayer.displayClientMessage(Component.literal("Training Drill started! Spawned " + spawned + " Holo-Bots. (Shift-click console to reset)")
+        serverPlayer.displayClientMessage(Component.literal("Training Drill LIVE! " + spawned + " Holo-Bots, lasers armed & targets popped! (Shift-click to reset)")
                 .withStyle(ChatFormatting.AQUA), true);
         return InteractionResult.CONSUME;
+    }
+
+    private static void setHolodeckDevices(ServerLevel level, BlockPos consolePos, boolean active) {
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int dx = -21; dx <= 21; dx++) {
+            for (int dy = -1; dy <= 4; dy++) {
+                for (int dz = -14; dz <= 4; dz++) {
+                    cursor.set(consolePos.getX() + dx, consolePos.getY() + dy, consolePos.getZ() + dz);
+                    BlockState state = level.getBlockState(cursor);
+                    if (state.is(ModBlocks.WOOHP_LASER_EMITTER.get())
+                            && state.getValue(WoohpLaserEmitterBlock.ACTIVE) != active) {
+                        level.setBlock(cursor, state.setValue(WoohpLaserEmitterBlock.ACTIVE, active), Block.UPDATE_ALL);
+                    } else if (active && state.is(ModBlocks.WOOHP_HOLO_TARGET.get())
+                            && !state.getValue(WoohpHoloTargetBlock.POPPED)) {
+                        level.setBlock(cursor, state.setValue(WoohpHoloTargetBlock.POPPED, true), Block.UPDATE_ALL);
+                    }
+                }
+            }
+        }
     }
 }

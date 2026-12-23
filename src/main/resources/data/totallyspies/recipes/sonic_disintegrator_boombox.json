@@ -1,0 +1,19 @@
+{
+  "type": "totallyspies:woohp_shaped",
+  "category": "equipment",
+  "pattern": [
+    "III",
+    "NJN",
+    "RRR"
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "N": { "item": "minecraft:note_block" },
+    "J": { "item": "minecraft:jukebox" },
+    "R": { "item": "minecraft:redstone" }
+  },
+  "result": {
+    "item": "totallyspies:sonic_disintegrator_boombox",
+    "count": 1
+  }
+}

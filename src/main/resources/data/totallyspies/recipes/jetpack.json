@@ -1,0 +1,19 @@
+{
+  "type": "totallyspies:woohp_shaped",
+  "category": "equipment",
+  "pattern": [
+    "IPI",
+    "IRI",
+    "B B"
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "P": { "item": "minecraft:pink_dye" },
+    "R": { "item": "minecraft:redstone_block" },
+    "B": { "item": "minecraft:blaze_rod" }
+  },
+  "result": {
+    "item": "totallyspies:jetpack",
+    "count": 1
+  }
+}

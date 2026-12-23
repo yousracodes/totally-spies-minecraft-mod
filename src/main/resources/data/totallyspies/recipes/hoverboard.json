@@ -1,0 +1,20 @@
+{
+  "type": "totallyspies:woohp_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PMP",
+    "IRI",
+    "D D"
+  ],
+  "key": {
+    "P": { "item": "minecraft:pink_dye" },
+    "M": { "item": "minecraft:iron_block" },
+    "I": { "item": "minecraft:iron_ingot" },
+    "R": { "item": "minecraft:redstone_block" },
+    "D": { "item": "minecraft:diamond" }
+  },
+  "result": {
+    "item": "totallyspies:hoverboard",
+    "count": 1
+  }
+}

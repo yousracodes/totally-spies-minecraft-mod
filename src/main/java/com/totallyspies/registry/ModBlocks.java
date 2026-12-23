@@ -7,11 +7,11 @@ import com.totallyspies.block.FlashlightLightBlock;
 import com.totallyspies.block.FreezeSprayBlock;
 import com.totallyspies.block.GadgetWorkbenchBlock;
 import com.totallyspies.block.GladisTerminalBlock;
+import com.totallyspies.block.HackingTerminalBlock;
 import com.totallyspies.block.JetpackBackpackBlock;
 import com.totallyspies.block.LaserLipstickBlock;
 import com.totallyspies.block.MegaFogSprayBlock;
 import com.totallyspies.block.MissionTerminalBlock;
-import com.totallyspies.block.SuitWardrobeBlock;
 import com.totallyspies.block.TrainingConsoleBlock;
 import com.totallyspies.block.TrackingDeviceBlock;
 import com.totallyspies.block.WoohpBeverageBarBlock;
@@ -19,6 +19,7 @@ import com.totallyspies.block.WoohpCraftingTableBlock;
 import com.totallyspies.block.WoohpDirectionalDecorBlock;
 import com.totallyspies.block.WoohpDisplayCaseBlock;
 import com.totallyspies.block.WoohpDropChuteBlock;
+import com.totallyspies.block.WoohpForceFieldBlock;
 import com.totallyspies.block.WoohpHoloGlobeBlock;
 import com.totallyspies.block.WoohpHoloTargetBlock;
 import com.totallyspies.block.WoohpLaserEmitterBlock;
@@ -27,8 +28,10 @@ import com.totallyspies.block.WoohpPropBlock;
 import com.totallyspies.block.WoohpSecurityCameraBlock;
 import com.totallyspies.block.WoohpSlidingDoorBlock;
 import com.totallyspies.block.WoohpSmartGlassBlock;
+import com.totallyspies.block.WoohpSofaBlock;
 import com.totallyspies.block.WoohpTubeGlassBlock;
 import com.totallyspies.block.WoohpTubePadBlock;
+import com.totallyspies.block.WoohpTubePipeBlock;
 import com.totallyspies.block.WoohpWallDecorBlock;
 import com.totallyspies.block.WoohpWallSignBlock;
 import com.totallyspies.block.glam.GlamVanityWallBlock;
@@ -37,7 +40,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.GlassBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.material.MapColor;
@@ -93,7 +98,12 @@ public final class ModBlocks {
 
     public static final RegistryObject<Block> WOOHP_TUBE_PAD = BLOCKS.register(
             "woohp_tube_pad",
-            () -> new WoohpTubePadBlock(Block.Properties.copy(Blocks.IRON_BLOCK).lightLevel(state -> 10).strength(3.0F, 12.0F).sound(SoundType.METAL))
+            () -> new WoohpTubePadBlock(Block.Properties.copy(Blocks.IRON_BLOCK)
+                    .lightLevel(state -> 10)
+                    .strength(3.0F, 12.0F)
+                    .sound(SoundType.METAL)
+                    .isSuffocating((state, level, pos) -> false)
+                    .isViewBlocking((state, level, pos) -> false))
     );
 
     public static final RegistryObject<Block> MISSION_TERMINAL = BLOCKS.register(
@@ -109,11 +119,6 @@ public final class ModBlocks {
     public static final RegistryObject<Block> WOOHP_CRAFTING_TABLE = BLOCKS.register(
             "woohp_crafting_table",
             () -> new WoohpCraftingTableBlock(Block.Properties.copy(Blocks.IRON_BLOCK).lightLevel(state -> 9).strength(3.0F, 12.0F).sound(SoundType.METAL).noOcclusion())
-    );
-
-    public static final RegistryObject<Block> SUIT_WARDROBE = BLOCKS.register(
-            "suit_wardrobe",
-            () -> new SuitWardrobeBlock(Block.Properties.copy(Blocks.QUARTZ_BLOCK).lightLevel(state -> 5).strength(3.0F, 12.0F).sound(SoundType.METAL))
     );
 
     public static final RegistryObject<Block> TRAINING_CONSOLE = BLOCKS.register(
@@ -412,6 +417,60 @@ public final class ModBlocks {
                     .mapColor(MapColor.COLOR_PINK)
                     .strength(2.0F, 6.0F)
                     .sound(SoundType.GLASS))
+    );
+
+    public static final RegistryObject<Block> HACKING_TERMINAL = BLOCKS.register(
+            "hacking_terminal",
+            () -> new HackingTerminalBlock(
+                    Block.Properties.copy(Blocks.IRON_BLOCK).lightLevel(state -> 10).strength(2.5F, 12.0F).sound(SoundType.METAL).noOcclusion()
+            )
+    );
+
+    public static final RegistryObject<Block> WOOHP_SOFA = BLOCKS.register(
+            "woohp_sofa",
+            () -> new WoohpSofaBlock(
+                    Block.Properties.copy(Blocks.QUARTZ_BLOCK).lightLevel(state -> 3).strength(2.5F, 10.0F).sound(SoundType.WOOL).noOcclusion()
+            )
+    );
+
+    public static final RegistryObject<Block> WOOHP_FORCE_FIELD = BLOCKS.register(
+            "woohp_force_field",
+            () -> new WoohpForceFieldBlock(
+                    Block.Properties.copy(Blocks.GLASS)
+                            .lightLevel(state -> state.getValue(WoohpForceFieldBlock.ACTIVE) ? 10 : 2)
+                            .strength(3.0F, 16.0F).sound(SoundType.GLASS).noOcclusion()
+            )
+    );
+
+    public static final RegistryObject<Block> WOOHP_PANEL_STAIRS = BLOCKS.register(
+            "woohp_panel_stairs",
+            () -> new StairBlock(() -> WOOHP_PANEL.get().defaultBlockState(),
+                    Block.Properties.copy(Blocks.QUARTZ_BLOCK).strength(3.0F, 12.0F).sound(SoundType.METAL))
+    );
+
+    public static final RegistryObject<Block> WOOHP_PANEL_SLAB = BLOCKS.register(
+            "woohp_panel_slab",
+            () -> new SlabBlock(Block.Properties.copy(Blocks.QUARTZ_BLOCK).strength(3.0F, 12.0F).sound(SoundType.METAL))
+    );
+
+    public static final RegistryObject<Block> WOOHP_TRIM_SLAB = BLOCKS.register(
+            "woohp_trim_slab",
+            () -> new SlabBlock(Block.Properties.copy(Blocks.IRON_BLOCK).strength(3.5F, 14.0F).sound(SoundType.METAL))
+    );
+
+    public static final RegistryObject<Block> WOOHP_TUBE_PIPE = BLOCKS.register(
+            "woohp_tube_pipe",
+            () -> new WoohpTubePipeBlock(
+                    Block.Properties.copy(Blocks.GLASS).lightLevel(state -> 8).strength(2.0F, 12.0F).sound(SoundType.GLASS).noOcclusion()
+            )
+    );
+
+    public static final RegistryObject<Block> WOOHP_WORLD_MAP = BLOCKS.register(
+            "woohp_world_map",
+            () -> new WoohpWallDecorBlock(
+                    Block.Properties.copy(Blocks.IRON_BLOCK).lightLevel(state -> 13).strength(2.5F, 12.0F).sound(SoundType.GLASS).noOcclusion(),
+                    0.0D, 0.0D, 14.0D, 16.0D, 16.0D, 16.0D
+            )
     );
 
     private ModBlocks() {

@@ -87,6 +87,18 @@ public final class ModNetworking {
                 .consumerMainThread(WoohpTeleportPacket::handle)
                 .add();
 
+        CHANNEL.messageBuilder(WoohpElevatorActionPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(WoohpElevatorActionPacket::encode)
+                .decoder(WoohpElevatorActionPacket::decode)
+                .consumerMainThread(WoohpElevatorActionPacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(WoohpElevatorRideSyncPacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(WoohpElevatorRideSyncPacket::encode)
+                .decoder(WoohpElevatorRideSyncPacket::decode)
+                .consumerMainThread(WoohpElevatorRideSyncPacket::handle)
+                .add();
+
         CHANNEL.messageBuilder(OpenJerryBriefingPacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(OpenJerryBriefingPacket::encode)
                 .decoder(OpenJerryBriefingPacket::decode)

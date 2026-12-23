@@ -1,0 +1,19 @@
+{
+  "type": "totallyspies:woohp_shaped",
+  "category": "equipment",
+  "pattern": [
+    "III",
+    "GAG",
+    " R "
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "G": { "item": "minecraft:cyan_stained_glass_pane" },
+    "A": { "item": "minecraft:amethyst_shard" },
+    "R": { "item": "minecraft:redstone" }
+  },
+  "result": {
+    "item": "totallyspies:x_ray_glasses",
+    "count": 1
+  }
+}

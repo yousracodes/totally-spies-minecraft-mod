@@ -10,7 +10,9 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -32,7 +34,9 @@ public record SyncAgentDataPacket(
         int teleportCooldownTicks,
         boolean hasWoohpHqPos,
         BlockPos woohpHqPos,
-        SpyOutfit[] outfitPresets
+        SpyOutfit[] outfitPresets,
+        String offeredMissionId,
+        List<String> boardMissionIds
 ) {
     public static void encode(SyncAgentDataPacket packet, FriendlyByteBuf buf) {
         buf.writeVarInt(packet.level);
@@ -69,6 +73,12 @@ public record SyncAgentDataPacket(
             for (SpyOutfit preset : presets) {
                 (preset == null ? SpyOutfit.EMPTY : preset).encode(buf);
             }
+        }
+        buf.writeUtf(packet.offeredMissionId == null ? "" : packet.offeredMissionId);
+        List<String> board = packet.boardMissionIds == null ? List.of() : packet.boardMissionIds;
+        buf.writeVarInt(board.size());
+        for (String id : board) {
+            buf.writeUtf(id);
         }
     }
 
@@ -109,11 +119,18 @@ public record SyncAgentDataPacket(
         for (int i = SpyOutfit.PRESET_COUNT; i < presetCount; i++) {
             SpyOutfit.decode(buf);
         }
+        String offeredMissionId = buf.readUtf();
+        int boardCount = buf.readVarInt();
+        List<String> boardMissionIds = new ArrayList<>(boardCount);
+        for (int i = 0; i < boardCount; i++) {
+            boardMissionIds.add(buf.readUtf());
+        }
 
         return new SyncAgentDataPacket(
                 level, xp, spyCredits, rankName, activeMissionId, objectiveProgress, missionComplete,
                 completedMissions, unlockedGadgets, themeId, alertsMuted, pendingJerryCall, spyAgentEnabled,
-                hasReturnPoint, teleportCooldownTicks, hasWoohpHqPos, woohpHqPos, outfitPresets
+                hasReturnPoint, teleportCooldownTicks, hasWoohpHqPos, woohpHqPos, outfitPresets,
+                offeredMissionId, boardMissionIds
         );
     }
 
@@ -136,7 +153,9 @@ public record SyncAgentDataPacket(
                 packet.hasReturnPoint,
                 packet.teleportCooldownTicks,
                 packet.hasWoohpHqPos ? packet.woohpHqPos : null,
-                packet.outfitPresets
+                packet.outfitPresets,
+                packet.offeredMissionId,
+                packet.boardMissionIds
         ));
         context.setPacketHandled(true);
     }

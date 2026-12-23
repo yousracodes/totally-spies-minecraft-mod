@@ -52,7 +52,7 @@ public class JerryBriefingScreen extends Screen {
             "\"Visit the Training Holodeck on Floor 0 to test gadgets on Holo-Bots and earn quick Spy Credits.\"",
             "\"Sneak-right-click a Gadget Workbench while holding a damaged gadget to repair it for 15 Credits.\"",
             "\"Try combining Suction Boots with the Grappling Hook to infiltrate villain bases from above!\"",
-            "\"Equip your Spy Suit at the Suit Wardrobe on Floor 1 — Sam, Clover, or Alex style!\"",
+            "\"Step into a Mini WOOHP Dressing Pod on Floor 1 to transform into Sam, Clover, or Alex style!\"",
             "\"Keep your Compowder handy to WOOHP-beam back to Headquarters from anywhere in the field.\""
     };
 
@@ -159,8 +159,14 @@ public class JerryBriefingScreen extends Screen {
             g.drawString(font, "No active contract — pick any repeatable WOOHP mission below!", x + 8, y + 11, COL_MUTED, false);
         }
 
-        // Paged list of contracts (3 per page)
-        List<Mission> missions = MissionRegistry.allList();
+        // Rotating contracts from Jerry's Mission Board (fallback to full list if not yet synced)
+        List<Mission> missions = new ArrayList<>();
+        for (String id : ClientAgentData.getBoardMissionIds()) {
+            MissionRegistry.get(id).ifPresent(missions::add);
+        }
+        if (missions.isEmpty()) {
+            missions = MissionRegistry.allList();
+        }
         int perPage = 3;
         int totalPages = Math.max(1, (missions.size() + perPage - 1) / perPage);
         missionPage = Math.max(0, Math.min(totalPages - 1, missionPage));
@@ -191,14 +197,20 @@ public class JerryBriefingScreen extends Screen {
             });
         }
 
-        // Pagination footer
+        // Pagination + Reroll footer
         int footY = y + h - 18;
-        drawButton(g, mouseX, mouseY, x, footY, 54, 16, "< Prev", 0xFF1E2D4A, COL_CYAN, () -> {
+        drawButton(g, mouseX, mouseY, x, footY, 50, 16, "< Prev", 0xFF1E2D4A, COL_CYAN, () -> {
             missionPage = (missionPage - 1 + totalPages) % totalPages;
             playClick();
         });
-        g.drawCenteredString(font, "Page " + (missionPage + 1) + " / " + totalPages, x + w / 2, footY + 4, COL_MUTED);
-        drawButton(g, mouseX, mouseY, x + w - 54, footY, 54, 16, "Next >", 0xFF1E2D4A, COL_CYAN, () -> {
+        drawButton(g, mouseX, mouseY, x + (w - 86) / 2, footY, 86, 16, "REROLL OPS", 0xFF42275A, COL_PINK, () -> {
+            ModNetworking.CHANNEL.sendToServer(new JerryActionPacket(JerryActionPacket.Action.REROLL_CONTRACTS));
+            missionPage = 0;
+            playClick();
+        });
+        String pageStr = (missionPage + 1) + "/" + totalPages;
+        g.drawString(font, pageStr, x + w - 54 - font.width(pageStr) - 6, footY + 4, COL_MUTED, false);
+        drawButton(g, mouseX, mouseY, x + w - 50, footY, 50, 16, "Next >", 0xFF1E2D4A, COL_CYAN, () -> {
             missionPage = (missionPage + 1) % totalPages;
             playClick();
         });

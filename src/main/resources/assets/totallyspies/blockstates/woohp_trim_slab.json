@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "totallyspies:block/woohp_trim_slab"
+    },
+    "type=top": {
+      "model": "totallyspies:block/woohp_trim_slab_top"
+    },
+    "type=double": {
+      "model": "totallyspies:block/woohp_trim"
+    }
+  }
+}

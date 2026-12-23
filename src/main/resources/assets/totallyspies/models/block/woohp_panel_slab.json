@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "totallyspies:block/woohp_panel",
+    "top": "totallyspies:block/woohp_panel",
+    "side": "totallyspies:block/woohp_panel"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "totallyspies:woohp_shaped",
+  "category": "equipment",
+  "pattern": [
+    "WWW",
+    "SLS",
+    " L "
+  ],
+  "key": {
+    "W": { "item": "minecraft:white_wool" },
+    "S": { "item": "minecraft:string" },
+    "L": { "item": "minecraft:leather" }
+  },
+  "result": {
+    "item": "totallyspies:faux_snakeskin_parachute_purse",
+    "count": 1
+  }
+}
