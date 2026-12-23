@@ -7,6 +7,7 @@ import com.totallyspies.item.BananaClipBoomerangItem;
 import com.totallyspies.item.CatFightGloveItem;
 import com.totallyspies.item.DynamiteExplodingDiamondEarringsItem;
 import com.totallyspies.item.FauxSnakeskinParachutePurseItem;
+import com.totallyspies.item.GemstoneCuttingRingItem;
 import com.totallyspies.item.EjectabeaBraceletItem;
 import com.totallyspies.item.TitaniumSpiderWebItem;
 import com.totallyspies.item.GrapplingHookItem;
@@ -75,6 +76,7 @@ public final class GadgetWheelClientEvents {
         DYNAMITE_EXPLODING_DIAMOND_EARRINGS,
         BUTTERFLY_LASER_EMITTING_PENDANT,
         FAUX_SNAKESKIN_PARACHUTE_PURSE,
+        GEMSTONE_CUTTING_RING,
         COMPOWDER
     }
 
@@ -94,6 +96,8 @@ public final class GadgetWheelClientEvents {
     private static boolean holdingGrappleAim;
     private static boolean holdingPendantLaser;
     private static int pendantLaserTickCounter;
+    private static boolean holdingGemLaser;
+    private static int gemLaserTickCounter;
     @Nullable
     private static WheelEntry cachedActiveEntry;
     private static int activeEntryRefreshCooldown;
@@ -107,6 +111,10 @@ public final class GadgetWheelClientEvents {
 
     public static boolean isHoldingPendantLaser() {
         return holdingPendantLaser;
+    }
+
+    public static boolean isHoldingGemLaser() {
+        return holdingGemLaser;
     }
 
     private static boolean isKeyHeld(Minecraft mc, KeyMapping mapping) {
@@ -298,6 +306,18 @@ public final class GadgetWheelClientEvents {
             ));
         }
 
+        ItemStack gemRing = GemstoneCuttingRingItem.getWornStack(player);
+        if (!gemRing.isEmpty()) {
+            entries.add(new WheelEntry(
+                    GadgetId.GEMSTONE_CUTTING_RING,
+                    gemRing,
+                    null,
+                    Component.translatable("gui.totallyspies.gadget_wheel.gemstone_cutting_ring"),
+                    Component.translatable("gui.totallyspies.gadget_wheel.action.laser_cut"),
+                    0xA855F7
+            ));
+        }
+
         ItemStack parachutePurse = FauxSnakeskinParachutePurseItem.getWornStack(player);
         if (!parachutePurse.isEmpty()) {
             boolean open = FauxSnakeskinParachutePurseItem.isDeployed(parachutePurse);
@@ -370,6 +390,8 @@ public final class GadgetWheelClientEvents {
                     new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.BUTTERFLY_LASER_EMITTING_PENDANT));
             case FAUX_SNAKESKIN_PARACHUTE_PURSE -> ModNetworking.CHANNEL.sendToServer(
                     new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.FAUX_SNAKESKIN_PARACHUTE_PURSE));
+            case GEMSTONE_CUTTING_RING -> ModNetworking.CHANNEL.sendToServer(
+                    new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.GEMSTONE_CUTTING_RING));
             case COMPOWDER -> {
                 if (mc.level != null) {
                     mc.level.playLocalSound(player.getX(), player.getY(), player.getZ(),
@@ -395,6 +417,8 @@ public final class GadgetWheelClientEvents {
             holdingGrappleAim = false;
             holdingPendantLaser = false;
             pendantLaserTickCounter = 0;
+            holdingGemLaser = false;
+            gemLaserTickCounter = 0;
             cachedActiveEntry = null;
             activeEntryRefreshCooldown = 0;
             return;
@@ -437,6 +461,21 @@ public final class GadgetWheelClientEvents {
             }
         }
 
+        if (holdingGemLaser) {
+            if (mc.screen != null || !mc.player.isAlive() || mc.player.isSpectator()
+                    || !GemstoneCuttingRingItem.isWearing(mc.player)
+                    || !isKeyHeld(mc, KEY_USE_ACTIVE_GADGET)) {
+                holdingGemLaser = false;
+                gemLaserTickCounter = 0;
+            } else {
+                gemLaserTickCounter++;
+                if (gemLaserTickCounter % 2 == 0) {
+                    ModNetworking.CHANNEL.sendToServer(
+                            new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.GEMSTONE_CUTTING_RING));
+                }
+            }
+        }
+
         if (mc.screen != null) {
             return;
         }
@@ -444,6 +483,8 @@ public final class GadgetWheelClientEvents {
             holdingGrappleAim = false;
             holdingPendantLaser = false;
             pendantLaserTickCounter = 0;
+            holdingGemLaser = false;
+            gemLaserTickCounter = 0;
             mc.setScreen(new GadgetWheelScreen());
         }
         while (KEY_USE_ACTIVE_GADGET.consumeClick()) {
@@ -463,6 +504,15 @@ public final class GadgetWheelClientEvents {
                             SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 0.45F, 1.8F, false);
                     ModNetworking.CHANNEL.sendToServer(
                             new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.BUTTERFLY_LASER_EMITTING_PENDANT));
+                } else if (active.id() == GadgetId.GEMSTONE_CUTTING_RING) {
+                    if (!holdingGemLaser) {
+                        holdingGemLaser = true;
+                        gemLaserTickCounter = 0;
+                        mc.level.playLocalSound(mc.player.getX(), mc.player.getY(), mc.player.getZ(),
+                                SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.6F, 1.9F, false);
+                        ModNetworking.CHANNEL.sendToServer(
+                                new UseWheelGadgetPacket(UseWheelGadgetPacket.GadgetAction.GEMSTONE_CUTTING_RING));
+                    }
                 } else {
                     triggerEntry(mc, mc.player, active);
                 }

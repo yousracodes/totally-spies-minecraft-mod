@@ -32,7 +32,8 @@ public record UseWheelGadgetPacket(GadgetAction action) {
         BANANA_CLIP_BOOMERANG,
         DYNAMITE_EXPLODING_DIAMOND_EARRINGS,
         BUTTERFLY_LASER_EMITTING_PENDANT,
-        FAUX_SNAKESKIN_PARACHUTE_PURSE
+        FAUX_SNAKESKIN_PARACHUTE_PURSE,
+        GEMSTONE_CUTTING_RING
     }
 
     public static void encode(UseWheelGadgetPacket packet, FriendlyByteBuf buf) {
@@ -64,6 +65,7 @@ public record UseWheelGadgetPacket(GadgetAction action) {
             case DYNAMITE_EXPLODING_DIAMOND_EARRINGS -> DynamiteExplodingDiamondEarringsItem.tryThrowFromWorn(player);
             case BUTTERFLY_LASER_EMITTING_PENDANT -> ButterflyLaserEmittingPendantItem.fireWornLaserPulse(player);
             case FAUX_SNAKESKIN_PARACHUTE_PURSE -> com.totallyspies.item.FauxSnakeskinParachutePurseItem.toggleFromWheel(player);
+            case GEMSTONE_CUTTING_RING -> com.totallyspies.gadget.GemstoneCuttingRingEvents.laserTick(player);
         }
 
         ctx.setPacketHandled(true);

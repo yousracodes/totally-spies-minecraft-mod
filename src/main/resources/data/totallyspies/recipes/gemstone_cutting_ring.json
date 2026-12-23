@@ -1,0 +1,18 @@
+{
+  "type": "totallyspies:woohp_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PAP",
+    "IXI",
+    " I "
+  ],
+  "key": {
+    "P": { "item": "minecraft:purple_dye" },
+    "A": { "item": "minecraft:amethyst_shard" },
+    "X": { "item": "minecraft:diamond_pickaxe" },
+    "I": { "item": "minecraft:iron_ingot" }
+  },
+  "result": {
+    "item": "totallyspies:gemstone_cutting_ring"
+  }
+}

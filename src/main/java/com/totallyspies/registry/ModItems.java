@@ -13,6 +13,7 @@ import com.totallyspies.item.DrillHeelBootsItem;
 import com.totallyspies.item.DynamiteExplodingDiamondEarringsItem;
 import com.totallyspies.item.EjectabeaBraceletItem;
 import com.totallyspies.item.FlashlightRingItem;
+import com.totallyspies.item.GemstoneCuttingRingItem;
 import com.totallyspies.item.HeadbandIlluminatorItem;
 import com.totallyspies.item.FreezeSprayItem;
 import com.totallyspies.item.GiantSoapBubbleBalloonItem;
@@ -216,6 +217,12 @@ public final class ModItems {
     public static final RegistryObject<Item> ANTI_GRAVITY_PROPULSION_RING = ITEMS.register(
             "anti_gravity_propulsion_ring",
             () -> new AntiGravityPropulsionRingItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> GEMSTONE_CUTTING_RING = ITEMS.register(
+            "gemstone_cutting_ring",
+            () -> new GemstoneCuttingRingItem(new Item.Properties().stacksTo(1)
+                    .durability(GemstoneCuttingRingItem.MAX_DURABILITY))
     );
 
     public static final RegistryObject<Item> EJECTABEA_BRACELET = ITEMS.register(

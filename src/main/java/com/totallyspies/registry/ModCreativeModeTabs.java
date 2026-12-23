@@ -55,6 +55,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.HEADBAND_ILLUMINATOR.get());
                         output.accept(ModItems.HOLOGRAM_PROJECTING_MOOD_RING.get());
                         output.accept(ModItems.ANTI_GRAVITY_PROPULSION_RING.get());
+                        output.accept(ModItems.GEMSTONE_CUTTING_RING.get());
                         output.accept(ModItems.EJECTABEA_BRACELET.get());
                         output.accept(ModItems.REVERSE_POLARISING_HAIRCLIP.get());
                         output.accept(ModItems.UPWATI.get());

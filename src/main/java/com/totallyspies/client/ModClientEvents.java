@@ -84,6 +84,8 @@ public final class ModClientEvents {
         event.registerLayerDefinition(HologramMoodRingModel.SLIM_LAYER, () -> HologramMoodRingModel.createLayer(true));
         event.registerLayerDefinition(AntiGravityPropulsionRingModel.WIDE_LAYER, () -> AntiGravityPropulsionRingModel.createLayer(false));
         event.registerLayerDefinition(AntiGravityPropulsionRingModel.SLIM_LAYER, () -> AntiGravityPropulsionRingModel.createLayer(true));
+        event.registerLayerDefinition(GemstoneCuttingRingModel.WIDE_LAYER, () -> GemstoneCuttingRingModel.createLayer(false));
+        event.registerLayerDefinition(GemstoneCuttingRingModel.SLIM_LAYER, () -> GemstoneCuttingRingModel.createLayer(true));
         event.registerLayerDefinition(EjectabeaBraceletModel.WIDE_LAYER, () -> EjectabeaBraceletModel.createLayer(false));
         event.registerLayerDefinition(EjectabeaBraceletModel.SLIM_LAYER, () -> EjectabeaBraceletModel.createLayer(true));
         event.registerLayerDefinition(TitaniumSpiderWebModel.WIDE_LAYER, () -> TitaniumSpiderWebModel.createLayer(false));
@@ -154,6 +156,7 @@ public final class ModClientEvents {
             renderer.addLayer(new FlashlightRingRenderLayer(renderer));
             renderer.addLayer(new HologramMoodRingRenderLayer(renderer));
             renderer.addLayer(new AntiGravityPropulsionRingRenderLayer(renderer));
+            renderer.addLayer(new GemstoneCuttingRingRenderLayer(renderer));
             renderer.addLayer(new EjectabeaBraceletRenderLayer(renderer));
             renderer.addLayer(new TitaniumSpiderWebRenderLayer(renderer));
             renderer.addLayer(new GrapplingHookBeltRenderLayer(renderer));
