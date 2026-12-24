@@ -78,7 +78,7 @@ public final class WoohpElevatorClient {
             inputCooldownTicks--;
         }
 
-        // 1. Smoothly drive client position while riding inside the glass tube
+        // Move the player smoothly up/down while riding the glass tube
         if (riding) {
             if (!mc.level.dimension().equals(ModDimensions.WOOHP_LEVEL)) {
                 riding = false;
@@ -102,7 +102,7 @@ public final class WoohpElevatorClient {
             return;
         }
 
-        // 2. Detect standing inside the WOOHP glass elevator pad for intuitive Jump = Up / Sneak = Down
+        // Check if we're standing on an elevator pad (Jump = up, Sneak = down)
         if (mc.screen != null || !mc.level.dimension().equals(ModDimensions.WOOHP_LEVEL)) {
             wasOnPad = false;
             wasJumping = false;

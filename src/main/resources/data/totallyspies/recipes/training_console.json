@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PSP",
+    "PTP",
+    "PRP"
+  ],
+  "key": {
+    "P": {
+      "item": "totallyspies:woohp_panel"
+    },
+    "S": {
+      "item": "totallyspies:woohp_glass"
+    },
+    "T": {
+      "item": "minecraft:target"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "totallyspies:training_console",
+    "count": 1
+  }
+}

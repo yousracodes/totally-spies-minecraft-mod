@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "decorations",
+  "pattern": [
+    " G ",
+    "GCG",
+    " P "
+  ],
+  "key": {
+    "G": {
+      "item": "totallyspies:woohp_glass"
+    },
+    "C": {
+      "item": "minecraft:compass"
+    },
+    "P": {
+      "item": "totallyspies:woohp_panel"
+    }
+  },
+  "result": {
+    "item": "totallyspies:woohp_holo_globe",
+    "count": 1
+  }
+}

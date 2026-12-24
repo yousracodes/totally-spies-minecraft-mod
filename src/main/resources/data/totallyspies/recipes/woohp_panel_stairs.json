@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "P  ",
+    "PP ",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "totallyspies:woohp_panel"
+    }
+  },
+  "result": {
+    "item": "totallyspies:woohp_panel_stairs",
+    "count": 4
+  }
+}

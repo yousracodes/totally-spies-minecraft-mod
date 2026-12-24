@@ -9,8 +9,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public class WoohpWorldData extends SavedData {
@@ -20,6 +22,7 @@ public class WoohpWorldData extends SavedData {
     private int hqVersion;
     private BlockPos headquartersPos = BlockPos.ZERO;
     private final Map<UUID, ReturnPoint> playerReturnPoints = new HashMap<>();
+    private final Set<Long> playerPlacedBlocks = new HashSet<>();
 
     public record ReturnPoint(ResourceLocation dimension, double x, double y, double z, float yRot, float xRot) {
         public BlockPos blockPos() {
@@ -82,6 +85,11 @@ public class WoohpWorldData extends SavedData {
                 }
             }
         }
+        if (tag.contains("PlayerPlacedBlocks")) {
+            for (long packed : tag.getLongArray("PlayerPlacedBlocks")) {
+                data.playerPlacedBlocks.add(packed);
+            }
+        }
         return data;
     }
 
@@ -100,6 +108,14 @@ public class WoohpWorldData extends SavedData {
             }
         }
         tag.put("PlayerReturnPoints", pointsTag);
+        if (!playerPlacedBlocks.isEmpty()) {
+            long[] packed = new long[playerPlacedBlocks.size()];
+            int i = 0;
+            for (long pos : playerPlacedBlocks) {
+                packed[i++] = pos;
+            }
+            tag.putLongArray("PlayerPlacedBlocks", packed);
+        }
         return tag;
     }
 
@@ -151,5 +167,21 @@ public class WoohpWorldData extends SavedData {
         if (playerId != null && playerReturnPoints.remove(playerId) != null) {
             setDirty();
         }
+    }
+
+    public void markPlayerPlaced(BlockPos pos) {
+        if (pos != null && playerPlacedBlocks.add(pos.asLong())) {
+            setDirty();
+        }
+    }
+
+    public void clearPlayerPlaced(BlockPos pos) {
+        if (pos != null && playerPlacedBlocks.remove(pos.asLong())) {
+            setDirty();
+        }
+    }
+
+    public boolean isPlayerPlaced(BlockPos pos) {
+        return pos != null && playerPlacedBlocks.contains(pos.asLong());
     }
 }

@@ -3,8 +3,12 @@ package com.totallyspies.item;
 import com.totallyspies.client.AntigravityMotorcycleItemRenderer;
 import com.totallyspies.entity.AntigravityMotorcycleEntity;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.stats.Stats;
+import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -58,9 +62,50 @@ public class AntigravityMotorcycleItem extends Item {
     }
 
     @Override
+    public boolean canFitInsideContainerItems() {
+        return false;
+    }
+
+    @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.totallyspies.antigravity_motorcycle.place").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.totallyspies.antigravity_motorcycle.fuel").withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.translatable("tooltip.totallyspies.antigravity_motorcycle.fly").withStyle(ChatFormatting.LIGHT_PURPLE));
+        tooltip.add(Component.translatable("tooltip.totallyspies.antigravity_motorcycle.pickup").withStyle(ChatFormatting.AQUA));
+
+        if (stack.hasTag() && stack.getTag().contains("MotorcycleData")) {
+            CompoundTag data = stack.getTag().getCompound("MotorcycleData");
+            int burnTicks = data.getInt("BurnTicks");
+            ItemStack fuelStack = ItemStack.of(data.getCompound("Fuel"));
+            if (!fuelStack.isEmpty() || burnTicks > 0) {
+                int seconds = (burnTicks + 19) / 20;
+                tooltip.add(Component.translatable(
+                        "tooltip.totallyspies.antigravity_motorcycle.stored_fuel",
+                        fuelStack.getCount(),
+                        seconds
+                ).withStyle(ChatFormatting.YELLOW));
+            }
+            if (data.contains("Storage")) {
+                NonNullList<ItemStack> items = NonNullList.withSize(AntigravityMotorcycleEntity.STORAGE_SLOTS, ItemStack.EMPTY);
+                ContainerHelper.loadAllItems(data.getCompound("Storage"), items);
+                int shown = 0;
+                int totalNonEmpty = 0;
+                for (ItemStack stored : items) {
+                    if (!stored.isEmpty()) {
+                        totalNonEmpty++;
+                        if (shown < 5) {
+                            shown++;
+                            MutableComponent line = stored.getHoverName().copy();
+                            line.append(" x").append(String.valueOf(stored.getCount()));
+                            tooltip.add(line.withStyle(ChatFormatting.GRAY));
+                        }
+                    }
+                }
+                if (totalNonEmpty > shown) {
+                    tooltip.add(Component.translatable("container.shulkerBox.more", totalNonEmpty - shown)
+                            .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
+                }
+            }
+        }
     }
 }

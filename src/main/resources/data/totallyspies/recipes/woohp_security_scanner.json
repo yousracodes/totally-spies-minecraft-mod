@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "PSP",
+    "PYP",
+    "PRP"
+  ],
+  "key": {
+    "P": {
+      "item": "totallyspies:woohp_panel"
+    },
+    "S": {
+      "item": "totallyspies:woohp_glass"
+    },
+    "Y": {
+      "item": "minecraft:spider_eye"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "totallyspies:woohp_security_scanner",
+    "count": 1
+  }
+}

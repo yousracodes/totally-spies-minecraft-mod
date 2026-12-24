@@ -137,7 +137,7 @@ public final class DynamiteExplodingDiamondEarringEntity extends ThrowableItemPr
             serverLevel.sendParticles(DIAMOND_CYAN_DUST, center.x, center.y, center.z, 40, 1.5D, 1.5D, 1.5D, 0.14D);
             serverLevel.sendParticles(DIAMOND_WHITE_DUST, center.x, center.y, center.z, 22, 1.1D, 1.1D, 1.1D, 0.12D);
 
-            // Strictly no block destruction — deal high explosion damage & knockback to mobs only
+            // No block damage here, just blast nearby mobs
             damageMobsInRadius(serverLevel, center, directTarget);
         }
 

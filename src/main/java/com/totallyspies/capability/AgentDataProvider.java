@@ -8,11 +8,15 @@ import net.minecraftforge.common.util.LazyOptional;
 
 public class AgentDataProvider implements ICapabilitySerializable<CompoundTag> {
     private final AgentData agentData = new AgentData();
-    private final LazyOptional<AgentData> optional = LazyOptional.of(() -> agentData);
+    private LazyOptional<AgentData> optional = LazyOptional.of(() -> agentData);
 
     @Override
     public <T> LazyOptional<T> getCapability(Capability<T> capability, Direction side) {
         if (capability == ModCapabilities.AGENT_DATA) {
+            // Re-wrap if invalidated during cross-dimension teleport (ServerPlayer.teleportTo -> reviveCaps)
+            if (!optional.isPresent()) {
+                optional = LazyOptional.of(() -> agentData);
+            }
             return optional.cast();
         }
         return LazyOptional.empty();

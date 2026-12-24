@@ -45,15 +45,31 @@ public class SpySuitRenderLayer extends RenderLayer<AbstractClientPlayer, Player
         ClientSpySuitData.OutfitTransition transition = ClientSpySuitData.getActiveTransition(player.getUUID(), allowPreview);
         if (transition != null) {
             float progress = transition.progress();
-            SpyOutfit headOutfit = progress >= 0.22F ? transition.to() : transition.from();
-            SpyOutfit torsoOutfit = progress >= 0.56F ? transition.to() : transition.from();
-            SpyOutfit legsOutfit = progress >= 0.84F ? transition.to() : transition.from();
+            SpyOutfit headOutfit;
+            SpyOutfit torsoOutfit;
+            SpyOutfit legsOutfit;
+            if (allowPreview) {
+                // Quick top-down sweep inside GUI previews
+                headOutfit = progress >= 0.22F ? transition.to() : transition.from();
+                torsoOutfit = progress >= 0.56F ? transition.to() : transition.from();
+                legsOutfit = progress >= 0.84F ? transition.to() : transition.from();
+            } else {
+                // Full Dressing Pod style feet -> head -> feet sweep in world (no rotation)
+                legsOutfit = progress >= 0.16F ? transition.to() : transition.from();
+                torsoOutfit = progress >= 0.34F ? transition.to() : transition.from();
+                headOutfit = progress >= 0.48F ? transition.to() : transition.from();
+            }
 
             renderOutfitZones(parentModel, poseStack, buffer, packedLight, overlay, player.getUUID(), allowPreview, useSlim, headOutfit, true, false, false);
             renderOutfitZones(parentModel, poseStack, buffer, packedLight, overlay, player.getUUID(), allowPreview, useSlim, torsoOutfit, false, true, false);
             renderOutfitZones(parentModel, poseStack, buffer, packedLight, overlay, player.getUUID(), allowPreview, useSlim, legsOutfit, false, false, true);
 
-            renderHologramScanRing(poseStack, buffer, progress, transition.to().resolveHologramRgb());
+            int holoRgb = transition.to().hasAnyVisualLayer() ? transition.to().resolveHologramRgb() : 0xFF5FB8;
+            if (allowPreview) {
+                renderHologramScanRing(poseStack, buffer, progress, holoRgb);
+            } else {
+                renderWorldPodHologram(poseStack, buffer, progress, holoRgb);
+            }
             return;
         }
 
@@ -177,6 +193,80 @@ public class SpySuitRenderLayer extends RenderLayer<AbstractClientPlayer, Player
                             false
                     );
                 }
+            }
+        }
+    }
+
+    // Matches the Dressing Pod's sweeping holographic ring + aura cylinder around the player (no rotation).
+    private void renderWorldPodHologram(PoseStack poseStack, MultiBufferSource buffer, float progress, int rgb) {
+        // Player model space is Y-down: feet ~ +1.54F, top of head ~ -0.56F
+        float sweep = progress < 0.5F ? (progress * 2.0F) : ((1.0F - progress) * 2.0F);
+        float yCenter = Mth.lerp(sweep, 1.54F, -0.56F);
+
+        float envelope = Mth.sin(progress * Mth.PI);
+        float midFlash = Math.max(0.0F, 1.0F - Math.abs(progress - 0.5F) * 5.0F);
+        float coreAlpha = Mth.clamp(envelope * 0.90F + midFlash * 0.25F, 0.0F, 1.0F);
+        float trailAlpha = Mth.clamp(envelope * 0.42F, 0.0F, 0.55F);
+        float auraAlpha = Mth.clamp(envelope * 0.14F + midFlash * 0.18F, 0.0F, 0.35F);
+        if (coreAlpha <= 0.02F) {
+            return;
+        }
+
+        float r = ((rgb >> 16) & 0xFF) / 255.0F;
+        float g = ((rgb >> 8) & 0xFF) / 255.0F;
+        float b = (rgb & 0xFF) / 255.0F;
+        float pr = Mth.lerp(0.35F, r, 1.0F);
+        float pg = Mth.lerp(0.35F, g, 0.42F);
+        float pb = Mth.lerp(0.35F, b, 0.78F);
+
+        VertexConsumer consumer = buffer.getBuffer(RenderType.lightning());
+        Matrix4f matrix = poseStack.last().pose();
+
+        int segments = 24;
+        float radius = 0.66F + midFlash * 0.06F;
+        float coreHalfH = 0.055F;
+        float trailHeight = 0.32F;
+        boolean movingUp = progress < 0.5F; // up toward head = decreasing Y in model space
+
+        for (int i = 0; i < segments; i++) {
+            float a0 = (float) (Math.PI * 2.0D * i / segments);
+            float a1 = (float) (Math.PI * 2.0D * (i + 1) / segments);
+            float x0 = Mth.cos(a0) * radius;
+            float z0 = Mth.sin(a0) * radius;
+            float x1 = Mth.cos(a1) * radius;
+            float z1 = Mth.sin(a1) * radius;
+
+            // Bright white-tinted scanner band
+            addQuadDoubleSided(consumer, matrix,
+                    x0, yCenter - coreHalfH, z0,
+                    x1, yCenter - coreHalfH, z1,
+                    x1, yCenter + coreHalfH, z1,
+                    x0, yCenter + coreHalfH, z0,
+                    Math.min(1.0F, pr + 0.35F), Math.min(1.0F, pg + 0.35F), Math.min(1.0F, pb + 0.35F), coreAlpha);
+
+            // Soft trail behind the sweep direction
+            float tY0 = movingUp ? (yCenter + coreHalfH) : (yCenter - coreHalfH - trailHeight);
+            float tY1 = movingUp ? (yCenter + coreHalfH + trailHeight) : (yCenter - coreHalfH);
+            addQuadDoubleSided(consumer, matrix,
+                    x0, Math.max(-0.58F, tY0), z0,
+                    x1, Math.max(-0.58F, tY0), z1,
+                    x1, Math.min(1.56F, tY1), z1,
+                    x0, Math.min(1.56F, tY1), z0,
+                    pr, pg, pb, trailAlpha);
+
+            // Translucent holographic aura cylinder around the player
+            if (auraAlpha > 0.01F) {
+                float auraR = radius * 1.04F;
+                float ax0 = Mth.cos(a0) * auraR;
+                float az0 = Mth.sin(a0) * auraR;
+                float ax1 = Mth.cos(a1) * auraR;
+                float az1 = Mth.sin(a1) * auraR;
+                addQuadDoubleSided(consumer, matrix,
+                        ax0, -0.56F, az0,
+                        ax1, -0.56F, az1,
+                        ax1, 1.54F, az1,
+                        ax0, 1.54F, az0,
+                        pr, pg, pb, auraAlpha);
             }
         }
     }

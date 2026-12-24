@@ -1,6 +1,7 @@
 package com.totallyspies.gadget;
 
 import com.totallyspies.TotallySpies;
+import com.totallyspies.config.TotallySpiesConfig;
 import com.totallyspies.entity.GrapplingHookEntity;
 import com.totallyspies.item.AllWeatherUmbrellaItem;
 import com.totallyspies.network.ModNetworking;
@@ -135,35 +136,32 @@ public final class AllWeatherUmbrellaEvents {
                 center.x + BARRIER_RADIUS, center.y + BARRIER_RADIUS, center.z + BARRIER_RADIUS
         );
 
-        // 1. Keep holder & allies inside the dome dry, unfrozen, unburned, and able to breathe underwater
-        List<LivingEntity> insideLiving = level.getEntitiesOfClass(LivingEntity.class, domeBox);
-        for (LivingEntity living : insideLiving) {
-            if (!living.isAlive()) {
+        // Protect the holder first, then handle allies, hostiles, and projectiles in one sweep
+        protectAllyInsideDome(holder);
+
+        AABB searchBox = domeBox.inflate(0.65D);
+        boolean repelHostiles = TotallySpiesConfig.umbrellaRepelHostiles();
+        boolean deflectProjectiles = TotallySpiesConfig.umbrellaDeflectProjectiles();
+        List<Entity> nearby = level.getEntities(holder, searchBox);
+        for (Entity entity : nearby) {
+            if (!entity.isAlive()) {
                 continue;
             }
-            if (living.getBoundingBox().getCenter().distanceToSqr(center) > BARRIER_RADIUS_SQ) {
-                continue;
-            }
-            if (isProtectedAlly(holder, living)) {
-                if (living.isOnFire()) {
-                    living.clearFire();
+            if (entity instanceof LivingEntity living) {
+                if (living.getBoundingBox().getCenter().distanceToSqr(center) > BARRIER_RADIUS_SQ) {
+                    continue;
                 }
-                if (living.getTicksFrozen() > 0) {
-                    living.setTicksFrozen(0);
+                if (isProtectedAlly(holder, living)) {
+                    protectAllyInsideDome(living);
+                } else if (repelHostiles && living instanceof Enemy) {
+                    repelHostileMob(holder, stack, hand, center, living);
                 }
-                if (living.getAirSupply() < living.getMaxAirSupply()) {
-                    living.setAirSupply(living.getMaxAirSupply());
-                }
-                living.fallDistance = 0.0F;
-            } else if (living instanceof Enemy) {
-                repelHostileMob(holder, stack, hand, center, living);
+            } else if (deflectProjectiles && entity instanceof Projectile projectile) {
+                interceptProjectile(holder, stack, hand, center, projectile);
             }
         }
 
-        // 2. Intercept and deflect incoming projectiles at the spherical barrier perimeter
-        interceptProjectiles(holder, stack, hand, center, domeBox.inflate(0.65D));
-
-        // 3. Ambient weather/element feedback & slow durability drain when actively sheltering from elements
+        // Spawn dome sparkles and slowly chew durability in bad weather/hazards
         boolean harshElement = level.isRainingAt(BlockPos.containing(center.x, center.y + 1.5D, center.z))
                 || holder.isInWater()
                 || holder.isInLava()
@@ -226,56 +224,66 @@ public final class AllWeatherUmbrellaEvents {
         }
     }
 
-    private static void interceptProjectiles(LivingEntity holder, ItemStack stack, InteractionHand hand,
-                                             Vec3 center, AABB searchBox) {
-        List<Projectile> projectiles = holder.level().getEntitiesOfClass(Projectile.class, searchBox);
-        for (Projectile projectile : projectiles) {
-            if (!projectile.isAlive() || shouldIgnoreProjectile(projectile, holder)) {
-                continue;
-            }
-            Vec3 projPos = projectile.position();
-            Vec3 fromCenter = projPos.subtract(center);
-            double distSq = fromCenter.lengthSqr();
-            if (distSq > BARRIER_RADIUS_SQ) {
-                continue;
-            }
-
-            Vec3 velocity = projectile.getDeltaMovement();
-            Vec3 normal = distSq > 1.0E-4D
-                    ? fromCenter.normalize()
-                    : (velocity.lengthSqr() > 1.0E-4D ? velocity.normalize().scale(-1.0D) : new Vec3(0.0D, 1.0D, 0.0D));
-
-            // Only deflect projectiles moving inward (or stuck inside)
-            if (velocity.dot(normal) > 0.15D) {
-                continue;
-            }
-
-            double speed = Math.max(velocity.length(), MIN_DEFLECT_SPEED);
-            Vec3 reflected = velocity.lengthSqr() > 1.0E-4D
-                    ? velocity.subtract(normal.scale(2.0D * velocity.dot(normal))).normalize()
-                    : normal;
-            if (reflected.dot(normal) < 0.25D) {
-                reflected = normal;
-            }
-
-            Vec3 rimPos = center.add(normal.scale(BARRIER_RADIUS + 0.28D));
-            projectile.setPos(rimPos.x, rimPos.y, rimPos.z);
-            projectile.setDeltaMovement(reflected.scale(speed));
-            projectile.setOwner(holder);
-            projectile.hasImpulse = true;
-
-            if (projectile instanceof AbstractHurtingProjectile hurting) {
-                hurting.xPower = reflected.x * 0.1D;
-                hurting.yPower = reflected.y * 0.1D;
-                hurting.zPower = reflected.z * 0.1D;
-            }
-
-            sendImpactRipple(holder, normal, UmbrellaImpactPacket.KIND_PROJECTILE);
-            spawnImpactParticles(holder.level(), rimPos, UmbrellaImpactPacket.KIND_PROJECTILE);
-            holder.level().playSound(null, rimPos.x, rimPos.y, rimPos.z,
-                    SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 0.7F, 1.55F);
-            consumeDurability(holder, stack, hand, 1);
+    private static void protectAllyInsideDome(LivingEntity living) {
+        if (living.isOnFire()) {
+            living.clearFire();
         }
+        if (living.getTicksFrozen() > 0) {
+            living.setTicksFrozen(0);
+        }
+        if (living.getAirSupply() < living.getMaxAirSupply()) {
+            living.setAirSupply(living.getMaxAirSupply());
+        }
+        living.fallDistance = 0.0F;
+    }
+
+    private static void interceptProjectile(LivingEntity holder, ItemStack stack, InteractionHand hand,
+                                            Vec3 center, Projectile projectile) {
+        if (shouldIgnoreProjectile(projectile, holder)) {
+            return;
+        }
+        Vec3 projPos = projectile.position();
+        Vec3 fromCenter = projPos.subtract(center);
+        double distSq = fromCenter.lengthSqr();
+        if (distSq > BARRIER_RADIUS_SQ) {
+            return;
+        }
+
+        Vec3 velocity = projectile.getDeltaMovement();
+        Vec3 normal = distSq > 1.0E-4D
+                ? fromCenter.normalize()
+                : (velocity.lengthSqr() > 1.0E-4D ? velocity.normalize().scale(-1.0D) : new Vec3(0.0D, 1.0D, 0.0D));
+
+        // Only deflect projectiles moving inward (or stuck inside)
+        if (velocity.dot(normal) > 0.15D) {
+            return;
+        }
+
+        double speed = Math.max(velocity.length(), MIN_DEFLECT_SPEED);
+        Vec3 reflected = velocity.lengthSqr() > 1.0E-4D
+                ? velocity.subtract(normal.scale(2.0D * velocity.dot(normal))).normalize()
+                : normal;
+        if (reflected.dot(normal) < 0.25D) {
+            reflected = normal;
+        }
+
+        Vec3 rimPos = center.add(normal.scale(BARRIER_RADIUS + 0.28D));
+        projectile.setPos(rimPos.x, rimPos.y, rimPos.z);
+        projectile.setDeltaMovement(reflected.scale(speed));
+        projectile.setOwner(holder);
+        projectile.hasImpulse = true;
+
+        if (projectile instanceof AbstractHurtingProjectile hurting) {
+            hurting.xPower = reflected.x * 0.1D;
+            hurting.yPower = reflected.y * 0.1D;
+            hurting.zPower = reflected.z * 0.1D;
+        }
+
+        sendImpactRipple(holder, normal, UmbrellaImpactPacket.KIND_PROJECTILE);
+        spawnImpactParticles(holder.level(), rimPos, UmbrellaImpactPacket.KIND_PROJECTILE);
+        holder.level().playSound(null, rimPos.x, rimPos.y, rimPos.z,
+                SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 0.7F, 1.55F);
+        consumeDurability(holder, stack, hand, 1);
     }
 
     private static boolean shouldIgnoreProjectile(Projectile projectile, LivingEntity holder) {

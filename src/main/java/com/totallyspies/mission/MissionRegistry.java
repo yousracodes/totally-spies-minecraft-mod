@@ -239,7 +239,14 @@ public final class MissionRegistry {
     }
 
     public static Optional<Mission> get(String id) {
-        return Optional.ofNullable(MISSIONS.get(id));
+        if (id == null || id.isBlank()) {
+            return Optional.empty();
+        }
+        Mission staticMission = MISSIONS.get(id);
+        if (staticMission != null) {
+            return Optional.of(staticMission);
+        }
+        return DynamicMissionGenerator.parse(id);
     }
 
     public static Collection<Mission> all() {

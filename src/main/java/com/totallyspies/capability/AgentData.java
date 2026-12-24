@@ -36,8 +36,8 @@ public class AgentData {
     }
     private AgentRank rank = AgentRank.RECRUIT;
     private final MissionState missionState = new MissionState();
-    public static final int MAX_RECENT_MISSIONS = 5;
-    public static final int BOARD_MISSION_SLOTS = 4;
+    public static final int MAX_RECENT_MISSIONS = 6;
+    public static final int BOARD_MISSION_SLOTS = 6;
 
     private final Set<String> unlockedGadgets = new LinkedHashSet<>();
     private final Set<String> completedMissionIds = new LinkedHashSet<>();

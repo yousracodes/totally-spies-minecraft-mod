@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "decorations",
+  "pattern": [
+    "PDP",
+    "PLP"
+  ],
+  "key": {
+    "P": {
+      "item": "totallyspies:woohp_panel"
+    },
+    "D": {
+      "item": "minecraft:pink_dye"
+    },
+    "L": {
+      "item": "minecraft:glowstone_dust"
+    }
+  },
+  "result": {
+    "item": "totallyspies:woohp_wall_sign",
+    "count": 2
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "G",
+    "G",
+    "H"
+  ],
+  "key": {
+    "G": {
+      "item": "totallyspies:woohp_glass"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    }
+  },
+  "result": {
+    "item": "totallyspies:woohp_message_chute",
+    "count": 1
+  }
+}

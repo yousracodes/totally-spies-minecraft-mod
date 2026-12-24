@@ -2,6 +2,7 @@ package com.totallyspies.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.totallyspies.TotallySpies;
+import com.totallyspies.config.TotallySpiesConfig;
 import com.totallyspies.gui.CompowderScreen;
 import com.totallyspies.item.CompowderItem;
 import com.totallyspies.mission.Mission;
@@ -177,7 +178,7 @@ public final class CompowderClientEvents {
 
     @SubscribeEvent
     public static void onRenderHud(RenderGuiOverlayEvent.Post event) {
-        if (event.getOverlay() != VanillaGuiOverlay.HOTBAR.type()) {
+        if (event.getOverlay() != VanillaGuiOverlay.HOTBAR.type() || !TotallySpiesConfig.renderCompowderHud()) {
             return;
         }
         boolean showJerryCall = ClientAgentData.isSpyAgentEnabled() && ClientAgentData.hasPendingJerryCall();
@@ -199,7 +200,7 @@ public final class CompowderClientEvents {
         int screenWidth = mc.getWindow().getGuiScaledWidth();
         int topY = 10;
 
-        // 1. Incoming Jerry Call badge
+        // Incoming Jerry call badge
         if (showJerryCall) {
             float timeSec = (mc.level.getGameTime() + event.getPartialTick()) / 20.0F;
             float pulse = 0.5F + 0.5F * Mth.sin(timeSec * 7.0F);
@@ -234,7 +235,7 @@ public final class CompowderClientEvents {
             topY += boxH + 6;
         }
 
-        // 2. Pinned Mission Tracker pill
+        // Pinned mission tracker pill
         if (showMissionTracker) {
             Mission mission = MissionRegistry.get(ClientAgentData.getActiveMissionId()).orElse(null);
             if (mission != null) {

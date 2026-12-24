@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PGP"
+  ],
+  "key": {
+    "P": {
+      "item": "totallyspies:woohp_panel"
+    },
+    "G": {
+      "item": "minecraft:glowstone_dust"
+    }
+  },
+  "result": {
+    "item": "totallyspies:woohp_light_strip",
+    "count": 2
+  }
+}

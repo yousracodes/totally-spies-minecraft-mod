@@ -26,7 +26,7 @@ import java.util.List;
  */
 public class JerryBriefingScreen extends Screen {
     private static final int PANEL_W = 340;
-    private static final int PANEL_H = 228;
+    private static final int PANEL_H = 244;
 
     private static final int COL_BG = 0xEE131B2E;
     private static final int COL_CARD = 0xCC1E2A45;
@@ -60,6 +60,7 @@ public class JerryBriefingScreen extends Screen {
     private int missionPage;
     private int shopPage;
     private int tipIndex;
+    private long rerollFeedbackUntilMs;
 
     private int panelLeft;
     private int panelTop;
@@ -180,8 +181,13 @@ public class JerryBriefingScreen extends Screen {
             boolean isCurrent = m.id().equals(ClientAgentData.getActiveMissionId());
             boolean doneBefore = ClientAgentData.getCompletedMissions().contains(m.id());
 
-            drawBox(g, x, ry, w, rowH, isCurrent ? COL_CARD_ACTIVE : COL_CARD, isCurrent ? COL_PINK : 0xFF33476B);
-            g.drawString(font, m.title() + (doneBefore ? " [★]" : ""), x + 8, ry + 5, COL_TEXT, false);
+            boolean isPriority = m.title().startsWith("[PRIORITY]");
+            boolean isHighRisk = m.title().startsWith("[HIGH-RISK]");
+            int cardBorder = isCurrent ? COL_PINK : (isPriority ? COL_PINK : (isHighRisk ? COL_GOLD : 0xFF33476B));
+            int titleColor = isPriority ? COL_PINK : (isHighRisk ? COL_GOLD : COL_TEXT);
+
+            drawBox(g, x, ry, w, rowH, isCurrent ? COL_CARD_ACTIVE : COL_CARD, cardBorder);
+            g.drawString(font, m.title() + (doneBefore ? " [★]" : ""), x + 8, ry + 5, titleColor, false);
             g.drawString(font, m.objective().description(), x + 8, ry + 16, COL_MUTED, false);
             String rewardStr = "+" + m.reward().xp() + " XP  +" + m.reward().spyCredits() + " Credits";
             g.drawString(font, rewardStr, x + 8, ry + 26, COL_GOLD, false);
@@ -203,9 +209,14 @@ public class JerryBriefingScreen extends Screen {
             missionPage = (missionPage - 1 + totalPages) % totalPages;
             playClick();
         });
-        drawButton(g, mouseX, mouseY, x + (w - 86) / 2, footY, 86, 16, "REROLL OPS", 0xFF42275A, COL_PINK, () -> {
+        boolean recentlyRerolled = System.currentTimeMillis() < rerollFeedbackUntilMs;
+        String rerollLabel = recentlyRerolled ? "REROLLED!" : "REROLL OPS";
+        int rerollBg = recentlyRerolled ? 0xFF1F6E43 : 0xFF42275A;
+        int rerollBorder = recentlyRerolled ? COL_GREEN : COL_PINK;
+        drawButton(g, mouseX, mouseY, x + (w - 86) / 2, footY, 86, 16, rerollLabel, rerollBg, rerollBorder, () -> {
             ModNetworking.CHANNEL.sendToServer(new JerryActionPacket(JerryActionPacket.Action.REROLL_CONTRACTS));
             missionPage = 0;
+            rerollFeedbackUntilMs = System.currentTimeMillis() + 1200L;
             playClick();
         });
         String pageStr = (missionPage + 1) + "/" + totalPages;
@@ -368,7 +379,8 @@ public class JerryBriefingScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
-            for (ClickZone zone : clickZones) {
+            for (int i = clickZones.size() - 1; i >= 0; i--) {
+                ClickZone zone = clickZones.get(i);
                 if (isInside(mouseX, mouseY, zone.x, zone.y, zone.w, zone.h)) {
                     zone.onClick.run();
                     return true;

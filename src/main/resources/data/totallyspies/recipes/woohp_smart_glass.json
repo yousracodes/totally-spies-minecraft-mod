@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "GRG"
+  ],
+  "key": {
+    "G": {
+      "item": "totallyspies:woohp_glass"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "totallyspies:woohp_smart_glass",
+    "count": 2
+  }
+}

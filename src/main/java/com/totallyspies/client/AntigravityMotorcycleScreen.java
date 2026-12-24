@@ -20,15 +20,16 @@ public final class AntigravityMotorcycleScreen extends AbstractContainerScreen<A
     private static final int SLOT_BG = 0xFFE58BBE;
     private static final int TEXT = 0x6A0B40;
     private static final int BAR_X = 44;
-    private static final int BAR_Y = 52;
+    private static final int BAR_Y = 43;
     private static final int BAR_W = 88;
     private static final int BAR_H = 6;
 
     public AntigravityMotorcycleScreen(AntigravityMotorcycleMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = 176;
-        imageHeight = 166;
+        imageHeight = 204;
         titleLabelY = 6;
+        inventoryLabelY = AntigravityMotorcycleMenu.PLAYER_INV_Y - 11;
     }
 
     @Override
@@ -57,10 +58,10 @@ public final class AntigravityMotorcycleScreen extends AbstractContainerScreen<A
 
         // Flame that empties as the current piece of coal burns.
         int burn = menu.getBurnTicks();
-        graphics.blit(FURNACE_TEXTURE, x + 102, y + 32, 56, 36, 14, 14);
+        graphics.blit(FURNACE_TEXTURE, x + 102, y + 24, 56, 36, 14, 14);
         if (burn > 0) {
             int flame = Math.min(13, Math.max(1, burn * 13 / AntigravityMotorcycleEntity.COAL_BURN_TICKS));
-            graphics.blit(FURNACE_TEXTURE, x + 102, y + 45 - flame, 176, 12 - flame, 14, flame + 1);
+            graphics.blit(FURNACE_TEXTURE, x + 102, y + 37 - flame, 176, 12 - flame, 14, flame + 1);
         }
 
         // Fuel bar.
@@ -72,14 +73,23 @@ public final class AntigravityMotorcycleScreen extends AbstractContainerScreen<A
             graphics.fill(x + BAR_X + 1, y + BAR_Y + 1, x + BAR_X + 1 + width, y + BAR_Y + BAR_H - 1, color);
         }
 
+        // Trunk storage slots (2x9).
+        for (int row = 0; row < AntigravityMotorcycleEntity.STORAGE_ROWS; row++) {
+            for (int column = 0; column < AntigravityMotorcycleEntity.STORAGE_COLS; column++) {
+                drawSlot(graphics,
+                        x + AntigravityMotorcycleMenu.STORAGE_X - 1 + column * 18,
+                        y + AntigravityMotorcycleMenu.STORAGE_Y - 1 + row * 18);
+            }
+        }
+
         // Player inventory.
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
-                drawSlot(graphics, x + 7 + column * 18, y + 83 + row * 18);
+                drawSlot(graphics, x + 7 + column * 18, y + AntigravityMotorcycleMenu.PLAYER_INV_Y - 1 + row * 18);
             }
         }
         for (int column = 0; column < 9; column++) {
-            drawSlot(graphics, x + 7 + column * 18, y + 141);
+            drawSlot(graphics, x + 7 + column * 18, y + AntigravityMotorcycleMenu.PLAYER_HOTBAR_Y - 1);
         }
     }
 
@@ -88,10 +98,12 @@ public final class AntigravityMotorcycleScreen extends AbstractContainerScreen<A
         graphics.drawString(font, title, titleLabelX, titleLabelY, 0xFFFFFF, true);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXT, false);
         Component coal = Component.translatable("container.totallyspies.antigravity_motorcycle.coal");
-        graphics.drawString(font, coal, (imageWidth - font.width(coal)) / 2, 20, TEXT, false);
+        graphics.drawString(font, coal, 8, 27, TEXT, false);
         Component remaining = Component.translatable("container.totallyspies.antigravity_motorcycle.remaining",
                 (menu.getBurnTicks() + 19) / 20);
-        graphics.drawString(font, remaining, (imageWidth - font.width(remaining)) / 2, 61, TEXT, false);
+        graphics.drawString(font, remaining, 120, 27, TEXT, false);
+        Component storage = Component.translatable("container.totallyspies.antigravity_motorcycle.storage");
+        graphics.drawString(font, storage, 8, AntigravityMotorcycleMenu.STORAGE_Y - 11, TEXT, false);
     }
 
     private static void drawSlot(GuiGraphics graphics, int x, int y) {

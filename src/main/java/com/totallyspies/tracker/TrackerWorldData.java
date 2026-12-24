@@ -300,7 +300,7 @@ public class TrackerWorldData extends SavedData {
         boolean dirty = false;
         boolean hasFreq = CompowderItem.isValidFrequency(frequency);
 
-        // 1. Scan all online players' inventories for linked tracking chips matching this frequency
+        // Scan online players' inventories for linked tracking chips on this frequency
         Set<UUID> livePlayerChipIds = new HashSet<>();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             List<ItemStack> stacks = collectPlayerStacks(player);
@@ -364,7 +364,7 @@ public class TrackerWorldData extends SavedData {
             }
         }
 
-        // 2. Build resolved entries for all trackers on this frequency
+        // Build resolved entries for trackers on this frequency
         List<StoredTracker> owned = new ArrayList<>();
         for (StoredTracker stored : trackers.values()) {
             if (matchesChannel(stored, frequency, ownerId)) {

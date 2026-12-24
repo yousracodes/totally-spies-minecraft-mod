@@ -237,6 +237,58 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
         }
     }
 
+    /** Groups skipped by the item icon: nothing of them is visible (or meaningful) from outside a closed hull. */
+    private static final Set<String> ICON_SKIP_GROUPS = Set.of("interior", "lights", "door_inner", "airlock_water", "engine_fire");
+
+    /**
+     * Static exterior-only draw for the item icon, in model pixels (caller scales). No animation, water mask,
+     * beams or per-entity lookups, and the cabin is skipped, so it costs roughly the hull's quads and nothing else.
+     */
+    static boolean renderExterior(PoseStack ps, MultiBufferSource buffers, int light, int overlay) {
+        if (model == null) return false;
+        renderStaticGroup(model.root, ps, buffers, light, overlay);
+        return true;
+    }
+
+    private static void renderStaticGroup(BBModel.Group g, PoseStack ps, MultiBufferSource buffers, int light, int overlay) {
+        if (g.interior || ICON_SKIP_GROUPS.contains(g.name)) return;
+        if (g.hasRotation) {
+            ps.pushPose();
+            ps.translate(g.ox, g.oy, g.oz);
+            ps.mulPose(Axis.ZP.rotationDegrees(g.rz));
+            ps.mulPose(Axis.YP.rotationDegrees(g.ry));
+            ps.mulPose(Axis.XP.rotationDegrees(g.rx));
+            ps.translate(-g.ox, -g.oy, -g.oz);
+        }
+        BBModel.Quad[] quads = g.quadArray;
+        if (quads.length > 0) {
+            Matrix4f pose = ps.last().pose();
+            Matrix3f normal = ps.last().normal();
+            int lastTex = -1;
+            VertexConsumer vc = null;
+            for (BBModel.Quad q : quads) {
+                int t = q.texture;
+                if (interiorTex[t]) continue;
+                if (t != lastTex) {
+                    vc = buffers.getBuffer(types[t]);
+                    lastTex = t;
+                }
+                int l = emissive[t] ? LightTexture.FULL_BRIGHT : light;
+                float[] pos = q.pos;
+                float[] uv = q.uv;
+                for (int v = 0; v < 4; v++) {
+                    vc.vertex(pose, pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]).color(1F, 1F, 1F, 1F)
+                            .uv(uv[v * 2], uv[v * 2 + 1]).overlayCoords(overlay).uv2(l)
+                            .normal(normal, q.nx, q.ny, q.nz).endVertex();
+                }
+            }
+        }
+        for (BBModel.Group child : g.childArray) {
+            renderStaticGroup(child, ps, buffers, light, overlay);
+        }
+        if (g.hasRotation) ps.popPose();
+    }
+
     /** Animated groups, by baked animType. Returns false to skip drawing the group. */
     private static boolean animate(BBModel.Group g, SubmarineEntity sub, float pt, PoseStack ps) {
         AirlockController a = sub.airlock;

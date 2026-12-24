@@ -2,6 +2,7 @@ package com.totallyspies.submarine;
 
 import com.totallyspies.submarine.SubmarineGeometry.Part;
 import com.totallyspies.submarine.SubmarineGeometry.Seat;
+import com.totallyspies.config.TotallySpiesConfig;
 import com.totallyspies.submarine.math.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -277,14 +278,30 @@ public class SubmarineEntity extends Entity {
             }
         }
 
-        sampleEnvironment();
-        physics.step(moveInput, env, SubmarineConfig.tuning());
-        moveWithTerrainCollision(prev);
-        SubFrame next = frame();
-        deltaYaw = next.yaw - prev.yaw;
-        carryOccupants(prev, next);
-        interceptProjectiles(next);
-        sweepPlants(next);
+        boolean isIdleParked = TotallySpiesConfig.idleSubmarineOptimization()
+                && pilot == null
+                && moveInput == 0
+                && Math.abs(physics.forward) < 1.0E-4
+                && Math.abs(physics.vertical) < 1.0E-4
+                && Math.abs(physics.yawRate) < 1.0E-4;
+
+        if (!isIdleParked) {
+            sampleEnvironment();
+            physics.step(moveInput, env, SubmarineConfig.tuning());
+            moveWithTerrainCollision(prev);
+            SubFrame next = frame();
+            deltaYaw = next.yaw - prev.yaw;
+            carryOccupants(prev, next);
+            interceptProjectiles(next);
+            sweepPlants(next);
+        } else {
+            deltaYaw = 0F;
+            if ((tickCount & 3) == 0) {
+                sampleEnvironment();
+                carryOccupants(prev, prev);
+                interceptProjectiles(prev);
+            }
+        }
 
         airlock.tick(hatchSubmerged());
         entityData.set(DATA_DOORS, (byte) ((airlock.outerTarget ? 1 : 0) | (airlock.innerTarget ? 2 : 0)));
@@ -446,14 +463,16 @@ public class SubmarineEntity extends Entity {
                 && Math.abs(Mth.wrapDegrees(f.yaw - lastSweepYaw)) < 3) return;
         lastSweepX = f.x; lastSweepY = f.y; lastSweepZ = f.z; lastSweepYaw = f.yaw;
         Box enc = f.enclosingWorldBox(HULL_EXTENT);
+        List<Box> singleCell = new ArrayList<>(1);
+        singleCell.add(null);
         for (BlockPos p : BlockPos.betweenClosed(Mth.floor(enc.minX), Mth.floor(enc.minY), Mth.floor(enc.minZ),
                 Mth.floor(enc.maxX), Mth.floor(enc.maxY), Mth.floor(enc.maxZ))) {
             BlockState s = level().getBlockState(p);
             if (s.isAir() || s.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) continue;
             if (!s.getCollisionShape(level(), p).isEmpty()) continue;
             if (!(s.canBeReplaced() || s.getPistonPushReaction() == PushReaction.DESTROY)) continue;
-            Box cell = new Box(p.getX() + 0.25, p.getY() + 0.25, p.getZ() + 0.25, p.getX() + 0.75, p.getY() + 0.75, p.getZ() + 0.75);
-            if (ObbTerrain.anyHit(TERRAIN, f, List.of(cell), 0)) level().destroyBlock(p.immutable(), false);
+            singleCell.set(0, new Box(p.getX() + 0.25, p.getY() + 0.25, p.getZ() + 0.25, p.getX() + 0.75, p.getY() + 0.75, p.getZ() + 0.75));
+            if (ObbTerrain.anyHit(TERRAIN, f, singleCell, 0)) level().destroyBlock(p.immutable(), false);
         }
     }
 

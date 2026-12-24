@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "totallyspies:woohp_panel"
+  },
+  "result": "totallyspies:woohp_panel_stairs",
+  "count": 1
+}

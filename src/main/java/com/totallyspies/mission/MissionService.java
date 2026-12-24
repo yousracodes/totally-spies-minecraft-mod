@@ -92,42 +92,16 @@ public final class MissionService {
         if (agentData == null) {
             return Collections.emptyList();
         }
-        List<Mission> all = MissionRegistry.allList();
-        if (all.isEmpty()) {
-            return Collections.emptyList();
+        Set<String> avoidTargets = new HashSet<>();
+        for (String prevId : agentData.getBoardMissionIds()) {
+            MissionRegistry.get(prevId).ifPresent(m -> avoidTargets.add(m.objective().targetId()));
+        }
+        if (agentData.hasActiveMission()) {
+            MissionRegistry.get(agentData.getActiveMissionId())
+                    .ifPresent(m -> avoidTargets.add(m.objective().targetId()));
         }
 
-        int targetCount = Math.min(AgentData.BOARD_MISSION_SLOTS, all.size());
-        Set<String> previousBoard = new HashSet<>(agentData.getBoardMissionIds());
-        Set<String> recent = new HashSet<>(agentData.getRecentMissionIds());
-        String activeId = agentData.getActiveMissionId();
-
-        List<Mission> freshPool = new ArrayList<>();
-        List<Mission> fallbackPool = new ArrayList<>();
-        for (Mission mission : all) {
-            if (mission.id().equals(activeId)) {
-                continue;
-            }
-            if (!previousBoard.contains(mission.id()) && !recent.contains(mission.id())) {
-                freshPool.add(mission);
-            } else {
-                fallbackPool.add(mission);
-            }
-        }
-
-        Random random = ThreadLocalRandom.current();
-        Collections.shuffle(freshPool, random);
-        Collections.shuffle(fallbackPool, random);
-
-        // Prefer variety of objective types across the 4 rotating board slots
-        List<Mission> picked = new ArrayList<>();
-        Set<ObjectiveType> usedTypes = new HashSet<>();
-
-        pickWithTypeVariety(freshPool, picked, usedTypes, targetCount);
-        pickRemaining(freshPool, picked, targetCount);
-        pickWithTypeVariety(fallbackPool, picked, usedTypes, targetCount);
-        pickRemaining(fallbackPool, picked, targetCount);
-
+        List<Mission> picked = DynamicMissionGenerator.rollBoard(agentData, AgentData.BOARD_MISSION_SLOTS, avoidTargets);
         List<String> ids = new ArrayList<>(picked.size());
         for (Mission mission : picked) {
             ids.add(mission.id());
@@ -159,6 +133,15 @@ public final class MissionService {
     }
 
     private static Optional<Mission> rollRandomMission(AgentData agentData, String excludeId) {
+        if (ThreadLocalRandom.current().nextInt(100) < 75) {
+            Set<String> avoid = new HashSet<>();
+            MissionRegistry.get(excludeId).ifPresent(m -> avoid.add(m.objective().targetId()));
+            if (agentData.hasActiveMission()) {
+                MissionRegistry.get(agentData.getActiveMissionId()).ifPresent(m -> avoid.add(m.objective().targetId()));
+            }
+            return Optional.of(DynamicMissionGenerator.rollSingle(agentData, avoid));
+        }
+
         List<Mission> all = MissionRegistry.allList();
         if (all.isEmpty()) {
             return Optional.empty();

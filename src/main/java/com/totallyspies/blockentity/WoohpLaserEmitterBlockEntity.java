@@ -18,10 +18,7 @@ import net.minecraft.world.phys.AABB;
 
 import java.util.List;
 
-/**
- * Lightweight Security Laser Emitter BlockEntity.
- * Throttled to check every 4 ticks and early-outs immediately if no player is within 10 blocks.
- */
+// Laser emitter BE - only checks every 4 ticks and skips if nobody's nearby.
 public class WoohpLaserEmitterBlockEntity extends BlockEntity {
     public static final int MAX_BEAM_LENGTH = 8;
     private int cooldownTicks = 0;
@@ -38,11 +35,11 @@ public class WoohpLaserEmitterBlockEntity extends BlockEntity {
             be.cooldownTicks--;
             return;
         }
-        // Staggered 4-tick throttle across emitters so CPU cost stays near zero
+        // Stagger checks across emitters so they don't all fire on the same tick
         if (((level.getGameTime() + pos.asLong()) & 3L) != 0L) {
             return;
         }
-        // Fast O(1) early-out when no players are nearby
+        // Bail early if no players are in range
         if (!level.hasNearbyAlivePlayer(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, MAX_BEAM_LENGTH + 2.0D)) {
             return;
         }

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "decorations",
+  "pattern": [
+    "DGD",
+    "TTT"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:pink_dye"
+    },
+    "G": {
+      "item": "minecraft:glowstone_dust"
+    },
+    "T": {
+      "item": "totallyspies:woohp_trim"
+    }
+  },
+  "result": {
+    "item": "totallyspies:woohp_neon_trim",
+    "count": 6
+  }
+}

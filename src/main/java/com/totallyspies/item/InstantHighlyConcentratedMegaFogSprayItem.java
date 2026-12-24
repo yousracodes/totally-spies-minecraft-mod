@@ -5,6 +5,7 @@ import com.totallyspies.effect.ModEffects;
 import com.totallyspies.entity.MegaFogCloudEntity;
 import com.totallyspies.gadget.MegaFogSprayEvents;
 import com.totallyspies.registry.ModBlocks;
+import com.totallyspies.world.WoohpProtectionEvents;
 import com.totallyspies.registry.ModParticles;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -125,6 +126,7 @@ public final class InstantHighlyConcentratedMegaFogSprayItem extends Item {
 
         if (!level.isClientSide) {
             level.setBlock(placePos, state, Block.UPDATE_ALL);
+            WoohpProtectionEvents.markPlayerPlaced(level, placePos);
             level.playSound(null, placePos, SoundEvents.METAL_PLACE, SoundSource.BLOCKS, 0.6F, 1.4F);
             if (!player.getAbilities().instabuild) {
                 context.getItemInHand().shrink(1);

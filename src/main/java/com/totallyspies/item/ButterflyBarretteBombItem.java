@@ -3,6 +3,7 @@ package com.totallyspies.item;
 import com.totallyspies.blockentity.ButterflyBarretteBombBlockEntity;
 import com.totallyspies.compat.CuriosIntegration;
 import com.totallyspies.registry.ModBlocks;
+import com.totallyspies.world.WoohpProtectionEvents;
 import com.totallyspies.registry.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -118,6 +119,7 @@ public class ButterflyBarretteBombItem extends Item implements Equipable {
             if (!serverLevel.setBlock(placePos, state, 3)) {
                 return InteractionResult.FAIL;
             }
+            WoohpProtectionEvents.markPlayerPlaced(serverLevel, placePos);
             if (serverLevel.getBlockEntity(placePos) instanceof ButterflyBarretteBombBlockEntity be) {
                 be.setOwner(player.getUUID());
                 be.setFuseTicks(ButterflyBarretteBombBlockEntity.DEFAULT_FUSE_TICKS);

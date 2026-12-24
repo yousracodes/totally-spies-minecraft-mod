@@ -2,6 +2,7 @@ package com.totallyspies.item.lasergadget;
 
 import com.totallyspies.block.LaserLipstickBlock;
 import com.totallyspies.registry.ModBlocks;
+import com.totallyspies.world.WoohpProtectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -74,6 +75,7 @@ public class LaserLipstickItem extends Item implements LaserGadget {
 
         if (!level.isClientSide) {
             level.setBlock(placePos, state, Block.UPDATE_ALL);
+            WoohpProtectionEvents.markPlayerPlaced(level, placePos);
             level.playSound(null, placePos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.6F, 1.3F);
             if (!player.getAbilities().instabuild) {
                 context.getItemInHand().shrink(1);

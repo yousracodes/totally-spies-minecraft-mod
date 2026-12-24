@@ -36,6 +36,13 @@ public final class SpySuitEvents {
     }
 
     @SubscribeEvent
+    public static void playerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            syncPlayer(player);
+        }
+    }
+
+    @SubscribeEvent
     public static void playerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             ServerCustomOutfitStore.clear(player.getUUID());

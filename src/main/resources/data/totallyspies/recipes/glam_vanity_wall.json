@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "decorations",
+  "pattern": [
+    "GDG",
+    "GLG",
+    "PPP"
+  ],
+  "key": {
+    "G": {
+      "item": "totallyspies:woohp_glass"
+    },
+    "D": {
+      "item": "minecraft:pink_dye"
+    },
+    "L": {
+      "item": "minecraft:glowstone"
+    },
+    "P": {
+      "item": "totallyspies:woohp_panel"
+    }
+  },
+  "result": {
+    "item": "totallyspies:glam_vanity_wall",
+    "count": 1
+  }
+}

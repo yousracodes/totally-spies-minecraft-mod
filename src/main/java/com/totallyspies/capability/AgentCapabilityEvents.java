@@ -1,13 +1,16 @@
 package com.totallyspies.capability;
 
 import com.totallyspies.TotallySpies;
+import com.totallyspies.config.TotallySpiesConfig;
 import com.totallyspies.mission.MissionService;
 import com.totallyspies.network.AgentDataSync;
+import com.totallyspies.spy.SpyOutfit;
 import com.totallyspies.world.WoohpWorldData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameRules;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -33,7 +36,15 @@ public final class AgentCapabilityEvents {
     public static void clonePlayer(PlayerEvent.Clone event) {
         event.getOriginal().reviveCaps();
         event.getOriginal().getCapability(ModCapabilities.AGENT_DATA).ifPresent(oldData ->
-                event.getEntity().getCapability(ModCapabilities.AGENT_DATA).ifPresent(newData -> newData.copyFrom(oldData))
+                event.getEntity().getCapability(ModCapabilities.AGENT_DATA).ifPresent(newData -> {
+                    newData.copyFrom(oldData);
+                    if (event.isWasDeath()) {
+                        boolean keepInv = event.getEntity().level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY);
+                        if (!keepInv && !TotallySpiesConfig.keepOutfitOnDeath()) {
+                            newData.setActiveOutfit(SpyOutfit.EMPTY);
+                        }
+                    }
+                })
         );
         event.getOriginal().invalidateCaps();
     }

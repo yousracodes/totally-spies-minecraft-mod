@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "decorations",
+  "pattern": [
+    "GGG",
+    "G G",
+    "PPP"
+  ],
+  "key": {
+    "G": {
+      "item": "totallyspies:woohp_glass"
+    },
+    "P": {
+      "item": "totallyspies:woohp_panel"
+    }
+  },
+  "result": {
+    "item": "totallyspies:woohp_display_case",
+    "count": 1
+  }
+}

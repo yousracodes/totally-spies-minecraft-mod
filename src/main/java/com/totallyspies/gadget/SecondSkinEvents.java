@@ -1,6 +1,7 @@
 package com.totallyspies.gadget;
 
 import com.totallyspies.TotallySpies;
+import com.totallyspies.config.TotallySpiesConfig;
 import com.totallyspies.item.SecondSkinItem;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.resources.ResourceKey;
@@ -25,7 +26,9 @@ import org.joml.Vector3f;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Grants wearers of the Second Skin immunity to poison effects and acid/corrosive hazards.
@@ -34,6 +37,7 @@ import java.util.Optional;
 public final class SecondSkinEvents {
     private static final DustParticleOptions PINK_SHIELD_PARTICLE =
             new DustParticleOptions(new Vector3f(1.0F, 0.72F, 0.86F), 0.75F);
+    private static final Map<MobEffect, Boolean> POISON_OR_ACID_CACHE = new ConcurrentHashMap<>();
 
     private SecondSkinEvents() {
     }
@@ -53,7 +57,14 @@ public final class SecondSkinEvents {
     @SubscribeEvent
     public static void onLivingTick(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();
-        if (entity.level().isClientSide || !SecondSkinItem.isWearing(entity)) {
+        if (entity.level().isClientSide) {
+            return;
+        }
+        int interval = TotallySpiesConfig.secondSkinTickInterval();
+        if (interval > 1 && (entity.tickCount % interval) != 0) {
+            return;
+        }
+        if (entity.getActiveEffects().isEmpty() || !SecondSkinItem.isWearing(entity)) {
             return;
         }
 
@@ -104,8 +115,10 @@ public final class SecondSkinEvents {
         if (effect == MobEffects.POISON) {
             return true;
         }
-        ResourceLocation key = ForgeRegistries.MOB_EFFECTS.getKey(effect);
-        return key != null && matchesPoisonOrAcidKeyword(key.getPath());
+        return POISON_OR_ACID_CACHE.computeIfAbsent(effect, e -> {
+            ResourceLocation key = ForgeRegistries.MOB_EFFECTS.getKey(e);
+            return key != null && matchesPoisonOrAcidKeyword(key.getPath());
+        });
     }
 
     public static boolean isPoisonOrAcidDamage(DamageSource source) {

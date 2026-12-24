@@ -1,8 +1,10 @@
 package com.totallyspies.world;
 
 import com.totallyspies.TotallySpies;
+import com.totallyspies.blockentity.CompowderBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -35,6 +37,16 @@ public final class WoohpProtectionEvents {
             "gladis_terminal"
     );
 
+    private static final Set<String> PLACEABLE_GADGET_PATHS = Set.of(
+            "compowder",
+            "laser_lipstick",
+            "freeze_spray",
+            "instant_highly_concentrated_mega_fog_spray",
+            "jetpack_backpack",
+            "tracking_device",
+            "butterfly_barrette_bomb"
+    );
+
     private WoohpProtectionEvents() {
     }
 
@@ -52,6 +64,32 @@ public final class WoohpProtectionEvents {
         }
         String path = id.getPath();
         return path.startsWith("woohp_") || PROTECTED_HQ_PATHS.contains(path);
+    }
+
+    public static boolean isPlaceableGadgetBlock(BlockState state) {
+        if (state == null || state.isAir()) {
+            return false;
+        }
+        ResourceLocation id = ForgeRegistries.BLOCKS.getKey(state.getBlock());
+        return id != null && TotallySpies.MOD_ID.equals(id.getNamespace())
+                && PLACEABLE_GADGET_PATHS.contains(id.getPath());
+    }
+
+    public static void markPlayerPlaced(@Nullable Level level, BlockPos pos) {
+        if (level instanceof ServerLevel serverLevel && isWoohpDimension(serverLevel)) {
+            WoohpWorldData.get(serverLevel).markPlayerPlaced(pos);
+        }
+    }
+
+    public static boolean isPlayerPlacedInWoohp(@Nullable Level level, BlockPos pos) {
+        if (!(level instanceof ServerLevel serverLevel) || !isWoohpDimension(serverLevel)) {
+            return false;
+        }
+        if (WoohpWorldData.get(serverLevel).isPlayerPlaced(pos)) {
+            return true;
+        }
+        // Fallback for player Compowders already placed in WOOHP before tracking was added
+        return serverLevel.getBlockEntity(pos) instanceof CompowderBlockEntity be && be.hasFrequency();
     }
 
     /**
@@ -76,15 +114,33 @@ public final class WoohpProtectionEvents {
     @SubscribeEvent
     public static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
         Player player = event.getEntity();
-        if (player != null && !player.isCreative() && isWoohpDimension(player.level())) {
-            event.setNewSpeed(0.0F);
-            event.setCanceled(true);
+        if (player == null || player.isCreative() || !isWoohpDimension(player.level())) {
+            return;
         }
+        Level level = player.level();
+        BlockPos pos = event.getPosition().orElse(null);
+        if (level.isClientSide) {
+            // Let the client mine placeable gadget blocks; the server verifies player ownership on break
+            if (isPlaceableGadgetBlock(event.getState())) {
+                return;
+            }
+        } else if (pos != null && isPlayerPlacedInWoohp(level, pos)) {
+            return;
+        }
+        event.setNewSpeed(0.0F);
+        event.setCanceled(true);
     }
 
     @SubscribeEvent
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
         if (event.getLevel() instanceof Level level && isWoohpDimension(level)) {
+            BlockPos pos = event.getPos();
+            if (isPlayerPlacedInWoohp(level, pos)) {
+                if (level instanceof ServerLevel serverLevel) {
+                    WoohpWorldData.get(serverLevel).clearPlayerPlaced(pos);
+                }
+                return;
+            }
             if (!isCreativePlayer(event.getPlayer())) {
                 event.setCanceled(true);
             }

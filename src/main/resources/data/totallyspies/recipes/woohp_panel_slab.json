@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "totallyspies:woohp_panel"
+    }
+  },
+  "result": {
+    "item": "totallyspies:woohp_panel_slab",
+    "count": 6
+  }
+}

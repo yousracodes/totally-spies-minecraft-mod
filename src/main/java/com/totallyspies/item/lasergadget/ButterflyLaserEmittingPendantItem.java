@@ -1,7 +1,9 @@
 package com.totallyspies.item.lasergadget;
 
 import com.totallyspies.compat.CuriosIntegration;
+import com.totallyspies.config.TotallySpiesConfig;
 import com.totallyspies.registry.ModItems;
+import com.totallyspies.world.WoohpProtectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -84,10 +86,13 @@ public class ButterflyLaserEmittingPendantItem extends Item implements Equipable
             target.hurt(player.damageSources().indirectMagic(player, player), pendant.laserDamage(worn));
         } else if (blockHit.getType() == HitResult.Type.BLOCK) {
             BlockPos blockPos = blockHit.getBlockPos();
-            BlockState state = level.getBlockState(blockPos);
-            ResourceLocation blockId = ForgeRegistries.BLOCKS.getKey(state.getBlock());
-            if (blockId != null && blockId.getPath().contains("glass")) {
-                level.destroyBlock(blockPos, true, player);
+            if (TotallySpiesConfig.allowBlockBreaking()
+                    && !WoohpProtectionEvents.isProtectedFromGadgets(level, blockPos, player)) {
+                BlockState state = level.getBlockState(blockPos);
+                ResourceLocation blockId = ForgeRegistries.BLOCKS.getKey(state.getBlock());
+                if (blockId != null && blockId.getPath().contains("glass")) {
+                    level.destroyBlock(blockPos, true, player);
+                }
             }
         }
 

@@ -43,13 +43,7 @@ import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
-/**
- * Ultra-lightweight renderer for the Totally Spies Grappling Hook Belt:
- * - Renders the baked chrome-and-indigo-heart 3-prong grapple head and metallic bungee cord
- *   for active GrapplingHookEntity projectiles.
- * - Also renders a zero-overhead client-side aim preview (hook + taut chrome line from waist
- *   to the targeted landing point) while the player holds C before releasing to launch.
- */
+// Renders the grappling hook head, cord, and the hold-C aim preview line.
 @OnlyIn(Dist.CLIENT)
 @Mod.EventBusSubscriber(modid = TotallySpies.MOD_ID, value = Dist.CLIENT)
 public final class GrapplingHookRenderer extends EntityRenderer<GrapplingHookEntity> {
@@ -115,7 +109,7 @@ public final class GrapplingHookRenderer extends EntityRenderer<GrapplingHookEnt
                        PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(BELT_TEXTURE));
 
-        // 1. Render the chrome & indigo-heart grapple hook head at the entity's position
+        // Draw the hook head first
         poseStack.pushPose();
         float yaw = Mth.lerp(partialTick, entity.yRotO, entity.getYRot());
         float pitch = Mth.lerp(partialTick, entity.xRotO, entity.getXRot());
@@ -125,7 +119,7 @@ public final class GrapplingHookRenderer extends EntityRenderer<GrapplingHookEnt
         this.hookRoot.render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
 
-        // 2. Render the metallic chrome bungee cord from the owner's waist belt to the hook
+        // Draw the bungee cord back to the player's waist
         Entity owner = entity.getOwner();
         if (owner == null || !owner.isAlive()) {
             return;

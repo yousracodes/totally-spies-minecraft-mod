@@ -1,5 +1,6 @@
 package com.totallyspies.item;
 
+import com.totallyspies.config.TotallySpiesConfig;
 import com.totallyspies.registry.ModParticles;
 import com.totallyspies.world.WoohpProtectionEvents;
 import net.minecraft.ChatFormatting;
@@ -80,6 +81,9 @@ public final class SonicDisintegratorBoomboxItem extends Item {
     }
 
     private static void shatterGlass(ServerLevel level, Player player, WaveFrame frame) {
+        if (!TotallySpiesConfig.allowBlockBreaking()) {
+            return;
+        }
         AABB searchArea = getSearchArea(frame);
         BlockPos min = BlockPos.containing(searchArea.minX, searchArea.minY, searchArea.minZ);
         BlockPos max = BlockPos.containing(searchArea.maxX, searchArea.maxY, searchArea.maxZ);

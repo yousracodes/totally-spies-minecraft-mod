@@ -16,13 +16,20 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.function.Consumer;
 
 /** Places the hull with its stern (hatch) at the clicked spot and the bow pointing away from the player. */
 public class SubmarineItem extends Item {
     public SubmarineItem(Properties props) { super(props); }
+
+    @Override
+    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        consumer.accept(com.totallyspies.submarine.client.SubmarineItemRenderer.clientExtension());
+    }
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {

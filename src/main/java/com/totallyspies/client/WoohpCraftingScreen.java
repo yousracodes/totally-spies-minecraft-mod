@@ -264,14 +264,14 @@ public final class WoohpCraftingScreen extends AbstractContainerScreen<WoohpCraf
         int x = leftPos;
         int y = topPos;
 
-        // 1. Left Sidebar Chassis (WOOHP Blueprints + Ingredients)
+        // Left sidebar (blueprints + ingredients)
         drawTechPanel(graphics, x, y, SIDEBAR_W, imageHeight, 0xFF0E1D33, 0xFF22C7F0, 0xFF141122);
         graphics.fill(x + 3, y + 3, x + SIDEBAR_W - 3, y + 18, 0xFF163B59);
         graphics.fill(x + 3, y + 18, x + SIDEBAR_W - 3, y + 19, 0xFF3CE8FF);
         graphics.drawString(font, Component.translatable("gui.totallyspies.woohp_crafting.blueprints"),
                 x + 7, y + 7, 0xFF9DF7FF, false);
 
-        // 2. Right Main Fabrication Deck Chassis
+        // Right crafting deck
         int mx = x + MAIN_X;
         drawTechPanel(graphics, mx, y, MAIN_W, imageHeight, 0xFF8C0D52, 0xFFE8268F, 0xFF1A1324);
         graphics.fill(mx + 3, y + 3, mx + MAIN_W - 3, y + 18, 0xFFC71A77);
@@ -287,7 +287,7 @@ public final class WoohpCraftingScreen extends AbstractContainerScreen<WoohpCraf
         graphics.fill(mx + MAIN_W - 22, y + 8, mx + MAIN_W - 18, y + 12, cyanLed);
         graphics.fill(mx + MAIN_W - 14, y + 8, mx + MAIN_W - 10, y + 12, 0xFFFFD038);
 
-        // 3. 3x3 Crafting Grid Bay
+        // 3x3 crafting grid
         boolean hasResult = !menu.getResultPreview().isEmpty();
         int gridGlow = hasResult ? 0xFF28E0FF : 0xFF4D3460;
         graphics.fill(x + WoohpCraftingMenu.GRID_X - 3, y + WoohpCraftingMenu.GRID_Y - 3,
@@ -303,10 +303,10 @@ public final class WoohpCraftingScreen extends AbstractContainerScreen<WoohpCraf
         // Ghost ingredient hints inside empty 3x3 grid slots when a sidebar recipe is selected
         renderGhostIngredients(graphics, x, y, time);
 
-        // 4. Animated Energy Flow Arrow
+        // Energy arrow
         renderAnimatedArrow(graphics, x + 195, y + 51, time, hasResult);
 
-        // 5. Glowing Output Pod around Result Slot
+        // Output slot glow
         int rx = x + WoohpCraftingMenu.RESULT_X;
         int ry = y + WoohpCraftingMenu.RESULT_Y;
         int podBorder = hasResult ? (0xFF28F0FF) : 0xFF5D3F69;
@@ -325,10 +325,10 @@ public final class WoohpCraftingScreen extends AbstractContainerScreen<WoohpCraf
             drawOutline(graphics, rx - 4 - expand, ry - 4 - expand, 24 + expand * 2, 24 + expand * 2, alpha | 0x0040F8FF);
         }
 
-        // 6. 3D Holographic Model Preview Viewport
+        // 3D hologram preview box
         renderHologramPreviewStage(graphics, x + HOLO_X, y + HOLO_Y, time, mouseX, mouseY);
 
-        // 7. Player Inventory & Hotbar Bay
+        // Player inventory + hotbar
         graphics.fill(x + WoohpCraftingMenu.INV_X - 4, y + WoohpCraftingMenu.INV_Y - 4,
                 x + WoohpCraftingMenu.INV_X + 164, y + WoohpCraftingMenu.HOTBAR_Y + 19, 0xFF120C1A);
         drawOutline(graphics, x + WoohpCraftingMenu.INV_X - 4, y + WoohpCraftingMenu.INV_Y - 4, 168, 81, 0xFF442E54);
@@ -343,7 +343,7 @@ public final class WoohpCraftingScreen extends AbstractContainerScreen<WoohpCraf
                     y + WoohpCraftingMenu.HOTBAR_Y - 1, 0xFF332342, 0xFF6B4880);
         }
 
-        // 8. Sidebar Recipe List & Required Ingredients Breakdown
+        // Sidebar recipe list and ingredient breakdown
         renderRecipeSidebar(graphics, x, y, mouseX, mouseY);
         renderIngredientsPanel(graphics, x, y, time);
     }

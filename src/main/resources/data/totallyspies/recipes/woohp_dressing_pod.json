@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "decorations",
+  "pattern": [
+    "GGG",
+    "GWG",
+    "PDP"
+  ],
+  "key": {
+    "G": {
+      "item": "totallyspies:woohp_glass"
+    },
+    "W": {
+      "item": "minecraft:pink_wool"
+    },
+    "P": {
+      "item": "totallyspies:woohp_panel"
+    },
+    "D": {
+      "item": "minecraft:pink_dye"
+    }
+  },
+  "result": {
+    "item": "totallyspies:woohp_dressing_pod",
+    "count": 1
+  }
+}

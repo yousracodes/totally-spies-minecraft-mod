@@ -12,9 +12,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Passive BlockEntity holding a single displayed ItemStack. Zero server tick.
- */
+// Holds a single displayed item for the display case BER.
 public class WoohpDisplayCaseBlockEntity extends BlockEntity {
     private static final String TAG_ITEM = "DisplayItem";
     private ItemStack displayItem = ItemStack.EMPTY;

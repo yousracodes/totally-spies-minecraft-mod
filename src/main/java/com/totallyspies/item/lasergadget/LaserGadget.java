@@ -1,5 +1,6 @@
 package com.totallyspies.item.lasergadget;
 
+import com.totallyspies.config.TotallySpiesConfig;
 import com.totallyspies.world.WoohpProtectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -102,7 +103,8 @@ public interface LaserGadget {
     }
 
     private void breakGlassBlock(Level level, BlockPos blockPos, Player player) {
-        if (WoohpProtectionEvents.isProtectedFromGadgets(level, blockPos, player)) {
+        if (!TotallySpiesConfig.allowBlockBreaking()
+                || WoohpProtectionEvents.isProtectedFromGadgets(level, blockPos, player)) {
             return;
         }
         BlockState state = level.getBlockState(blockPos);

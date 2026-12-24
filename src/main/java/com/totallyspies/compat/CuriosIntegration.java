@@ -16,13 +16,8 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * Reflection-backed optional integration with Curios so wearable hand gadgets
- * work in Curios' slots when installed without requiring a hard dependency.
- * Populates a reused per-player, per-tick IdentityHashMap in a single snapshot pass
- * (via getEquippedCurios) so all 18+ render layers and tick handlers share O(1) lookups
- * with zero per-tick map allocations.
- */
+// Optional reflection hook for Curios so wearable gadgets work in Curios slots without a hard dep.
+// Caches equipped curios per player each tick so render layers don't spam reflection every frame.
 public final class CuriosIntegration {
     private static final String CURIOS_MOD_ID = "curios";
 

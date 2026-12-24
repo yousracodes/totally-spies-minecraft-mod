@@ -9,6 +9,7 @@ import com.totallyspies.client.JetpackItemRenderer;
 import com.totallyspies.compat.CuriosIntegration;
 import com.totallyspies.menu.JetpackMenu;
 import com.totallyspies.registry.ModBlocks;
+import com.totallyspies.world.WoohpProtectionEvents;
 import com.totallyspies.registry.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -123,6 +124,7 @@ public class JetpackItem extends ArmorItem {
             if (!level.setBlock(pos, state, 11)) {
                 return InteractionResult.FAIL;
             }
+            WoohpProtectionEvents.markPlayerPlaced(level, pos);
             if (level.getBlockEntity(pos) instanceof JetpackBackpackBlockEntity be) {
                 be.loadFromItemStack(context.getItemInHand());
             }

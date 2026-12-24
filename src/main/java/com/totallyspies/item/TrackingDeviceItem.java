@@ -4,6 +4,7 @@ import com.totallyspies.blockentity.TrackingDeviceBlockEntity;
 import com.totallyspies.registry.ModBlocks;
 import com.totallyspies.tracker.TrackerEvents;
 import com.totallyspies.tracker.TrackerWorldData;
+import com.totallyspies.world.WoohpProtectionEvents;
 import com.totallyspies.world.WoohpTeleportService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -216,6 +217,7 @@ public class TrackingDeviceItem extends Item {
             if (!serverLevel.setBlock(placePos, state, 3)) {
                 return InteractionResult.FAIL;
             }
+            WoohpProtectionEvents.markPlayerPlaced(serverLevel, placePos);
 
             TrackerWorldData data = TrackerWorldData.get(serverLevel);
             UUID trackerId = data.addBlockTracker(existingId, ownerId, frequency, chipName, serverLevel, placePos);

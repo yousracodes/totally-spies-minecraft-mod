@@ -2,6 +2,7 @@ package com.totallyspies.gadget;
 
 import com.totallyspies.TotallySpies;
 import com.totallyspies.block.FlashlightLightBlock;
+import com.totallyspies.config.TotallySpiesConfig;
 import com.totallyspies.item.FlashlightRingItem;
 import com.totallyspies.item.HeadbandIlluminatorItem;
 import com.totallyspies.registry.ModBlocks;
@@ -55,7 +56,8 @@ public final class FlashlightRingEvents {
         }
 
         UUID playerId = player.getUUID();
-        if (!FlashlightRingItem.isLightActive(player) && !HeadbandIlluminatorItem.isLightActive(player)) {
+        if (!TotallySpiesConfig.flashlightDynamicLight()
+                || (!FlashlightRingItem.isLightActive(player) && !HeadbandIlluminatorItem.isLightActive(player))) {
             clearPlayerLight(player.server, playerId);
             return;
         }

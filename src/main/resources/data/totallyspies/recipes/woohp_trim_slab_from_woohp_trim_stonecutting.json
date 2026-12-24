@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "totallyspies:woohp_trim"
+  },
+  "result": "totallyspies:woohp_trim_slab",
+  "count": 2
+}

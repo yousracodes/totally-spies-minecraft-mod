@@ -1,8 +1,10 @@
 package com.totallyspies.entity;
 
+import com.totallyspies.item.AntigravityMotorcycleItem;
 import com.totallyspies.menu.AntigravityMotorcycleMenu;
 import com.totallyspies.registry.ModEntities;
 import com.totallyspies.registry.ModItems;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -15,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
@@ -44,6 +47,9 @@ import java.util.List;
  */
 public final class AntigravityMotorcycleEntity extends Entity implements HasCustomInventoryScreen {
     public static final int COAL_BURN_TICKS = 1600;
+    public static final int STORAGE_ROWS = 2;
+    public static final int STORAGE_COLS = 9;
+    public static final int STORAGE_SLOTS = STORAGE_ROWS * STORAGE_COLS;
     /** Height of the rider's feet above the bike's origin, so the hips land on the seat. */
     public static final double RIDER_Y_OFFSET = 0.36D;
     private static final EntityDataAccessor<Integer> BURN_TICKS =
@@ -51,6 +57,7 @@ public final class AntigravityMotorcycleEntity extends Entity implements HasCust
     private static final EntityDataAccessor<Boolean> POWERED =
             SynchedEntityData.defineId(AntigravityMotorcycleEntity.class, EntityDataSerializers.BOOLEAN);
     private final SimpleContainer fuel = new SimpleContainer(1);
+    private final SimpleContainer storage = new SimpleContainer(STORAGE_SLOTS);
     private float forward;
     private float strafe;
     private boolean jumpHeld;
@@ -86,8 +93,16 @@ public final class AntigravityMotorcycleEntity extends Entity implements HasCust
         return stack.is(Items.COAL) || stack.is(Items.CHARCOAL);
     }
 
+    public static boolean canStoreItem(ItemStack stack) {
+        return !(stack.getItem() instanceof AntigravityMotorcycleItem) && stack.getItem().canFitInsideContainerItems();
+    }
+
     public SimpleContainer getFuelContainer() {
         return fuel;
+    }
+
+    public SimpleContainer getStorageContainer() {
+        return storage;
     }
 
     public int getBurnTicks() {
@@ -314,16 +329,23 @@ public final class AntigravityMotorcycleEntity extends Entity implements HasCust
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (isInvulnerableTo(source) || !(source.getEntity() instanceof Player) || isVehicle()) {
+        if (isInvulnerableTo(source) || !(source.getEntity() instanceof Player player) || isVehicle()) {
             return false;
         }
         if (!level().isClientSide && !isRemoved()) {
+            boolean hasContents = !fuel.isEmpty() || getBurnTicks() > 0 || !storage.isEmpty();
             ItemStack stack = getDropStack();
             fuel.clearContent();
+            storage.clearContent();
             entityData.set(BURN_TICKS, 0);
             discard();
-            if (level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
-                spawnAtLocation(stack);
+            if (!player.getAbilities().instabuild || hasContents) {
+                if (player.getInventory().add(stack)) {
+                    level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                            SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.45F, 1.2F);
+                } else if (level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                    spawnAtLocation(stack);
+                }
             }
         }
         return true;
@@ -331,14 +353,14 @@ public final class AntigravityMotorcycleEntity extends Entity implements HasCust
 
     @Override
     public ItemStack getPickResult() {
-        return new ItemStack(ModItems.ANTIGRAVITY_MOTORCYCLE.get());
+        return getDropStack();
     }
 
     public ItemStack getDropStack() {
         ItemStack stack = new ItemStack(ModItems.ANTIGRAVITY_MOTORCYCLE.get());
-        if (!fuel.isEmpty() || getBurnTicks() > 0) {
+        if (!fuel.isEmpty() || getBurnTicks() > 0 || !storage.isEmpty()) {
             CompoundTag data = new CompoundTag();
-            writeFuelData(data);
+            writeVehicleData(data);
             stack.getOrCreateTag().put("MotorcycleData", data);
         }
         if (hasCustomName()) {
@@ -349,7 +371,7 @@ public final class AntigravityMotorcycleEntity extends Entity implements HasCust
 
     public void restoreFromItem(ItemStack stack) {
         if (stack.hasTag() && stack.getTag().contains("MotorcycleData")) {
-            readFuelData(stack.getTag().getCompound("MotorcycleData"));
+            readVehicleData(stack.getTag().getCompound("MotorcycleData"));
         }
         if (stack.hasCustomHoverName()) {
             setCustomName(stack.getHoverName());
@@ -358,22 +380,31 @@ public final class AntigravityMotorcycleEntity extends Entity implements HasCust
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
-        writeFuelData(tag);
+        writeVehicleData(tag);
     }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
-        readFuelData(tag);
+        readVehicleData(tag);
         clearInput();
         entityData.set(POWERED, false);
     }
 
-    private void writeFuelData(CompoundTag tag) {
+    private void writeVehicleData(CompoundTag tag) {
         tag.put("Fuel", fuel.getItem(0).save(new CompoundTag()));
         tag.putInt("BurnTicks", getBurnTicks());
+        if (!storage.isEmpty()) {
+            NonNullList<ItemStack> items = NonNullList.withSize(STORAGE_SLOTS, ItemStack.EMPTY);
+            for (int i = 0; i < STORAGE_SLOTS; i++) {
+                items.set(i, storage.getItem(i));
+            }
+            CompoundTag storageTag = new CompoundTag();
+            ContainerHelper.saveAllItems(storageTag, items);
+            tag.put("Storage", storageTag);
+        }
     }
 
-    private void readFuelData(CompoundTag tag) {
+    private void readVehicleData(CompoundTag tag) {
         ItemStack stack = ItemStack.of(tag.getCompound("Fuel"));
         if (!isFuel(stack)) {
             stack = ItemStack.EMPTY;
@@ -382,6 +413,18 @@ public final class AntigravityMotorcycleEntity extends Entity implements HasCust
         }
         fuel.setItem(0, stack);
         entityData.set(BURN_TICKS, Mth.clamp(tag.getInt("BurnTicks"), 0, COAL_BURN_TICKS));
+
+        storage.clearContent();
+        if (tag.contains("Storage")) {
+            NonNullList<ItemStack> items = NonNullList.withSize(STORAGE_SLOTS, ItemStack.EMPTY);
+            ContainerHelper.loadAllItems(tag.getCompound("Storage"), items);
+            for (int i = 0; i < STORAGE_SLOTS; i++) {
+                ItemStack stored = items.get(i);
+                if (!stored.isEmpty() && canStoreItem(stored)) {
+                    storage.setItem(i, stored);
+                }
+            }
+        }
     }
 
     @Override

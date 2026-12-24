@@ -73,7 +73,7 @@ public final class HologramCloneRenderer extends EntityRenderer<HologramCloneEnt
         float g = glitching ? 0.98F : 0.92F;
         float b = 1.0F;
 
-        // 1. Render glowing holographic base emitter ring and sweeping vertical scan ring
+        // Base emitter ring + sweeping scan ring
         poseStack.pushPose();
         renderHologramRing(poseStack, buffer, 0.04F, 0.46F, 0.025F, 0.44F, 0.92F, 1.0F, 0.52F * spawnIn * fadeOut);
         float scanPhase = (age * 0.032F) % 1.0F;
@@ -82,7 +82,7 @@ public final class HologramCloneRenderer extends EntityRenderer<HologramCloneEnt
         renderHologramRing(poseStack, buffer, scanY, 0.50F, 0.032F, 0.55F, 0.96F, 1.0F, 0.48F * scanFade * spawnIn * fadeOut);
         poseStack.popPose();
 
-        // 2. Render translucent player clone model
+        // Translucent clone body
         poseStack.pushPose();
         poseStack.translate(glitchShiftX, 0.0D, 0.0D);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entity.getYRot()));
@@ -104,7 +104,7 @@ public final class HologramCloneRenderer extends EntityRenderer<HologramCloneEnt
         model.renderToBuffer(poseStack, skinConsumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                 r, g, b, alpha);
 
-        // 3. Mirror owner's equipped Spy Suit / Outerwear onto the hologram clone if active
+        // Copy the owner's spy outfit onto the hologram if they're wearing one
         if (ownerUuid != null) {
             renderHologramSpyOutfit(ownerUuid, skin.slim(), model, poseStack, buffer, r, g, b, alpha * 0.9F);
         }

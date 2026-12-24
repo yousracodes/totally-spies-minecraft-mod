@@ -158,9 +158,7 @@ public class WoohpStaffEntity extends PathfinderMob {
         return false;
     }
 
-    /**
-     * Ultra-lightweight tethered patrol goal: picks a new nearby point every 6-12 seconds, zero POI scans.
-     */
+    // Simple patrol goal that wanders near the staff member's home spot every few seconds.
     private static final class PatrolHomeGoal extends Goal {
         private final WoohpStaffEntity mob;
         private int nextMoveTick;

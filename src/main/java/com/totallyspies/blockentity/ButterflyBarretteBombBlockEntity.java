@@ -1,6 +1,7 @@
 package com.totallyspies.blockentity;
 
 import com.totallyspies.block.ButterflyBarretteBombBlock;
+import com.totallyspies.config.TotallySpiesConfig;
 import com.totallyspies.registry.ModBlockEntities;
 import com.totallyspies.world.ModDimensions;
 import com.totallyspies.world.WoohpProtectionEvents;
@@ -135,7 +136,7 @@ public class ButterflyBarretteBombBlockEntity extends BlockEntity {
         serverLevel.sendParticles(AMBER_SPARK_DUST, center.x, center.y, center.z, 18, 1.1D, 1.1D, 1.1D, 0.10D);
 
         // Destroy ONLY non-WOOHP glass blocks/panes inside the blast radius
-        if (!WoohpProtectionEvents.isWoohpDimension(serverLevel)) {
+        if (TotallySpiesConfig.allowBlockBreaking() && !WoohpProtectionEvents.isWoohpDimension(serverLevel)) {
             shatterGlassInRadius(serverLevel, center, owner);
         }
 

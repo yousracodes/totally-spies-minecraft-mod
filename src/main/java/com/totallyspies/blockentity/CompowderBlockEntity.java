@@ -52,6 +52,10 @@ public class CompowderBlockEntity extends BlockEntity {
         return Mth.lerp(partialTick, prevOpenProgress, openProgress);
     }
 
+    public boolean hasFrequency() {
+        return CompowderItem.isValidFrequency(frequency);
+    }
+
     public String getOrCreateFrequency() {
         if (!CompowderItem.isValidFrequency(frequency)) {
             frequency = CompowderItem.generateRandomFrequency();

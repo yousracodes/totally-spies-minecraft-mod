@@ -294,7 +294,7 @@ public class HairbrushGrappleEntity extends Projectile {
         Vec3 delta = getDeltaMovement();
         Vec3 nextPos = currentPos.add(delta);
 
-        // 1. Check for dropped items first (ItemEntity is not pickable by ProjectileUtil)
+        // Check dropped items first since ProjectileUtil ignores ItemEntity
         if (!level().isClientSide) {
             AABB itemSweep = getBoundingBox().expandTowards(delta).inflate(0.75D);
             List<ItemEntity> items = level().getEntitiesOfClass(ItemEntity.class, itemSweep,
@@ -305,7 +305,7 @@ public class HairbrushGrappleEntity extends Projectile {
             }
         }
 
-        // 2. Check blocks & living entities
+        // Check blocks and living entities
         HitResult hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
         if (hitResult.getType() != HitResult.Type.MISS) {
             onHit(hitResult);
@@ -351,7 +351,7 @@ public class HairbrushGrappleEntity extends Projectile {
 
         boolean reelingUp = inputReelUp || HairbrushItem.isReelingUp(player);
 
-        // 1. HOLD RIGHT-CLICK -> Reel straight up vertically along the rope!
+        // Hold right-click to reel straight up along the rope
         if (reelingUp) {
             ropeLen = Math.max(MIN_ROPE_LENGTH, (float) Math.min(ropeLen, dist) - 0.42F);
             if (!level().isClientSide) {
@@ -377,7 +377,7 @@ public class HairbrushGrappleEntity extends Projectile {
             reelSoundTicks = 0;
         }
 
-        // 2. HANGING & SLIDE-SWING WITH WASD / ZQSD
+        // Hanging & swinging with WASD
         boolean hanging = !player.onGround() && anchor.y > playerPivot.y - 0.35D;
         if (hanging && !reelingUp) {
             // Counteract Minecraft's harsh 0.91 midair horizontal drag so swinging glides like a slide!
@@ -405,7 +405,7 @@ public class HairbrushGrappleEntity extends Projectile {
             }
         }
 
-        // 3. Taut rope pendulum constraint (holds you hanging smoothly on the rope arc)
+        // Keep the player constrained to the taut rope arc
         if (dist > ropeLen) {
             Vec3 radialOut = dirToAnchor.scale(-1.0D);
             double outwardSpeed = vel.dot(radialOut);

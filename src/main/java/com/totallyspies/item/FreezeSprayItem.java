@@ -98,6 +98,7 @@ public class FreezeSprayItem extends Item {
 
         if (!level.isClientSide) {
             level.setBlock(placePos, state, Block.UPDATE_ALL);
+            WoohpProtectionEvents.markPlayerPlaced(level, placePos);
             level.playSound(null, placePos, SoundEvents.METAL_PLACE, SoundSource.BLOCKS, 0.6F, 1.4F);
             if (!player.getAbilities().instabuild) {
                 context.getItemInHand().shrink(1);

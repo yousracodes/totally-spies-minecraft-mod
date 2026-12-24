@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "TTT"
+  ],
+  "key": {
+    "T": {
+      "item": "totallyspies:woohp_tube_glass"
+    }
+  },
+  "result": {
+    "item": "totallyspies:woohp_tube_pipe",
+    "count": 3
+  }
+}

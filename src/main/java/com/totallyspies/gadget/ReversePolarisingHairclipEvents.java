@@ -1,6 +1,7 @@
 package com.totallyspies.gadget;
 
 import com.totallyspies.TotallySpies;
+import com.totallyspies.config.TotallySpiesConfig;
 import com.totallyspies.entity.GrapplingHookEntity;
 import com.totallyspies.item.ReversePolarisingHairclipItem;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -46,7 +47,9 @@ public final class ReversePolarisingHairclipEvents {
     @SubscribeEvent
     public static void onLivingTick(LivingEvent.LivingTickEvent event) {
         LivingEntity wearer = event.getEntity();
-        if (wearer.level().isClientSide || !ReversePolarisingHairclipItem.isWearing(wearer)) {
+        if (wearer.level().isClientSide
+                || !TotallySpiesConfig.hairclipDeflectProjectiles()
+                || !ReversePolarisingHairclipItem.isWearing(wearer)) {
             return;
         }
         if (wearer instanceof Player player && player.isSpectator()) {
@@ -84,6 +87,9 @@ public final class ReversePolarisingHairclipEvents {
 
     @SubscribeEvent
     public static void onProjectileImpact(ProjectileImpactEvent event) {
+        if (!TotallySpiesConfig.hairclipDeflectProjectiles()) {
+            return;
+        }
         if (!(event.getRayTraceResult() instanceof EntityHitResult entityHit)) {
             return;
         }

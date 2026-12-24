@@ -7,6 +7,7 @@ import com.totallyspies.client.CompowderItemRenderer;
 import com.totallyspies.network.CompowderActionPacket;
 import com.totallyspies.network.ModNetworking;
 import com.totallyspies.registry.ModBlocks;
+import com.totallyspies.world.WoohpProtectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -130,6 +131,7 @@ public class CompowderItem extends Item {
             if (!level.setBlock(pos, state, 11)) {
                 return InteractionResult.FAIL;
             }
+            WoohpProtectionEvents.markPlayerPlaced(level, pos);
             if (level.getBlockEntity(pos) instanceof CompowderBlockEntity be) {
                 be.loadFromItemStack(stack);
             }

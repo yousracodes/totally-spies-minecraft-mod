@@ -81,6 +81,19 @@ public final class SpyOutfitModel extends HumanoidModel<AbstractClientPlayer> {
         }
     }
 
+    public static void invalidateCache() {
+        baseWide = null;
+        baseSlim = null;
+        fullSlim = null;
+        fullSlimWideFit = null;
+        outerWide = null;
+        outerSlim = null;
+        outerFullSlim = null;
+        outerFullSlimWideFit = null;
+        headModel = null;
+        headWithHatModel = null;
+    }
+
     public static SpyOutfitModel getForSuit(SpySuit suit, boolean playerUsesSlim) {
         if (suit != null && suit.hasSecondLayer() && suit.isSlimAuthored()) {
             return playerUsesSlim ? getFullSlim() : getFullSlimWideFit();
@@ -214,7 +227,7 @@ public final class SpyOutfitModel extends HumanoidModel<AbstractClientPlayer> {
      * are neatly scaled horizontally to wrap a 4px wide (Steve) player arm without UV shift.
      */
     public static LayerDefinition createFullSlimOutfitLayer(boolean fitWideArm) {
-        return createFullSlimOutfitLayer(fitWideArm, 0.08F, 0.33F);
+        return createFullSlimOutfitLayer(fitWideArm, 0.27F, 0.42F);
     }
 
     public static LayerDefinition createFullSlimOutfitLayer(boolean fitWideArm, float innerInflation, float outerInflation) {
@@ -406,9 +419,8 @@ public final class SpyOutfitModel extends HumanoidModel<AbstractClientPlayer> {
             float b
     ) {
         ModelPart part = arm == HumanoidArm.RIGHT ? this.rightArm : this.leftArm;
-        part.xRot = 0.0F;
-        part.yRot = 0.0F;
-        part.zRot = 0.0F;
+        // Reset pivot/scale/rotation so third-person poses (crouch, swim, vehicle, GUI preview) don't leak into first-person
+        part.resetPose();
         part.visible = true;
 
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(texture));

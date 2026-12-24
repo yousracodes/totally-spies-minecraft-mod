@@ -1,5 +1,7 @@
 package com.totallyspies.client;
 
+import com.totallyspies.TotallySpies;
+import com.totallyspies.gui.CompowderScreen;
 import com.totallyspies.spy.SpyOutfit;
 import com.totallyspies.spy.SpySuit;
 import net.minecraft.client.Minecraft;
@@ -8,14 +10,21 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import org.joml.Vector3f;
 
+import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+@Mod.EventBusSubscriber(modid = TotallySpies.MOD_ID, value = Dist.CLIENT)
 public final class ClientSpySuitData {
-    private static final long TRANSITION_DURATION_MS = 720L;
+    private static final long PREVIEW_TRANSITION_MS = 720L;
+    private static final long WORLD_TRANSITION_MS = 2100L; // matches Dressing Pod 42-tick sweep
 
     private static final Map<UUID, SpyOutfit> ACTIVE_OUTFITS = new ConcurrentHashMap<>();
     private static final Map<UUID, OutfitTransition> TRANSITIONS = new ConcurrentHashMap<>();
@@ -41,8 +50,8 @@ public final class ClientSpySuitData {
         }
 
         if (animate && !previous.equals(resolved)) {
-            TRANSITIONS.put(playerId, new OutfitTransition(previous, resolved, System.currentTimeMillis(), TRANSITION_DURATION_MS));
-            spawnWorldTransformFx(playerId, resolved);
+            TRANSITIONS.put(playerId, new OutfitTransition(previous, resolved, System.currentTimeMillis(), WORLD_TRANSITION_MS));
+            playTransformStartSound(playerId);
         } else if (!animate) {
             TRANSITIONS.remove(playerId);
         }
@@ -66,7 +75,7 @@ public final class ClientSpySuitData {
 
     public static void triggerPreviewTransition(SpyOutfit from, SpyOutfit to) {
         if (from != null && to != null && !from.equals(to)) {
-            previewTransition = new OutfitTransition(from, to, System.currentTimeMillis(), TRANSITION_DURATION_MS);
+            previewTransition = new OutfitTransition(from, to, System.currentTimeMillis(), PREVIEW_TRANSITION_MS);
         }
     }
 
@@ -112,44 +121,88 @@ public final class ClientSpySuitData {
         return getRenderOutfit(playerId, allowPreview).hideArmor();
     }
 
-    private static void spawnWorldTransformFx(UUID playerId, SpyOutfit target) {
+    @SubscribeEvent
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || TRANSITIONS.isEmpty()) {
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
+            TRANSITIONS.clear();
+            return;
+        }
+
+        long gameTime = mc.level.getGameTime();
+        Iterator<Map.Entry<UUID, OutfitTransition>> it = TRANSITIONS.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<UUID, OutfitTransition> entry = it.next();
+            OutfitTransition transition = entry.getValue();
+            if (transition.isFinished()) {
+                it.remove();
+                continue;
+            }
+            UUID playerId = entry.getKey();
+            // Don't spawn world particles/sounds on our own client while we're inside the Compowder GUI
+            if (mc.player != null && playerId.equals(mc.player.getUUID()) && mc.screen instanceof CompowderScreen) {
+                continue;
+            }
+            Player player = mc.level.getPlayerByUUID(playerId);
+            if (player == null) {
+                continue;
+            }
+            spawnSweepParticles(mc, player, transition, gameTime);
+        }
+    }
+
+    private static void playTransformStartSound(UUID playerId) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) {
+            return;
+        }
+        if (mc.player != null && playerId.equals(mc.player.getUUID()) && mc.screen instanceof CompowderScreen) {
             return;
         }
         Player player = mc.level.getPlayerByUUID(playerId);
         if (player == null) {
             return;
         }
-
-        int rgb = target.resolveHologramRgb();
-        float r = ((rgb >> 16) & 0xFF) / 255.0F;
-        float g = ((rgb >> 8) & 0xFF) / 255.0F;
-        float b = (rgb & 0xFF) / 255.0F;
-        DustParticleOptions dust = new DustParticleOptions(new Vector3f(r, g, b), 1.0F);
-
-        for (int i = 0; i < 18; i++) {
-            double angle = (Math.PI * 2.0D * i) / 18.0D;
-            double radius = 0.62D;
-            double py = player.getY() + 0.2D + (i % 6) * 0.28D;
-            mc.level.addParticle(dust,
-                    player.getX() + Math.cos(angle) * radius,
-                    py,
-                    player.getZ() + Math.sin(angle) * radius,
-                    0.0D, 0.03D, 0.0D);
-            if (i % 3 == 0) {
-                mc.level.addParticle(ParticleTypes.END_ROD,
-                        player.getX() + Math.cos(angle) * (radius * 0.85D),
-                        py,
-                        player.getZ() + Math.sin(angle) * (radius * 0.85D),
-                        0.0D, 0.05D, 0.0D);
-            }
-        }
-
+        mc.level.playLocalSound(
+                player.getX(), player.getY(), player.getZ(),
+                SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.65F, 1.45F, false
+        );
         mc.level.playLocalSound(
                 player.getX(), player.getY(), player.getZ(),
                 SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.65F, 1.45F, false
         );
+    }
+
+    private static void spawnSweepParticles(Minecraft mc, Player player, OutfitTransition transition, long gameTime) {
+        float progress = transition.progress();
+        float sweep = progress < 0.5F ? (progress * 2.0F) : ((1.0F - progress) * 2.0F);
+        double ringY = player.getY() + 0.12D + sweep * 1.90D;
+
+        int rgb = transition.to().hasAnyVisualLayer() ? transition.to().resolveHologramRgb() : 0xFF5FB8;
+        float r = ((rgb >> 16) & 0xFF) / 255.0F;
+        float g = ((rgb >> 8) & 0xFF) / 255.0F;
+        float b = (rgb & 0xFF) / 255.0F;
+        DustParticleOptions dust = new DustParticleOptions(new Vector3f(r, g, b), 0.95F);
+
+        for (int i = 0; i < 5; i++) {
+            double angle = (gameTime * 0.45D) + (i * (Math.PI * 2.0D / 5.0D));
+            mc.level.addParticle(dust,
+                    player.getX() + Math.cos(angle) * 0.62D,
+                    ringY,
+                    player.getZ() + Math.sin(angle) * 0.62D,
+                    0.0D, 0.02D, 0.0D);
+        }
+        if ((gameTime & 1L) == 0L) {
+            double angle = gameTime * 0.7D;
+            mc.level.addParticle(ParticleTypes.END_ROD,
+                    player.getX() + Math.cos(angle) * 0.52D,
+                    ringY,
+                    player.getZ() + Math.sin(angle) * 0.52D,
+                    0.0D, 0.04D, 0.0D);
+        }
     }
 
     public record OutfitTransition(SpyOutfit from, SpyOutfit to, long startMs, long durationMs) {

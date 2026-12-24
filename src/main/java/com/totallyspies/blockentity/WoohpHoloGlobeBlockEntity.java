@@ -11,9 +11,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Passive BlockEntity for the 3D Holographic Global Intel Table. Zero server tick.
- */
+// Stores the current intel alert index for the holo globe.
 public class WoohpHoloGlobeBlockEntity extends BlockEntity {
     private static final String TAG_ALERT = "AlertIndex";
     private static final String[] ALERTS = {

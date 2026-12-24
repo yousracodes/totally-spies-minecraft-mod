@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "totallyspies:woohp_panel"
+  },
+  "result": "totallyspies:woohp_logo_block",
+  "count": 1
+}

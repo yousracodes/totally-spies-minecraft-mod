@@ -2,8 +2,10 @@ package com.totallyspies.mission;
 
 import com.totallyspies.TotallySpies;
 import com.totallyspies.capability.AgentDataHelper;
+import com.totallyspies.entity.AntigravityMotorcycleEntity;
 import com.totallyspies.entity.HoverboardEntity;
 import com.totallyspies.item.BinocularsItem;
+import com.totallyspies.item.GogoBootFigureSkateItem;
 import com.totallyspies.item.JetpackItem;
 import com.totallyspies.item.TrackingDeviceItem;
 import com.totallyspies.item.XRayGlassesItem;
@@ -224,11 +226,17 @@ public final class MissionEvents {
         if (vehicle instanceof HoverboardEntity) {
             return "hoverboard";
         }
+        if (vehicle instanceof AntigravityMotorcycleEntity) {
+            return "motorcycle";
+        }
         if (vehicle instanceof SubmarineEntity) {
             return "submarine";
         }
         if (!player.onGround() && player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof JetpackItem) {
             return "jetpack";
+        }
+        if (player.onGround() && player.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof GogoBootFigureSkateItem) {
+            return "skates";
         }
         return "";
     }

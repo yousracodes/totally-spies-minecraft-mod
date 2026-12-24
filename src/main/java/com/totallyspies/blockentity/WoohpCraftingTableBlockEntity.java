@@ -18,10 +18,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Stores the active holographic gadget preview and craft pulse animation timestamp
- * for the WOOHP Crafting Table. Zero server tick overhead: all animations run client-side.
- */
+// Tracks the preview item and craft pulse timestamp for the WOOHP crafting table.
 public class WoohpCraftingTableBlockEntity extends BlockEntity implements MenuProvider {
     private static final String TAG_PREVIEW = "PreviewItem";
     private static final String TAG_CRAFT_PULSE = "CraftPulseTime";

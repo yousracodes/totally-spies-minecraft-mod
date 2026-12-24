@@ -1,6 +1,7 @@
 package com.totallyspies;
 
 import com.mojang.logging.LogUtils;
+import com.totallyspies.config.TotallySpiesConfig;
 import com.totallyspies.registry.ModBlockEntities;
 import com.totallyspies.registry.ModBlocks;
 import com.totallyspies.registry.ModCreativeModeTabs;
@@ -16,7 +17,9 @@ import com.totallyspies.network.ModNetworking;
 import com.totallyspies.submarine.SubmarineModule;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
@@ -41,6 +44,9 @@ public class TotallySpies {
         ModSounds.register(modEventBus);
         ModEffects.register(modEventBus);
         SubmarineModule.init(modEventBus);
+
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, TotallySpiesConfig.COMMON_SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, TotallySpiesConfig.CLIENT_SPEC);
 
         modEventBus.addListener(this::commonSetup);
         MinecraftForge.EVENT_BUS.register(this);

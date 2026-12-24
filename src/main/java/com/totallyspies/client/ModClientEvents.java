@@ -69,6 +69,7 @@ public final class ModClientEvents {
                     CompowderModel.invalidateCache();
                     UpwatiModel.invalidateCache();
                     SoapBubbleModelRenderer.invalidateCache();
+                    SpyOutfitModel.invalidateCache();
                 });
     }
 
@@ -100,14 +101,14 @@ public final class ModClientEvents {
         event.registerLayerDefinition(UpwatiModel.LAYER_LOCATION, UpwatiModel::createLayer);
         event.registerLayerDefinition(SecondSkinModel.WIDE_LAYER, () -> SecondSkinModel.createLayer(false));
         event.registerLayerDefinition(SecondSkinModel.SLIM_LAYER, () -> SecondSkinModel.createLayer(true));
-        event.registerLayerDefinition(SpyOutfitModel.BASE_WIDE, () -> SpyOutfitModel.createBodyLayer(false, 0.08F));
-        event.registerLayerDefinition(SpyOutfitModel.BASE_SLIM, () -> SpyOutfitModel.createBodyLayer(true, 0.08F));
+        event.registerLayerDefinition(SpyOutfitModel.BASE_WIDE, () -> SpyOutfitModel.createBodyLayer(false, 0.27F));
+        event.registerLayerDefinition(SpyOutfitModel.BASE_SLIM, () -> SpyOutfitModel.createBodyLayer(true, 0.27F));
         event.registerLayerDefinition(SpyOutfitModel.FULL_SLIM, () -> SpyOutfitModel.createFullSlimOutfitLayer(false));
         event.registerLayerDefinition(SpyOutfitModel.FULL_SLIM_WIDE_FIT, () -> SpyOutfitModel.createFullSlimOutfitLayer(true));
-        event.registerLayerDefinition(SpyOutfitModel.OUTER_WIDE, () -> SpyOutfitModel.createBodyLayer(false, 0.30F));
-        event.registerLayerDefinition(SpyOutfitModel.OUTER_SLIM, () -> SpyOutfitModel.createBodyLayer(true, 0.30F));
-        event.registerLayerDefinition(SpyOutfitModel.OUTER_FULL_SLIM, () -> SpyOutfitModel.createFullSlimOutfitLayer(false, 0.22F, 0.45F));
-        event.registerLayerDefinition(SpyOutfitModel.OUTER_FULL_SLIM_WIDE_FIT, () -> SpyOutfitModel.createFullSlimOutfitLayer(true, 0.22F, 0.45F));
+        event.registerLayerDefinition(SpyOutfitModel.OUTER_WIDE, () -> SpyOutfitModel.createBodyLayer(false, 0.44F));
+        event.registerLayerDefinition(SpyOutfitModel.OUTER_SLIM, () -> SpyOutfitModel.createBodyLayer(true, 0.44F));
+        event.registerLayerDefinition(SpyOutfitModel.OUTER_FULL_SLIM, () -> SpyOutfitModel.createFullSlimOutfitLayer(false, 0.36F, 0.50F));
+        event.registerLayerDefinition(SpyOutfitModel.OUTER_FULL_SLIM_WIDE_FIT, () -> SpyOutfitModel.createFullSlimOutfitLayer(true, 0.36F, 0.50F));
         event.registerLayerDefinition(SpyOutfitModel.HEAD_LAYER, () -> SpyOutfitModel.createHeadLayer(0.55F));
         event.registerLayerDefinition(SpyOutfitModel.HEAD_WITH_HAT_LAYER, SpyOutfitModel::createHeadWithHatLayer);
         event.registerLayerDefinition(CompowderModel.LAYER_LOCATION, CompowderModel::createBodyLayer);
@@ -153,26 +154,7 @@ public final class ModClientEvents {
         PlayerRenderer renderer = event.getSkin(skinName);
         if (renderer != null) {
             renderer.addLayer(new SpySuitRenderLayer(renderer));
-            renderer.addLayer(new XRayGlassesRenderLayer(renderer));
-            renderer.addLayer(new CatFightGloveRenderLayer(renderer));
-            renderer.addLayer(new IronFistRenderLayer(renderer));
-            renderer.addLayer(new FlashlightRingRenderLayer(renderer));
-            renderer.addLayer(new HologramMoodRingRenderLayer(renderer));
-            renderer.addLayer(new AntiGravityPropulsionRingRenderLayer(renderer));
-            renderer.addLayer(new GemstoneCuttingRingRenderLayer(renderer));
-            renderer.addLayer(new EjectabeaBraceletRenderLayer(renderer));
-            renderer.addLayer(new TitaniumSpiderWebRenderLayer(renderer));
-            renderer.addLayer(new GrapplingHookBeltRenderLayer(renderer));
-            renderer.addLayer(new ReversePolarisingHairclipRenderLayer(renderer));
-            renderer.addLayer(new ButterflyBarretteBombRenderLayer(renderer));
-            renderer.addLayer(new ButterflyLaserEmittingPendantRenderLayer(renderer));
-            renderer.addLayer(new HeadbandIlluminatorRenderLayer(renderer));
-            renderer.addLayer(new BananaClipBoomerangRenderLayer(renderer));
-            renderer.addLayer(new DynamiteExplodingDiamondEarringsRenderLayer(renderer));
-            renderer.addLayer(new UpwatiRenderLayer(renderer));
-            renderer.addLayer(new SecondSkinRenderLayer(renderer));
-            renderer.addLayer(new JetpackRenderLayer(renderer));
-            renderer.addLayer(new FauxSnakeskinParachutePurseRenderLayer(renderer));
+            renderer.addLayer(new WearableGadgetsRenderLayer(renderer));
         }
     }
 
