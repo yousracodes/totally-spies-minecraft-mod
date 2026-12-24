@@ -36,6 +36,7 @@ public final class ModClientEvents {
     public static void clientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             MenuScreens.register(ModMenus.HOVERBOARD.get(), HoverboardScreen::new);
+            MenuScreens.register(ModMenus.ANTIGRAVITY_MOTORCYCLE.get(), AntigravityMotorcycleScreen::new);
             MenuScreens.register(ModMenus.JETPACK.get(), JetpackScreen::new);
             MenuScreens.register(ModMenus.WOOHP_CRAFTING.get(), WoohpCraftingScreen::new);
             ItemProperties.register(
@@ -110,6 +111,7 @@ public final class ModClientEvents {
         event.registerLayerDefinition(SpyOutfitModel.HEAD_LAYER, () -> SpyOutfitModel.createHeadLayer(0.55F));
         event.registerLayerDefinition(SpyOutfitModel.HEAD_WITH_HAT_LAYER, SpyOutfitModel::createHeadWithHatLayer);
         event.registerLayerDefinition(CompowderModel.LAYER_LOCATION, CompowderModel::createBodyLayer);
+        event.registerLayerDefinition(AntigravityMotorcycleModel.LAYER_LOCATION, AntigravityMotorcycleModel::createBodyLayer);
     }
 
     @SubscribeEvent
@@ -125,6 +127,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(ModEntities.JERRY.get(), JerryRenderer::new);
         event.registerEntityRenderer(ModEntities.WOOHP_STAFF.get(), WoohpStaffRenderer::new);
         event.registerEntityRenderer(ModEntities.HOVERBOARD.get(), HoverboardRenderer::new);
+        event.registerEntityRenderer(ModEntities.ANTIGRAVITY_MOTORCYCLE.get(), AntigravityMotorcycleRenderer::new);
         event.registerEntityRenderer(ModEntities.HOLOGRAM_CLONE.get(), HologramCloneRenderer::new);
         event.registerEntityRenderer(ModEntities.EJECTABEA_MARBLE.get(), EjectabeaMarbleRenderer::new);
         event.registerEntityRenderer(ModEntities.BANANA_CLIP_BOOMERANG.get(), BananaClipBoomerangRenderer::new);

@@ -164,6 +164,7 @@ public final class MissionEvents {
         }
 
         AgentDataHelper.get(player).ifPresent(data -> {
+            MissionService.flushPendingProgressSync(player, data);
             if (!data.hasActiveMission() || data.getMissionState().isComplete()) {
                 LAST_TRAVEL_SAMPLE.remove(player.getUUID());
                 return;
@@ -269,6 +270,7 @@ public final class MissionEvents {
         LAST_GADGET_TICK.remove(id);
         LAST_RECON_TICK.remove(id);
         LAST_TRAVEL_SAMPLE.remove(id);
+        MissionService.clearProgressSync(id);
     }
 
     private static ServerPlayer resolveKiller(DamageSource source, LivingEntity victim) {

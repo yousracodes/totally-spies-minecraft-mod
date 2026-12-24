@@ -1,5 +1,6 @@
 package com.totallyspies.network;
 
+import com.totallyspies.entity.AntigravityMotorcycleEntity;
 import com.totallyspies.entity.HoverboardEntity;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,6 +26,8 @@ public record HoverboardInputPacket(int entityId, float forward, float strafe, b
         ServerPlayer player = context.getSender();
         if (player != null && player.getVehicle() instanceof HoverboardEntity board && board.getId() == packet.entityId) {
             board.acceptInput(player, packet.forward, packet.strafe, packet.jump, packet.boost);
+        } else if (player != null && player.getVehicle() instanceof AntigravityMotorcycleEntity bike && bike.getId() == packet.entityId) {
+            bike.acceptInput(player, packet.forward, packet.strafe, packet.jump, packet.boost);
         }
         context.setPacketHandled(true);
     }

@@ -137,8 +137,8 @@ public final class HairbrushGrappleRenderer extends EntityRenderer<HairbrushGrap
         MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
         VertexConsumer consumer = null;
 
-        for (Entity e : level.entitiesForRendering()) {
-            if (!(e instanceof HairbrushGrappleEntity hook) || !hook.isAlive()) {
+        for (HairbrushGrappleEntity hook : HairbrushGrappleEntity.clientHooks()) {
+            if (!hook.isAlive() || hook.level() != level) {
                 continue;
             }
             Entity owner = hook.getOwner();

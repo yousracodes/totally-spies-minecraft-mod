@@ -23,6 +23,7 @@ import com.totallyspies.item.HairbrushItem;
 import com.totallyspies.item.HairDryerItem;
 import com.totallyspies.item.HologramProjectingMoodRingItem;
 import com.totallyspies.item.HoverboardItem;
+import com.totallyspies.item.AntigravityMotorcycleItem;
 import com.totallyspies.item.InflatableLeadAnvilItem;
 import com.totallyspies.item.ImmobilizingStunTanLotionItem;
 import com.totallyspies.item.InstantHighlyConcentratedMegaFogSprayItem;
@@ -100,6 +101,11 @@ public final class ModItems {
     public static final RegistryObject<Item> HOVERBOARD = ITEMS.register(
             "hoverboard",
             () -> new HoverboardItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> ANTIGRAVITY_MOTORCYCLE = ITEMS.register(
+            "antigravity_motorcycle",
+            () -> new AntigravityMotorcycleItem(new Item.Properties().stacksTo(1))
     );
 
     public static final RegistryObject<Item> SUCTION_BOOTS = ITEMS.register(

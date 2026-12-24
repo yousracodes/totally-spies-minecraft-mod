@@ -13,6 +13,7 @@
     "client.LivingEntityRendererMixin",
     "client.JetpackPlayerModelMixin",
     "client.HairbrushHangingModelMixin",
+    "client.AntigravityMotorcycleRiderModelMixin",
     "client.HumanoidArmorLayerMixin",
     "client.BinocularsMouseHandlerMixin",
     "client.BinocularsPlayerItemInHandLayerMixin",

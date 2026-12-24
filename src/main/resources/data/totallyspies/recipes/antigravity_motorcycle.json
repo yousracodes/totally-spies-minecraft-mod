@@ -1,0 +1,21 @@
+{
+  "type": "totallyspies:woohp_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PEP",
+    "IRI",
+    "DBD"
+  ],
+  "key": {
+    "P": { "item": "minecraft:pink_dye" },
+    "E": { "item": "minecraft:ender_pearl" },
+    "I": { "item": "minecraft:iron_block" },
+    "R": { "item": "minecraft:redstone_block" },
+    "D": { "item": "minecraft:diamond" },
+    "B": { "item": "minecraft:blast_furnace" }
+  },
+  "result": {
+    "item": "totallyspies:antigravity_motorcycle",
+    "count": 1
+  }
+}

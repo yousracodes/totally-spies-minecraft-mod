@@ -9,14 +9,22 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class MissionService {
+    /** Minimum server ticks between full agent-data syncs caused by objective progress (e.g. vehicle travel). */
+    private static final int PROGRESS_SYNC_INTERVAL_TICKS = 40;
+    private static final Map<UUID, Integer> LAST_PROGRESS_SYNC_TICK = new HashMap<>();
+    private static final Set<UUID> PENDING_PROGRESS_SYNC = new HashSet<>();
+
     private MissionService() {
     }
 
@@ -285,10 +293,49 @@ public final class MissionService {
                 + " terminals hacked").withStyle(ChatFormatting.YELLOW), false);
 
         if (state.isComplete()) {
+            PENDING_PROGRESS_SYNC.remove(player.getUUID());
             completeMission(player, agentData, mission);
         } else {
+            syncProgressThrottled(player, agentData);
+        }
+    }
+
+    /**
+     * Continuous objectives (vehicle travel) advance every half second; sending the whole agent data each time is
+     * wasteful, so progress syncs at most every {@link #PROGRESS_SYNC_INTERVAL_TICKS}. The first update after a quiet
+     * period still syncs immediately; later ones are flushed by {@link #flushPendingProgressSync}.
+     */
+    private static void syncProgressThrottled(ServerPlayer player, AgentData agentData) {
+        UUID id = player.getUUID();
+        int now = player.server.getTickCount();
+        Integer last = LAST_PROGRESS_SYNC_TICK.get(id);
+        if (last == null || now - last >= PROGRESS_SYNC_INTERVAL_TICKS) {
+            LAST_PROGRESS_SYNC_TICK.put(id, now);
+            PENDING_PROGRESS_SYNC.remove(id);
+            AgentDataSync.sync(player, agentData);
+        } else {
+            PENDING_PROGRESS_SYNC.add(id);
+        }
+    }
+
+    /** Sends a throttled progress sync once its interval has passed. Called periodically from the player tick. */
+    public static void flushPendingProgressSync(ServerPlayer player, AgentData agentData) {
+        UUID id = player.getUUID();
+        if (!PENDING_PROGRESS_SYNC.contains(id)) {
+            return;
+        }
+        int now = player.server.getTickCount();
+        Integer last = LAST_PROGRESS_SYNC_TICK.get(id);
+        if (last == null || now - last >= PROGRESS_SYNC_INTERVAL_TICKS) {
+            LAST_PROGRESS_SYNC_TICK.put(id, now);
+            PENDING_PROGRESS_SYNC.remove(id);
             AgentDataSync.sync(player, agentData);
         }
+    }
+
+    public static void clearProgressSync(UUID playerId) {
+        LAST_PROGRESS_SYNC_TICK.remove(playerId);
+        PENDING_PROGRESS_SYNC.remove(playerId);
     }
 
     public static void recordGadgetUse(ServerPlayer player, AgentData agentData, String itemId) {

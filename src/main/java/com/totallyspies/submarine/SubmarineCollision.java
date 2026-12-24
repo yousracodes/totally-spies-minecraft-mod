@@ -64,8 +64,13 @@ public final class SubmarineCollision {
         if (e instanceof SubmarineEntity) return false;
         List<SubmarineEntity> subs = SubmarineTracker.all(e.level());
         if (subs.isEmpty()) return false;
+        double x = e.getX(), y = e.getY(), z = e.getZ();
         for (SubmarineEntity s : subs) {
-            if (s.isRemoved() || !s.getBoundingBox().inflate(0.5).contains(e.position())) continue;
+            if (s.isRemoved()) continue;
+            // Same test as getBoundingBox().inflate(0.5).contains(position()), without allocating per entity per tick.
+            AABB bb = s.getBoundingBox();
+            if (x < bb.minX - 0.5 || x >= bb.maxX + 0.5 || y < bb.minY - 0.5 || y >= bb.maxY + 0.5
+                    || z < bb.minZ - 0.5 || z >= bb.maxZ + 0.5) continue;
             if (s.isSealedFor(e)) return true;
         }
         return false;

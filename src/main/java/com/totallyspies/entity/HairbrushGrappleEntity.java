@@ -33,8 +33,10 @@ import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Projectile and persistent pink-rope tether entity fired by the Pink Hairbrush.
@@ -63,6 +65,9 @@ public class HairbrushGrappleEntity extends Projectile {
 
     private static final Map<Player, HairbrushGrappleEntity> ACTIVE_HOOKS =
             new MapMaker().weakKeys().makeMap();
+    /** Hooks loaded in the client level, so the tether renderer need not scan every rendered entity each frame. */
+    private static final Set<HairbrushGrappleEntity> CLIENT_HOOKS =
+            Collections.newSetFromMap(new MapMaker().weakKeys().makeMap());
 
     private static final EntityDataAccessor<Integer> DATA_OWNER_ID =
             SynchedEntityData.defineId(HairbrushGrappleEntity.class, EntityDataSerializers.INT);
@@ -220,9 +225,23 @@ public class HairbrushGrappleEntity extends Projectile {
         }
     }
 
+    /** Client-side hooks currently in a level; may include hooks of a level being unloaded, so check the level. */
+    public static Iterable<HairbrushGrappleEntity> clientHooks() {
+        return CLIENT_HOOKS;
+    }
+
+    @Override
+    public void onAddedToWorld() {
+        super.onAddedToWorld();
+        if (level().isClientSide) {
+            CLIENT_HOOKS.add(this);
+        }
+    }
+
     @Override
     public void onRemovedFromWorld() {
         super.onRemovedFromWorld();
+        CLIENT_HOOKS.remove(this);
         if (getOwner() instanceof Player player) {
             ACTIVE_HOOKS.remove(player, this);
         }

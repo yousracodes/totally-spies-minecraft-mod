@@ -8,6 +8,7 @@ import com.totallyspies.entity.GrapplingHookEntity;
 import com.totallyspies.entity.HairbrushGrappleEntity;
 import com.totallyspies.entity.HologramCloneEntity;
 import com.totallyspies.entity.HoverboardEntity;
+import com.totallyspies.entity.AntigravityMotorcycleEntity;
 import com.totallyspies.entity.InflatableAnvilEntity;
 import com.totallyspies.entity.IronFistEntity;
 import com.totallyspies.entity.JerryEntity;
@@ -125,6 +126,16 @@ public final class ModEntities {
                     .updateInterval(1)
                     .fireImmune()
                     .build("hoverboard")
+    );
+
+    public static final RegistryObject<EntityType<AntigravityMotorcycleEntity>> ANTIGRAVITY_MOTORCYCLE = ENTITY_TYPES.register(
+            "antigravity_motorcycle",
+            () -> EntityType.Builder.<AntigravityMotorcycleEntity>of(AntigravityMotorcycleEntity::new, MobCategory.MISC)
+                    .sized(1.2F, 0.9F)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .build("antigravity_motorcycle")
     );
 
     public static final RegistryObject<EntityType<HologramCloneEntity>> HOLOGRAM_CLONE = ENTITY_TYPES.register(
