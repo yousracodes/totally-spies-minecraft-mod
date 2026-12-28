@@ -10,6 +10,7 @@ import com.totallyspies.item.JetpackItem;
 import com.totallyspies.item.TrackingDeviceItem;
 import com.totallyspies.item.XRayGlassesItem;
 import com.totallyspies.network.AgentDataSync;
+import com.totallyspies.submarine.JetEntity;
 import com.totallyspies.submarine.SubmarineEntity;
 import com.totallyspies.world.ModDimensions;
 import net.minecraft.ChatFormatting;
@@ -228,6 +229,9 @@ public final class MissionEvents {
         }
         if (vehicle instanceof AntigravityMotorcycleEntity) {
             return "motorcycle";
+        }
+        if (vehicle instanceof JetEntity) {   // a kind of SubmarineEntity, but it must not count for submarine missions
+            return "jet";
         }
         if (vehicle instanceof SubmarineEntity) {
             return "submarine";

@@ -5,6 +5,7 @@ import com.totallyspies.block.ButterflyBarretteBombBlock;
 import com.totallyspies.block.CompowderBlock;
 import com.totallyspies.block.FlashlightLightBlock;
 import com.totallyspies.block.FreezeSprayBlock;
+import com.totallyspies.block.GadgetDisplayBlock;
 import com.totallyspies.block.GadgetWorkbenchBlock;
 import com.totallyspies.block.GladisTerminalBlock;
 import com.totallyspies.block.HackingTerminalBlock;
@@ -357,6 +358,17 @@ public final class ModBlocks {
                     .instabreak()
                     .sound(SoundType.METAL)
                     .noLootTable())
+    );
+
+    public static final RegistryObject<Block> GADGET_DISPLAY = BLOCKS.register(
+            "gadget_display",
+            () -> new GadgetDisplayBlock(Block.Properties.copy(Blocks.PINK_WOOL)
+                    .noOcclusion()
+                    .dynamicShape()
+                    .strength(0.2F)
+                    .sound(SoundType.METAL)
+                    .noLootTable()
+                    .pushReaction(PushReaction.DESTROY))
     );
 
     public static final RegistryObject<Block> FLASHLIGHT_LIGHT = BLOCKS.register(

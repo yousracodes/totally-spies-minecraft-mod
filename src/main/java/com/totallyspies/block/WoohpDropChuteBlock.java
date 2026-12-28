@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -62,12 +63,18 @@ public class WoohpDropChuteBlock extends Block {
     }
 
     @Override
-    public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
-        if (!level.isClientSide && entity instanceof ServerPlayer serverPlayer && serverPlayer.isShiftKeyDown()
-                && !state.getValue(ACTIVE) && level instanceof ServerLevel serverLevel) {
-            triggerSuction(serverLevel, pos, state, serverPlayer);
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        // stepOn never fires here: the chute is only 2 pixels tall, so the game reports the block below it.
+        // Launch from the scheduled tick instead of teleporting in the middle of the player's own movement.
+        if (level instanceof ServerLevel serverLevel && !state.getValue(ACTIVE) && isCrouchingOnTop(entity, pos)
+                && !serverLevel.getBlockTicks().hasScheduledTick(pos, this)) {
+            serverLevel.scheduleTick(pos, this, 1);
         }
-        super.stepOn(level, pos, state, entity);
+    }
+
+    private static boolean isCrouchingOnTop(Entity entity, BlockPos pos) {
+        return entity instanceof ServerPlayer player && player.isShiftKeyDown() && !player.isSpectator()
+                && player.blockPosition().equals(pos);
     }
 
     private void triggerSuction(ServerLevel level, BlockPos pos, BlockState state, ServerPlayer player) {
@@ -111,6 +118,13 @@ public class WoohpDropChuteBlock extends Block {
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(ACTIVE)) {
             level.setBlock(pos, state.setValue(ACTIVE, false), Block.UPDATE_ALL);
+            return;
+        }
+        for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, new AABB(pos))) {
+            if (isCrouchingOnTop(player, pos)) {
+                triggerSuction(level, pos, state, player);
+                return;
+            }
         }
     }
 }

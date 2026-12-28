@@ -6,6 +6,7 @@ import com.totallyspies.config.TotallySpiesConfig;
 import com.totallyspies.item.FlashlightRingItem;
 import com.totallyspies.item.HeadbandIlluminatorItem;
 import com.totallyspies.registry.ModBlocks;
+import com.totallyspies.submarine.SubmarineHeadlights;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
@@ -46,7 +47,14 @@ public final class FlashlightRingEvents {
                 return true;
             }
         }
-        return false;
+        return SubmarineHeadlights.isTracked(level, pos);
+    }
+
+    /** Removes a light block unless a player or submarine still uses it. */
+    public static void removeUntrackedLight(ServerLevel level, BlockPos pos) {
+        if (level.isLoaded(pos) && !isPositionTracked(level, pos)) {
+            FlashlightLightBlock.removeLightBlock(level, pos, level.getBlockState(pos));
+        }
     }
 
     @SubscribeEvent
@@ -162,7 +170,7 @@ public final class FlashlightRingEvents {
         return null;
     }
 
-    private static boolean canHostLight(ServerLevel level, BlockPos pos) {
+    public static boolean canHostLight(ServerLevel level, BlockPos pos) {
         if (!level.isInWorldBounds(pos) || !level.isLoaded(pos)) {
             return false;
         }
@@ -173,7 +181,7 @@ public final class FlashlightRingEvents {
         return state.is(Blocks.WATER) && state.getFluidState().isSource();
     }
 
-    private static boolean placeLight(ServerLevel level, BlockPos pos) {
+    public static boolean placeLight(ServerLevel level, BlockPos pos) {
         BlockState existing = level.getBlockState(pos);
         if (existing.is(ModBlocks.FLASHLIGHT_LIGHT.get())) {
             level.scheduleTick(pos, ModBlocks.FLASHLIGHT_LIGHT.get(), FlashlightLightBlock.CLEANUP_CHECK_TICKS);

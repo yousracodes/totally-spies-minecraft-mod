@@ -68,6 +68,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.ALL_WEATHER_UMBRELLA.get());
                         output.accept(ModItems.DYNAMITE_EXPLODING_DIAMOND_EARRINGS.get());
                         output.accept(SubmarineRegistry.SUBMARINE_ITEM.get());
+                        output.accept(SubmarineRegistry.JET_ITEM.get());
                     })
                     .build()
     );

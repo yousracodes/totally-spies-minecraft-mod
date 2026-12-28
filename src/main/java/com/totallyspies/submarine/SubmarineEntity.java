@@ -1,10 +1,10 @@
 package com.totallyspies.submarine;
 
-import com.totallyspies.submarine.SubmarineGeometry.Part;
 import com.totallyspies.submarine.SubmarineGeometry.Seat;
 import com.totallyspies.config.TotallySpiesConfig;
 import com.totallyspies.submarine.math.*;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -34,10 +34,13 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -71,9 +74,9 @@ public class SubmarineEntity extends Entity {
     private static final EntityDataAccessor<Byte> DATA_LIGHT_MODE = SynchedEntityData.defineId(SubmarineEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Integer> DATA_FUEL = SynchedEntityData.defineId(SubmarineEntity.class, EntityDataSerializers.INT);
     @SuppressWarnings("unchecked")
-    private static final EntityDataAccessor<Optional<UUID>>[] DATA_SEATS = new EntityDataAccessor[SubmarineGeometry.SEATS.length];
+    private static final EntityDataAccessor<Optional<UUID>>[] DATA_SEATS = new EntityDataAccessor[HullShape.MAX_SEATS];
     @SuppressWarnings("unchecked")
-    private static final EntityDataAccessor<ItemStack>[] DATA_TABLE_ITEMS = new EntityDataAccessor[SubmarineGeometry.TABLE_SPOTS.length];
+    private static final EntityDataAccessor<ItemStack>[] DATA_TABLE_ITEMS = new EntityDataAccessor[HullShape.MAX_TABLES];
     static {
         for (int i = 0; i < DATA_SEATS.length; i++)
             DATA_SEATS[i] = SynchedEntityData.defineId(SubmarineEntity.class, EntityDataSerializers.OPTIONAL_UUID);
@@ -85,35 +88,23 @@ public class SubmarineEntity extends Entity {
     public static final int LIGHT_MODES = 3;   // 0 = magenta, 1 = cyan, 2 = dim
     public static final String TAG_SUBMARINE_DATA = "SubmarineData";
 
-    // ---- static collision data (local frame) ---------------------------------------------------------------
-    private static final List<Box> SOLID = toBoxes(SubmarineGeometry.SOLID);
-    private static final List<Box> TERRAIN = toBoxes(SubmarineGeometry.TERRAIN);
-    private static final List<Box> CABIN = toBoxes(SubmarineGeometry.CABIN);
-    private static final List<Box> AIRLOCK = toBoxes(SubmarineGeometry.AIRLOCK);
-    @SuppressWarnings("unchecked")
-    private static final List<Box>[] SOLID_BY_DOORS = new List[4];
-    static {
-        for (int m = 0; m < 4; m++) {
-            List<Box> l = new ArrayList<>(SOLID);
-            if ((m & 1) != 0) l.addAll(toBoxes(SubmarineGeometry.HATCH_OUTER));
-            if ((m & 2) != 0) l.addAll(toBoxes(SubmarineGeometry.DOOR_INNER));
-            SOLID_BY_DOORS[m] = List.copyOf(l);
-        }
-    }
-    private static final Box HULL_EXTENT = new Box(-SubmarineGeometry.HALF_WIDTH, 0, -SubmarineGeometry.HALF_LENGTH,
-            SubmarineGeometry.HALF_WIDTH, SubmarineGeometry.HEIGHT, SubmarineGeometry.HALF_LENGTH);
+    /** Local-space geometry of this kind of hull. Called from the Entity constructor, so it must not use fields. */
+    public HullShape shape() { return HullShape.SUBMARINE; }
 
-    private static List<Box> toBoxes(double[][] a) {
-        List<Box> l = new ArrayList<>(a.length);
-        for (double[] b : a) l.add(Box.of(b));
-        return List.copyOf(l);
-    }
+    /** Part of the translation keys ("message.totallyspies.<key>.no_fuel" and so on). */
+    public String hullKey() { return "submarine"; }
+
+    protected Component message(String id, Object... args) { return Component.translatable("message.totallyspies." + hullKey() + "." + id, args); }
+
+    protected SubPhysics.Tuning tuning() { return SubmarineConfig.tuning(); }
+
+    protected double maxHealth() { return SubmarineConfig.hullHealth(); }
 
     // ---- state ----------------------------------------------------------------------------------------------
     public final AirlockController airlock = new AirlockController();
-    private final SubPhysics physics = new SubPhysics();
-    private final SubPhysics.Env env = new SubPhysics.Env();
-    private int pilotInput;
+    protected final SubPhysics physics = new SubPhysics();
+    protected final SubPhysics.Env env = new SubPhysics.Env();
+    protected int pilotInput;
     private int lightsToggleCooldown;
     private float health = -1;
     private int lightMode;
@@ -123,6 +114,7 @@ public class SubmarineEntity extends Entity {
     private final SimpleContainer starboardStorage = new SubContainer(27);
     private final SimpleContainer engineFuel = new SubContainer(9);
     private int fuelTicks;
+    private final SubmarineHeadlights headlights = new SubmarineHeadlights();
     private int noFuelNotifyCooldown;
     private double lastSweepX = Double.NaN, lastSweepY, lastSweepZ; private float lastSweepYaw;
 
@@ -145,7 +137,7 @@ public class SubmarineEntity extends Entity {
     @Override
     protected void defineSynchedData() {
         entityData.define(DATA_YAW, 0F);
-        entityData.define(DATA_HEALTH, (float) SubmarineConfig.hullHealth());
+        entityData.define(DATA_HEALTH, (float) maxHealth());
         entityData.define(DATA_DOORS, (byte) 0);
         entityData.define(DATA_WATER, (byte) 0);
         entityData.define(DATA_FLAGS, (byte) 0);
@@ -166,18 +158,18 @@ public class SubmarineEntity extends Entity {
     }
 
     public List<Box> solidBoxes() {
-        return SOLID_BY_DOORS[(airlock.outerSolid() ? 1 : 0) | (airlock.innerSolid() ? 2 : 0)];
+        return shape().solid(airlock.outerSolid(), airlock.innerSolid());
     }
 
     @Override
     protected AABB makeBoundingBox() {
-        Box b = new SubFrame(getX(), getY(), getZ(), getYRot()).enclosingWorldBox(HULL_EXTENT);
+        Box b = new SubFrame(getX(), getY(), getZ(), getYRot()).enclosingWorldBox(shape().extent);
         return new AABB(b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ);
     }
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        return getBoundingBox().inflate(lightsOn() ? 14 : 2);   // 2: exterior detail (sail, fins) pokes past the hull box
+        return getBoundingBox().inflate(lightsOn() ? 28 : 5);   // 5: exterior detail (wings, engines, nose) pokes past the hull box
     }
 
     @Override public boolean isPickable() { return false; }        // interactions use local-space raycasts instead
@@ -190,10 +182,10 @@ public class SubmarineEntity extends Entity {
 
     // ---- occupancy --------------------------------------------------------------------------------------------
     /** True when the entity's feet are inside the cabin or airlock (in the given frame). Seated passengers excluded. */
-    public static boolean feetInside(SubFrame f, Entity e) {
+    public boolean feetInside(SubFrame f, Entity e) {
         double lx = f.localX(e.getX(), e.getZ()), ly = f.localY(e.getY()) + 0.05, lz = f.localZ(e.getX(), e.getZ());
-        for (Box b : CABIN) if (b.inflate(0.05).contains(lx, ly, lz)) return true;
-        for (Box b : AIRLOCK) if (b.inflate(0.05).contains(lx, ly, lz)) return true;
+        for (Box b : shape().cabin) if (b.inflate(0.05).contains(lx, ly, lz)) return true;
+        for (Box b : shape().airlock) if (b.inflate(0.05).contains(lx, ly, lz)) return true;
         return false;
     }
 
@@ -205,15 +197,15 @@ public class SubmarineEntity extends Entity {
         SubFrame f = collisionFrameFor(e);
         double lx = f.localX(e.getX(), e.getZ()), lz = f.localZ(e.getX(), e.getZ());
         double ly = f.localY(e.getY()) + 0.05, ey = f.localY(e.getEyeY());
-        for (Box b : CABIN) if (b.inflate(0.05).contains(lx, ly, lz) && b.inflate(0.3).contains(lx, ey, lz)) return true;
-        if (airlock.airlockDry(isInWaterFlag())) for (Box b : AIRLOCK) if (b.inflate(0.05).contains(lx, ly, lz)) return true;
+        for (Box b : shape().cabin) if (b.inflate(0.05).contains(lx, ly, lz) && b.inflate(0.3).contains(lx, ey, lz)) return true;
+        if (!shape().airlock.isEmpty() && airlock.airlockDry(isInWaterFlag())) for (Box b : shape().airlock) if (b.inflate(0.05).contains(lx, ly, lz)) return true;
         return false;
     }
 
     public boolean pointSealed(double wx, double wy, double wz, SubFrame f) {
         double lx = f.localX(wx, wz), ly = f.localY(wy), lz = f.localZ(wx, wz);
-        for (Box b : CABIN) if (b.contains(lx, ly, lz)) return true;
-        if (airlock.airlockDry(isInWaterFlag())) for (Box b : AIRLOCK) if (b.contains(lx, ly, lz)) return true;
+        for (Box b : shape().cabin) if (b.contains(lx, ly, lz)) return true;
+        if (!shape().airlock.isEmpty() && airlock.airlockDry(isInWaterFlag())) for (Box b : shape().airlock) if (b.contains(lx, ly, lz)) return true;
         return false;
     }
 
@@ -253,11 +245,15 @@ public class SubmarineEntity extends Entity {
         propellerAngleO = propellerAngle;
         propellerAngle += throttle() * 40F * thrusterDeploy;
         if (clientCollisionFrame == null) clientCollisionFrame = frame();
+        clientEffects();
+    }
+
+    protected void clientEffects() {
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.totallyspies.submarine.client.SubmarineClientFx.tick(this));
     }
 
     private void serverTick(SubFrame prev) {
-        if (health < 0) health = (float) SubmarineConfig.hullHealth();
+        if (health < 0) health = (float) maxHealth();
         validateSeats();
         LivingEntity pilot = pilot();
         if (pilot == null) pilotInput = testInput;
@@ -266,15 +262,15 @@ public class SubmarineEntity extends Entity {
 
         int moveInput = pilotInput & SubPhysics.MOVE_MASK;
         if (moveInput != 0 && testInput == 0) {
-            if (!consumeFuelForTick()) {
+            if (!burnFuel()) {
                 moveInput = 0;
                 if (pilot instanceof ServerPlayer sp && noFuelNotifyCooldown <= 0) {
-                    sp.displayClientMessage(Component.translatable("message.totallyspies.submarine.no_fuel"), true);
+                    sp.displayClientMessage(message("no_fuel"), true);
                     level().playSound(null, getX(), getY(), getZ(), SoundEvents.DISPENSER_FAIL, SoundSource.NEUTRAL, 0.4F, 0.8F);
                     noFuelNotifyCooldown = 40;
                 }
             } else if (pilot instanceof ServerPlayer sp && tickCount % 20 == 0) {
-                sp.displayClientMessage(Component.translatable("message.totallyspies.submarine.fuel_status", formatFuel(totalFuelTicks())), true);
+                sp.displayClientMessage(message("fuel_status", formatFuel(totalFuelTicks())), true);
             }
         }
 
@@ -283,11 +279,12 @@ public class SubmarineEntity extends Entity {
                 && moveInput == 0
                 && Math.abs(physics.forward) < 1.0E-4
                 && Math.abs(physics.vertical) < 1.0E-4
-                && Math.abs(physics.yawRate) < 1.0E-4;
+                && Math.abs(physics.yawRate) < 1.0E-4
+                && canIdle();
 
         if (!isIdleParked) {
             sampleEnvironment();
-            physics.step(moveInput, env, SubmarineConfig.tuning());
+            physics.step(moveInput, env, tuning());
             moveWithTerrainCollision(prev);
             SubFrame next = frame();
             deltaYaw = next.yaw - prev.yaw;
@@ -303,17 +300,19 @@ public class SubmarineEntity extends Entity {
             }
         }
 
+        headlights.tick(this);
         airlock.tick(hatchSubmerged());
         entityData.set(DATA_DOORS, (byte) ((airlock.outerTarget ? 1 : 0) | (airlock.innerTarget ? 2 : 0)));
         entityData.set(DATA_WATER, (byte) Math.round(airlock.water * 20));
         entityData.set(DATA_YAW, getYRot());
         entityData.set(DATA_HEALTH, health);
-        entityData.set(DATA_FUEL, totalFuelTicks());
+        // Only drives the furnace gauge: twice a second is plenty, and saves a fuel lookup and a packet every tick.
+        if (tickCount % 10 == 0) entityData.set(DATA_FUEL, totalFuelTicks());
         int flags = entityData.get(DATA_FLAGS) & FLAG_LIGHTS;
-        if ((pilot != null && (fuelTicks > 0 || hasQueuedFuel())) || Math.abs(physics.forward) > 0.01) flags |= FLAG_THRUSTERS;
+        if (thrustersActive(pilot)) flags |= FLAG_THRUSTERS;
         if (env.inWater) flags |= FLAG_IN_WATER;
         entityData.set(DATA_FLAGS, (byte) flags);
-        entityData.set(DATA_THROTTLE, (byte) Mth.clamp(Math.round(physics.forward / SubmarineConfig.tuning().maxForward * 100), -100, 100));
+        entityData.set(DATA_THROTTLE, (byte) Mth.clamp(Math.round(physics.forward / tuning().maxForward * 100), -100, 100));
 
         if (tickCount % 20 == 0) {
             refreshOccupantEffects();
@@ -321,13 +320,22 @@ public class SubmarineEntity extends Entity {
         }
     }
 
-    private void sampleEnvironment() {
+    /** A parked hull may skip physics. The submarine always may: it hovers, or lies where it settled. */
+    protected boolean canIdle() { return true; }
+
+    protected boolean thrustersActive(@Nullable LivingEntity pilot) {
+        return (pilot != null && hasFuel()) || Math.abs(physics.forward) > 0.01;
+    }
+
+    protected boolean hasFuel() { return fuelTicks > 0 || hasQueuedFuel(); }
+
+    protected void sampleEnvironment() {
         SubFrame f = frame();
         env.inWater = waterAt(f, 0, 0.3, 0) || waterAt(f, 0, 0.3, 4) || waterAt(f, 0, 0.3, -4);
         env.canRise = waterAt(f, 0, 1.15, 0);
     }
 
-    private boolean waterAt(SubFrame f, double lx, double ly, double lz) {
+    protected boolean waterAt(SubFrame f, double lx, double ly, double lz) {
         BlockPos p = BlockPos.containing(f.worldX(lx, lz), f.worldY(ly), f.worldZ(lx, lz));
         return level().getFluidState(p).is(FluidTags.WATER);
     }
@@ -388,18 +396,36 @@ public class SubmarineEntity extends Entity {
 
     /** Hull vs terrain: coarse hull slabs (oriented boxes) against block collision shapes, plus loaded-chunk check. */
     public boolean blocked(SubFrame f) {
-        Box enc = f.enclosingWorldBox(HULL_EXTENT);
+        Box enc = f.enclosingWorldBox(shape().terrainExtent);
         AABB area = new AABB(enc.minX, enc.minY, enc.minZ, enc.maxX, enc.maxY, enc.maxZ);
         if (!level().hasChunksAt(BlockPos.containing(area.minX, area.minY, area.minZ), BlockPos.containing(area.maxX, area.maxY, area.maxZ)))
             return true;
         if (!level().getWorldBorder().isWithinBounds(area)) return true;
+        if (onlyAir(enc)) return false;
         for (VoxelShape shape : level().getBlockCollisions(null, area)) {
             for (AABB a : shape.toAabbs()) {
                 Box w = new Box(a.minX, a.minY, a.minZ, a.maxX, a.maxY, a.maxZ);
-                if (ObbTerrain.anyHit(TERRAIN, f, List.of(w), 1.0E-3)) return true;
+                if (ObbTerrain.anyHit(shape().terrain, f, List.of(w), 1.0E-3)) return true;
             }
         }
         return false;
+    }
+
+    /** Fast way out for hulls in the open sky: true if every chunk section the box touches is empty.
+     *  Looks one block further, because fences and walls collide above their own block. Chunks must be loaded. */
+    private boolean onlyAir(Box b) {
+        Level level = level();
+        int minY = Math.max(level.getMinSection(), SectionPos.blockToSectionCoord(Mth.floor(b.minY) - 1));
+        int maxY = Math.min(level.getMaxSection() - 1, SectionPos.blockToSectionCoord(Mth.floor(b.maxY) + 1));
+        int maxX = SectionPos.blockToSectionCoord(Mth.floor(b.maxX) + 1), maxZ = SectionPos.blockToSectionCoord(Mth.floor(b.maxZ) + 1);
+        for (int cx = SectionPos.blockToSectionCoord(Mth.floor(b.minX) - 1); cx <= maxX; cx++) {
+            for (int cz = SectionPos.blockToSectionCoord(Mth.floor(b.minZ) - 1); cz <= maxZ; cz++) {
+                ChunkAccess chunk = level.getChunk(cx, cz, ChunkStatus.FULL, false);
+                if (chunk == null) return false;
+                for (int sy = minY; sy <= maxY; sy++) if (!chunk.getSection(level.getSectionIndexFromSectionY(sy)).hasOnlyAir()) return false;
+            }
+        }
+        return true;
     }
 
     /** Server side: rigidly move non-player occupants (mobs, items, armour stands) with the hull. Players move
@@ -462,7 +488,8 @@ public class SubmarineEntity extends Entity {
         if (!Double.isNaN(lastSweepX) && Math.abs(f.x - lastSweepX) + Math.abs(f.y - lastSweepY) + Math.abs(f.z - lastSweepZ) < 0.25
                 && Math.abs(Mth.wrapDegrees(f.yaw - lastSweepYaw)) < 3) return;
         lastSweepX = f.x; lastSweepY = f.y; lastSweepZ = f.z; lastSweepYaw = f.yaw;
-        Box enc = f.enclosingWorldBox(HULL_EXTENT);
+        Box enc = f.enclosingWorldBox(shape().terrainExtent);
+        if (onlyAir(enc)) return;
         List<Box> singleCell = new ArrayList<>(1);
         singleCell.add(null);
         for (BlockPos p : BlockPos.betweenClosed(Mth.floor(enc.minX), Mth.floor(enc.minY), Mth.floor(enc.minZ),
@@ -472,7 +499,7 @@ public class SubmarineEntity extends Entity {
             if (!s.getCollisionShape(level(), p).isEmpty()) continue;
             if (!(s.canBeReplaced() || s.getPistonPushReaction() == PushReaction.DESTROY)) continue;
             singleCell.set(0, new Box(p.getX() + 0.25, p.getY() + 0.25, p.getZ() + 0.25, p.getX() + 0.75, p.getY() + 0.75, p.getZ() + 0.75));
-            if (ObbTerrain.anyHit(TERRAIN, f, singleCell, 0)) level().destroyBlock(p.immutable(), false);
+            if (ObbTerrain.anyHit(shape().terrain, f, singleCell, 0)) level().destroyBlock(p.immutable(), false);
         }
     }
 
@@ -520,21 +547,21 @@ public class SubmarineEntity extends Entity {
     }
 
     public boolean trySit(Player player, int seat) {
-        if (player.isPassenger() || seat < 0 || seat >= DATA_SEATS.length) return false;
+        if (player.isPassenger() || seat < 0 || seat >= shape().seats.length) return false;
         Optional<UUID> cur = entityData.get(DATA_SEATS[seat]);
         if (cur.isPresent() && getPassengers().stream().anyMatch(p -> p.getUUID().equals(cur.get()))) {
-            player.displayClientMessage(Component.translatable("message.totallyspies.submarine.seat_taken"), true);
+            player.displayClientMessage(message("seat_taken"), true);
             return false;
         }
         entityData.set(DATA_SEATS[seat], Optional.of(player.getUUID()));
         if (!player.startRiding(this)) { entityData.set(DATA_SEATS[seat], Optional.empty()); return false; }
-        if (seat == 0) player.displayClientMessage(Component.translatable("message.totallyspies.submarine.pilot_help"), true);
+        if (seat == 0) player.displayClientMessage(message("pilot_help"), true);
         return true;
     }
 
     @Override
     protected boolean canAddPassenger(Entity passenger) {
-        return seatOf(passenger) >= 0 && getPassengers().size() < DATA_SEATS.length;
+        return seatOf(passenger) >= 0 && getPassengers().size() < shape().seats.length;
     }
 
     @Override
@@ -552,7 +579,7 @@ public class SubmarineEntity extends Entity {
     protected void positionRider(Entity passenger, Entity.MoveFunction move) {
         int seat = seatOf(passenger);
         if (seat < 0) { super.positionRider(passenger, move); return; }
-        Seat s = SubmarineGeometry.SEATS[seat];
+        Seat s = shape().seats[seat];
         SubFrame f = frame();
         move.accept(passenger, f.worldX(s.x(), s.z()), f.worldY(s.y() - 0.45) + passenger.getMyRidingOffset(), f.worldZ(s.x(), s.z()));
         passenger.setYRot(passenger.getYRot() + deltaYaw);
@@ -563,7 +590,7 @@ public class SubmarineEntity extends Entity {
     @Override
     public void onPassengerTurned(Entity passenger) {
         int seat = seatOf(passenger);
-        if (seat >= 0) clampRotation(passenger, getYRot() + SubmarineGeometry.SEATS[seat].yawOffset());
+        if (seat >= 0) clampRotation(passenger, getYRot() + shape().seats[seat].yawOffset());
     }
 
     private static void clampRotation(Entity passenger, float seatYaw) {
@@ -585,7 +612,7 @@ public class SubmarineEntity extends Entity {
         SubFrame f = frame();
         AABB bb = passenger.getBoundingBox();
         double half = bb.getXsize() / 2, h = bb.getYsize();
-        for (double[] sp : SubmarineGeometry.SEATS[seat].standSpots()) {
+        for (double[] sp : shape().seats[seat].standSpots()) {
             Box local = Box.feet(sp[0], sp[1], sp[2], half, h);
             if (LocalCollider.anyIntersect(local, solidBoxes())) continue;
             double wx = f.worldX(sp[0], sp[2]), wy = f.worldY(sp[1]), wz = f.worldZ(sp[0], sp[2]);
@@ -600,13 +627,13 @@ public class SubmarineEntity extends Entity {
 
     /** GameTest hook: drive without a pilot. */
     void setInputForTest(int bits) { testInput = bits; }
-    private int testInput;
+    protected int testInput;
 
     // ---- controls & interaction -------------------------------------------------------------------------------
     public void setPilotInput(ServerPlayer sender, int bits) {
         if (!isPilot(sender)) return;
         if ((bits & SubPhysics.LIGHTS_TOGGLE) != 0 && lightsToggleCooldown == 0) { toggleLights(); lightsToggleCooldown = 8; }
-        pilotInput = bits & SubPhysics.MOVE_MASK;
+        pilotInput = bits & (canBoost() ? SubPhysics.MOVE_MASK | SubPhysics.BOOST : SubPhysics.MOVE_MASK);
     }
 
     public void toggleLights() {
@@ -615,33 +642,40 @@ public class SubmarineEntity extends Entity {
         level().playSound(null, getX(), getY(), getZ(), SoundEvents.LEVER_CLICK, SoundSource.NEUTRAL, 0.5F, 1.3F);
     }
 
-    /** Server: a validated click on one of the parts (see SubmarineNetwork.PartActionPacket). */
-    public void interactPart(ServerPlayer player, Part part) {
+    public boolean canBoost() { return false; }
+
+    /** Whether right-clicking the bare hull with this item does something (see interactHull). */
+    public boolean canUseOnHull(ItemStack held) { return false; }
+
+    /** Server: a validated right-click on the bare hull. */
+    public void interactHull(ServerPlayer player) {}
+
+    /** Server: limits each player to one action per 4 ticks. */
+    protected boolean actionTooSoon(ServerPlayer player) {
         long now = level().getGameTime();
         Long last = lastAction.get(player.getUUID());
-        if (last != null && now - last < 4) return;
+        if (last != null && now - last < 4) return true;
         lastAction.put(player.getUUID(), now);
-        switch (part) {
-            case SEAT_PILOT -> trySit(player, 0);
-            case SEAT_SOFA_1 -> trySit(player, 1);
-            case SEAT_SOFA_2 -> trySit(player, 2);
-            case SEAT_SOFA_3 -> trySit(player, 3);
+        return false;
+    }
+
+    /** Server: a validated click on one of the parts (see SubmarineNetwork.PartActionPacket). */
+    public void interactPart(ServerPlayer player, HullShape.Part part) {
+        if (actionTooSoon(player)) return;
+        switch (part.action()) {
+            case SEAT -> trySit(player, part.index());
             case HATCH_OUTER -> { airlock.clickOuter(); playDoor(); }
             case DOOR_INNER -> { airlock.clickInner(); playDoor(); }
-            case STORAGE_PORT -> openContainer(player, portStorage, 3, "container.totallyspies.submarine.storage_port");
-            case STORAGE_STARBOARD -> openContainer(player, starboardStorage, 3, "container.totallyspies.submarine.storage_starboard");
-            case ENGINE -> openContainer(player, engineFuel, 1, "container.totallyspies.submarine.engine");
+            case STORAGE_PORT -> openContainer(player, portStorage, 3, "storage_port");
+            case STORAGE_STARBOARD -> openContainer(player, starboardStorage, 3, "storage_starboard");
+            case ENGINE -> openContainer(player, engineFuel, 1, "engine");
             case CONSOLE -> toggleLights();
             case LIGHT_PANEL -> {
                 lightMode = (lightMode + 1) % LIGHT_MODES;
                 entityData.set(DATA_LIGHT_MODE, (byte) lightMode);
                 level().playSound(null, getX(), getY(), getZ(), SoundEvents.STONE_BUTTON_CLICK_ON, SoundSource.NEUTRAL, 0.5F, 1.4F);
             }
-            case TABLE_COFFEE_1 -> interactTableSpot(player, 0);
-            case TABLE_COFFEE_2 -> interactTableSpot(player, 1);
-            case TABLE_COFFEE_3 -> interactTableSpot(player, 2);
-            case TABLE_CORNER_1 -> interactTableSpot(player, 3);
-            case TABLE_CORNER_2 -> interactTableSpot(player, 4);
+            case TABLE -> interactTableSpot(player, part.index());
         }
     }
 
@@ -676,7 +710,8 @@ public class SubmarineEntity extends Entity {
 
     private void openContainer(ServerPlayer player, SimpleContainer c, int rows, String title) {
         MenuType<?> type = rows == 3 ? MenuType.GENERIC_9x3 : rows == 2 ? MenuType.GENERIC_9x2 : MenuType.GENERIC_9x1;
-        player.openMenu(new SimpleMenuProvider((id, inv, p) -> new NoNestingChestMenu(type, id, inv, c, rows), Component.translatable(title)));
+        player.openMenu(new SimpleMenuProvider((id, inv, p) -> new NoNestingChestMenu(type, id, inv, c, rows),
+                Component.translatable("container.totallyspies." + hullKey() + "." + title)));
     }
 
     /** ChestMenu variant that prevents placing another Spy Submarine HQ inside a submarine's own containers. */
@@ -696,7 +731,8 @@ public class SubmarineEntity extends Entity {
     }
 
     // ---- engine fuel ------------------------------------------------------------------------------------------
-    private boolean consumeFuelForTick() {
+    /** Uses one tick's worth of fuel; false if there is none. */
+    protected boolean burnFuel() {
         if (fuelTicks > 0) {
             fuelTicks--;
             return true;
@@ -782,8 +818,10 @@ public class SubmarineEntity extends Entity {
         }
     }
 
+    protected Item packedItem() { return SubmarineRegistry.SUBMARINE_ITEM.get(); }
+
     public ItemStack createPackedItem() {
-        ItemStack stack = new ItemStack(SubmarineRegistry.SUBMARINE_ITEM.get());
+        ItemStack stack = new ItemStack(packedItem());
         if (hasStoredContents() || lightMode != 0 || lightsOn()) {
             CompoundTag data = new CompoundTag();
             data.put("PortStorage", portStorage.createTag());
@@ -836,8 +874,8 @@ public class SubmarineEntity extends Entity {
             destroy(!creative || hasStoredContents());
         } else if (source.getEntity() instanceof ServerPlayer sp) {
             int cur = Math.max(1, Mth.ceil(health));
-            int max = Math.max(1, Mth.ceil((float) SubmarineConfig.hullHealth()));
-            sp.displayClientMessage(Component.translatable("message.totallyspies.submarine.hull_hp", cur, max), true);
+            int max = Math.max(1, Mth.ceil((float) maxHealth()));
+            sp.displayClientMessage(message("hull_hp", cur, max), true);
         }
         return true;
     }
@@ -852,15 +890,26 @@ public class SubmarineEntity extends Entity {
         for (Player p : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(1)))
             if (p.getVehicle() == this || feetInside(f, p)) inside.add(p);
         ejectPassengers();
-        for (Player p : inside)   // the dry cabin is gone: give occupants time to swim up
-            p.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 30 * 20, 0));
+        for (Player p : inside) onEvacuated(p);
         if (dropItem) {
             spawnAtLocation(createPackedItem(), 2.0F);
         }
         discard();
     }
 
+    /** The dry cabin is gone: give occupants time to swim up. */
+    protected void onEvacuated(Player p) { p.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 30 * 20, 0)); }
+
     // ---- sync accessors ---------------------------------------------------------------------------------------
+    SubmarineHeadlights headlights() { return headlights; }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        super.remove(reason);
+        // Not on chunk unload: touching blocks there is unsafe, and orphaned light blocks clean themselves up.
+        if (reason.shouldDestroy() && level() instanceof net.minecraft.server.level.ServerLevel server) headlights.clear(server);
+    }
+
     public boolean lightsOn() { return (entityData.get(DATA_FLAGS) & FLAG_LIGHTS) != 0; }
     public boolean thrustersDeployed() { return (entityData.get(DATA_FLAGS) & FLAG_THRUSTERS) != 0; }
     public boolean syncedInWater() { return (entityData.get(DATA_FLAGS) & FLAG_IN_WATER) != 0; }
@@ -868,6 +917,12 @@ public class SubmarineEntity extends Entity {
     public int lightMode() { return entityData.get(DATA_LIGHT_MODE); }
     public float health() { return entityData.get(DATA_HEALTH); }
     public boolean hasFuelVisual() { return entityData.get(DATA_FUEL) > 0; }
+
+    /** Furnace gauge, 0 (empty) to 4 hearts: any fuel, then roughly 16, 64 and 192 coal. */
+    public int fuelLevel() {
+        int ticks = entityData.get(DATA_FUEL);
+        return ticks <= 0 ? 0 : ticks < 16 * 1600 ? 1 : ticks < 64 * 1600 ? 2 : ticks < 192 * 1600 ? 3 : 4;
+    }
     public float deltaYaw() { return deltaYaw; }
     /** Call after placing so the first sync already carries the right heading (no spin-in on spawn). */
     public void syncYaw() { entityData.set(DATA_YAW, getYRot()); yRotO = getYRot(); }
@@ -878,7 +933,7 @@ public class SubmarineEntity extends Entity {
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putFloat("HullYaw", getYRot());
-        tag.putFloat("Health", health < 0 ? (float) SubmarineConfig.hullHealth() : health);
+        tag.putFloat("Health", health < 0 ? (float) maxHealth() : health);
         tag.putDouble("Forward", physics.forward);
         tag.putDouble("YawRate", physics.yawRate);
         tag.putDouble("Vertical", physics.vertical);
@@ -909,7 +964,7 @@ public class SubmarineEntity extends Entity {
     protected void readAdditionalSaveData(CompoundTag tag) {
         setYRot(tag.getFloat("HullYaw"));
         entityData.set(DATA_YAW, getYRot());
-        health = tag.contains("Health") ? tag.getFloat("Health") : (float) SubmarineConfig.hullHealth();
+        health = tag.contains("Health") ? tag.getFloat("Health") : (float) maxHealth();
         physics.forward = tag.getDouble("Forward");
         physics.yawRate = tag.getDouble("YawRate");
         physics.vertical = tag.getDouble("Vertical");
@@ -957,11 +1012,5 @@ public class SubmarineEntity extends Entity {
     }
 
     @Override
-    public ItemStack getPickResult() { return new ItemStack(SubmarineRegistry.SUBMARINE_ITEM.get()); }
-
-    // ---- helpers used by events / client ----------------------------------------------------------------------
-    public static List<Box> cabinBoxes() { return CABIN; }
-    public static List<Box> airlockBoxes() { return AIRLOCK; }
-    public static List<Box> terrainBoxes() { return TERRAIN; }
-    public static Box hullExtent() { return HULL_EXTENT; }
+    public ItemStack getPickResult() { return new ItemStack(packedItem()); }
 }

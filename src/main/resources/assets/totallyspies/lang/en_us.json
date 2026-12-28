@@ -309,6 +309,17 @@
   "message.totallyspies.submarine.hull_hp": "Submarine Hull: %s / %s HP (Shift + Attack to pack up)",
   "tooltip.totallyspies.submarine.stored_items": "Stored items: %s stacks",
   "tooltip.totallyspies.submarine.stored_fuel": "Engine fuel: %s",
+  "entity.totallyspies.heartwing_jet": "Heartwing Spy Jet",
+  "item.totallyspies.heartwing_jet": "Heartwing Spy Jet",
+  "message.totallyspies.heartwing_jet.pilot_help": "W/S thrust, A/D turn, Space up, Left Alt down, Ctrl boost, H lights, Shift stand up",
+  "message.totallyspies.heartwing_jet.seat_taken": "Someone is already sitting there",
+  "message.totallyspies.heartwing_jet.no_room": "Not enough room to park the jet here",
+  "message.totallyspies.heartwing_jet.no_fuel": "Out of fuel, gliding down! Add coal or wood to the heart engine.",
+  "message.totallyspies.heartwing_jet.fuel_status": "Engine Fuel: %s",
+  "message.totallyspies.heartwing_jet.hull_hp": "Jet Hull: %s / %s HP (Shift + Attack to pack up)",
+  "container.totallyspies.heartwing_jet.storage_port": "Port Locker",
+  "container.totallyspies.heartwing_jet.storage_starboard": "Starboard Locker",
+  "container.totallyspies.heartwing_jet.engine": "Heart Engine (Add Coal / Wood)",
   "block.totallyspies.woohp_crafting_table": "WOOHP Crafting Table",
   "item.totallyspies.woohp_crafting_table": "WOOHP Crafting Table",
   "container.totallyspies.woohp_crafting_table": "WOOHP Crafting Table",
@@ -316,5 +327,7 @@
   "gui.totallyspies.woohp_crafting.ingredients": "INGREDIENTS",
   "gui.totallyspies.woohp_crafting.search": "Search gadgets...",
   "gui.totallyspies.woohp_crafting.autofill": "Auto-Fill",
-  "gui.totallyspies.woohp_crafting.clear": "Clear"
+  "gui.totallyspies.woohp_crafting.clear": "Clear",
+  "block.totallyspies.gadget_display": "Placed Gadget",
+  "tooltip.totallyspies.gadget.place": "Sneak + right-click the top of a block to place."
 }

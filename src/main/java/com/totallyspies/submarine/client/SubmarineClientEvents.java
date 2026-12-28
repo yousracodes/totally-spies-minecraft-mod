@@ -60,7 +60,7 @@ public final class SubmarineClientEvents {
             SubFrame prev = sub.clientCollisionFrame != null ? sub.clientCollisionFrame : next;
             if (!p.isPassenger() && !p.isSpectator() && p.getBoundingBox().intersects(sub.getBoundingBox().inflate(1.0))) {
                 boolean jump = Math.abs(next.x - prev.x) + Math.abs(next.y - prev.y) + Math.abs(next.z - prev.z) > 4.0;
-                if (!jump && SubmarineEntity.feetInside(prev, p)) {
+                if (!jump && sub.feetInside(prev, p)) {
                     double[] c = prev.carry(next, p.getX(), p.getY(), p.getZ());
                     // only the current position moves: xo stays, so the carry is interpolated over the frame exactly
                     // like the hull's own render position is
@@ -107,6 +107,7 @@ public final class SubmarineClientEvents {
             if (mc.options.keyRight.isDown()) bits |= SubPhysics.RIGHT;
             if (mc.options.keyJump.isDown()) bits |= SubPhysics.UP;
             if (SubmarineKeys.DESCEND.isDown()) bits |= SubPhysics.DOWN;
+            if (sub.canBoost() && mc.options.keySprint.isDown()) bits |= SubPhysics.BOOST;
             boolean toggle = false;
             while (SubmarineKeys.HEADLIGHTS.consumeClick()) toggle = true;
             if (bits != lastBits || toggle) {
@@ -135,13 +136,14 @@ public final class SubmarineClientEvents {
         if (h.distance() >= vanilla) return;      // a block or entity in front of the hull: vanilla handles it
         event.setCanceled(true);
         event.setSwingHand(false);
-        byte part = (byte) (h.part() == null ? -1 : h.part().ordinal());
+        byte part = (byte) (h.part() == null ? -1 : h.part().id());
         if (event.isUseItem()) {
-            if (h.part() != null) {               // right-clicking bare hull deliberately does nothing
+            // right-clicking bare hull does nothing, except repainting a jet with dye
+            if (h.part() != null || h.sub().canUseOnHull(p.getMainHandItem())) {
                 SubmarineNetwork.CHANNEL.sendToServer(new SubmarineNetwork.PartActionPacket(h.sub().getId(), part, false));
                 event.setSwingHand(true);
             }
-        } else if (attackCooldown == 0 && p.getVehicle() != h.sub() && !SubmarineEntity.feetInside(h.sub().collisionFrameFor(p), p)) {
+        } else if (attackCooldown == 0 && p.getVehicle() != h.sub() && !h.sub().feetInside(h.sub().collisionFrameFor(p), p)) {
             SubmarineNetwork.CHANNEL.sendToServer(new SubmarineNetwork.PartActionPacket(h.sub().getId(), part, true));
             event.setSwingHand(true);
             attackCooldown = 8;
@@ -173,12 +175,33 @@ public final class SubmarineClientEvents {
         return false;
     }
 
+    /** 0..1: how much the camera looks along the lit headlights of the submarine the player is aboard. */
+    private static float headlightView(Camera camera) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return 0.0F;
+        for (SubmarineEntity sub : SubmarineTracker.near(mc.level, mc.player.getBoundingBox(), 0.5)) {
+            if (!sub.lightsOn()) continue;
+            if (mc.player.getVehicle() != sub && !sub.feetInside(sub.collisionFrameFor(mc.player), mc.player)) continue;
+            double[] bow = sub.frame().dirToWorld(0, 1);
+            float along = (float) (camera.getLookVector().x() * bow[0] + camera.getLookVector().z() * bow[1]);
+            float t = Mth.clamp((along - 0.3F) / 0.5F, 0.0F, 1.0F);     // full within ~37 degrees, none past ~73
+            return t * t * (3.0F - 2.0F * t);
+        }
+        return 0.0F;
+    }
+
     @SubscribeEvent
     public static void onRenderFog(ViewportEvent.RenderFog event) {
-        if (event.getType() != FogType.WATER || !cameraSealed(event.getCamera())) return;
+        if (event.getType() != FogType.WATER) return;
+        boolean sealed = cameraSealed(event.getCamera());
+        float beam = headlightView(event.getCamera());
+        if (!sealed && beam <= 0.0F) return;
         // Clear air inside; a moderate fog keeps the ocean outside the windows murky rather than crystal clear.
-        event.setNearPlaneDistance(0.0F);
-        event.setFarPlaneDistance(SubmarineConfig.INTERIOR_FOG.get());
+        // Looking along the headlights cuts through it.
+        float murkyNear = sealed ? 0.0F : event.getNearPlaneDistance();
+        float murkyFar = sealed ? SubmarineConfig.INTERIOR_FOG.get() : event.getFarPlaneDistance();
+        event.setNearPlaneDistance(Mth.lerp(beam, murkyNear, Math.max(murkyNear, 16.0F)));
+        event.setFarPlaneDistance(Mth.lerp(beam, murkyFar, Math.max(murkyFar, SubmarineConfig.HEADLIGHT_FOG.get())));
         event.setCanceled(true);
     }
 

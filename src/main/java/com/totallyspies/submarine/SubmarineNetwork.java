@@ -14,6 +14,7 @@ import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -45,7 +46,7 @@ public final class SubmarineNetwork {
                 if (sender == null) return;
                 Entity e = sender.level().getEntity(entityId);
                 // only the player actually sitting in the pilot chair of this hull may steer it
-                if (e instanceof SubmarineEntity sub && sub.isAlive() && sub.isPilot(sender)) sub.setPilotInput(sender, bits & 0x7F);
+                if (e instanceof SubmarineEntity sub && sub.isAlive() && sub.isPilot(sender)) sub.setPilotInput(sender, bits & 0xFF);
             });
             ctx.get().setPacketHandled(true);
         }
@@ -61,10 +62,10 @@ public final class SubmarineNetwork {
                 if (sender == null || sender.isSpectator()) return;
                 Entity e = sender.level().getEntity(entityId);
                 if (!(e instanceof SubmarineEntity sub) || !sub.isAlive()) return;
-                SubmarineGeometry.Part[] parts = SubmarineGeometry.Part.values();
-                if (part < -1 || part >= parts.length) return;
+                List<HullShape.Part> parts = sub.shape().parts;
+                if (part < -1 || part >= parts.size()) return;
                 SubFrame f = sub.frame();
-                Box target = part >= 0 ? Box.of(parts[part].box) : SubmarineEntity.hullExtent();
+                Box target = part >= 0 ? parts.get(part).box() : sub.shape().extent;
                 // reach check in local space, with slack for the client's interpolation lag on a moving hull
                 double ex = f.localX(sender.getX(), sender.getZ()), ey = f.localY(sender.getEyeY()), ez = f.localZ(sender.getX(), sender.getZ());
                 double dx = Math.max(Math.max(target.minX - ex, 0), ex - target.maxX);
@@ -73,7 +74,7 @@ public final class SubmarineNetwork {
                 double slack = 1.5 + sub.serverSpeed() * 4;
                 if (Math.sqrt(dx * dx + dy * dy + dz * dz) > sender.getBlockReach() + slack) return;
                 if (attack) {
-                    boolean inside = sender.getVehicle() == sub || SubmarineEntity.feetInside(f, sender);
+                    boolean inside = sender.getVehicle() == sub || sub.feetInside(f, sender);
                     if (inside) return;   // the hull can't be broken from inside
                     if (sender.isShiftKeyDown()) {
                         sub.destroy(true);
@@ -83,7 +84,9 @@ public final class SubmarineNetwork {
                     sender.resetAttackStrengthTicker();
                     sub.hurt(sender.damageSources().playerAttack(sender), Math.max(1F, dmg));
                 } else if (part >= 0) {
-                    sub.interactPart(sender, parts[part]);
+                    sub.interactPart(sender, parts.get(part));
+                } else {
+                    sub.interactHull(sender);
                 }
             });
             ctx.get().setPacketHandled(true);

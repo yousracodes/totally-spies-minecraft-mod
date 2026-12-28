@@ -4,6 +4,7 @@ import com.totallyspies.TotallySpies;
 import com.totallyspies.block.glam.GlamGadgetBlockEntity;
 import com.totallyspies.blockentity.ButterflyBarretteBombBlockEntity;
 import com.totallyspies.blockentity.CompowderBlockEntity;
+import com.totallyspies.blockentity.GadgetDisplayBlockEntity;
 import com.totallyspies.blockentity.JetpackBackpackBlockEntity;
 import com.totallyspies.blockentity.TrackingDeviceBlockEntity;
 import com.totallyspies.blockentity.WoohpCraftingTableBlockEntity;
@@ -109,6 +110,15 @@ public final class ModBlockEntities {
                             GlamGadgetBlockEntity::new,
                             ModBlocks.GLAM_VANITY_WALL.get(),
                             ModBlocks.WOOHP_DRESSING_POD.get()
+                    ).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<GadgetDisplayBlockEntity>> GADGET_DISPLAY =
+            BLOCK_ENTITIES.register(
+                    "gadget_display",
+                    () -> BlockEntityType.Builder.of(
+                            GadgetDisplayBlockEntity::new,
+                            ModBlocks.GADGET_DISPLAY.get()
                     ).build(null)
             );
 

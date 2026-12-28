@@ -16,6 +16,7 @@ public final class SubmarineClient {
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(SubmarineRegistry.SUBMARINE.get(), SubmarineRenderer::new);
+        event.registerEntityRenderer(SubmarineRegistry.JET.get(), JetRenderer::new);
     }
 
     @SubscribeEvent
@@ -27,5 +28,6 @@ public final class SubmarineClient {
     @SubscribeEvent
     public static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(SubmarineRenderer.RELOADER);
+        event.registerReloadListener(JetRenderer.RELOADER);
     }
 }

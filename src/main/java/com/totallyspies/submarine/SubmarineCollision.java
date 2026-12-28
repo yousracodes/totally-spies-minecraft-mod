@@ -76,6 +76,13 @@ public final class SubmarineCollision {
         return false;
     }
 
+    /** In, on or right next to a hull. The margin covers players trailing a fast hull on the server. */
+    public static boolean isAtHull(Entity e) {
+        for (SubmarineEntity s : SubmarineTracker.all(e.level()))
+            if (!s.isRemoved() && s.getBoundingBox().inflate(1.0 + s.serverSpeed() * 8).intersects(e.getBoundingBox())) return true;
+        return false;
+    }
+
     /** Raises the rain/snow heightmap over any submarine hull so weather stops at the roof instead of falling inside. */
     public static int rainBlockHeight(Level level, int x, int z, int worldHeight) {
         List<SubmarineEntity> subs = SubmarineTracker.all(level);
@@ -89,7 +96,7 @@ public final class SubmarineCollision {
             SubFrame f = sub.frame();
             double lx = f.localX(wx, wz), lz = f.localZ(wx, wz);
             double roofY = -1;
-            for (Box b : SubmarineEntity.terrainBoxes()) {
+            for (Box b : sub.shape().terrain) {
                 if (lx >= b.minX - 0.45 && lx <= b.maxX + 0.45 && lz >= b.minZ - 0.45 && lz <= b.maxZ + 0.45) {
                     if (b.maxY > roofY) roofY = b.maxY;
                 }
@@ -103,7 +110,7 @@ public final class SubmarineCollision {
     }
 
     /** Closest hull hit along a ray: any solid box (null part) or a clickable part. */
-    public record Hit(SubmarineEntity sub, @Nullable SubmarineGeometry.Part part, double distance, boolean solidFirst) {}
+    public record Hit(SubmarineEntity sub, @Nullable HullShape.Part part, double distance, boolean solidFirst) {}
 
     @Nullable
     public static Hit raycast(Level level, Entity viewer, Vec3 from, Vec3 dir, double reach) {
@@ -119,9 +126,10 @@ public final class SubmarineCollision {
                 double t = LocalRay.hit(b, ox, oy, oz, d[0], dir.y, d[1], reach);
                 if (t >= 0 && t < tSolid) tSolid = t;
             }
-            SubmarineGeometry.Part bestPart = null; double tPart = Double.MAX_VALUE;
-            for (SubmarineGeometry.Part p : SubmarineGeometry.Part.values()) {
-                double t = LocalRay.hit(Box.of(p.box), ox, oy, oz, d[0], dir.y, d[1], reach);
+            HullShape.Part bestPart = null; double tPart = Double.MAX_VALUE;
+            for (HullShape.Part p : sub.shape().parts) {
+                if (p.box().contains(ox, oy, oz)) continue;   // sitting in a chair or standing in the doorway
+                double t = LocalRay.hit(p.box(), ox, oy, oz, d[0], dir.y, d[1], reach);
                 if (t >= 0 && t < tPart) { tPart = t; bestPart = p; }
             }
             Hit h = null;

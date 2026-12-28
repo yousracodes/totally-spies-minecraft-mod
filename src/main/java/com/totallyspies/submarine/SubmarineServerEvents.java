@@ -50,7 +50,7 @@ public final class SubmarineServerEvents {
             player.stopRiding();
         } else {
             for (SubmarineEntity s : SubmarineTracker.near(player.level(), player.getBoundingBox(), 0.5))
-                if (SubmarineEntity.feetInside(s.frame(), player)) { sub = s; break; }
+                if (s.feetInside(s.frame(), player)) { sub = s; break; }
         }
         if (sub == null) return;
         SubFrame f = sub.frame();
@@ -190,7 +190,7 @@ public final class SubmarineServerEvents {
     private static SubmarineEntity containingSubmarine(Entity e) {
         if (e.getVehicle() instanceof SubmarineEntity sub) return sub;
         for (SubmarineEntity sub : SubmarineTracker.near(e.level(), e.getBoundingBox(), 0.5)) {
-            if (SubmarineEntity.feetInside(sub.frame(), e)) return sub;
+            if (sub.feetInside(sub.frame(), e)) return sub;
         }
         return null;
     }
@@ -200,7 +200,7 @@ public final class SubmarineServerEvents {
         Box b = new Box(pos.getX() + 0.05, pos.getY() + 0.05, pos.getZ() + 0.05, pos.getX() + 0.95, pos.getY() + 0.95, pos.getZ() + 0.95);
         for (SubmarineEntity s : SubmarineTracker.near(level, cell, 0)) {
             SubFrame f = s.frame();
-            if (ObbTerrain.anyHit(SubmarineEntity.terrainBoxes(), f, List.of(b), 0)) return true;
+            if (ObbTerrain.anyHit(s.shape().terrain, f, List.of(b), 0)) return true;
         }
         return false;
     }

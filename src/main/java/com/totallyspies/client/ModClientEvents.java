@@ -136,6 +136,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(ModEntities.MEGA_FOG_CLOUD.get(), EmptyEntityRenderer::new);
         event.registerEntityRenderer(ModEntities.WOOHP_SEAT.get(), EmptyEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.COMPOWDER.get(), CompowderBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.GADGET_DISPLAY.get(), GadgetDisplayRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WOOHP_DISPLAY_CASE.get(), WoohpDisplayCaseRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WOOHP_CRAFTING_TABLE.get(), WoohpCraftingTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WOOHP_HOLO_GLOBE.get(), WoohpHoloGlobeRenderer::new);

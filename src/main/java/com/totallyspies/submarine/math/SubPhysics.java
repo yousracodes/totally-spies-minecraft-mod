@@ -5,7 +5,7 @@ package com.totallyspies.submarine.math;
  * Speeds are blocks per tick, yaw rate is degrees per tick (positive = turning right / clockwise from above).
  */
 public final class SubPhysics {
-    public static final int FORWARD = 1, BACK = 2, LEFT = 4, RIGHT = 8, UP = 16, DOWN = 32, LIGHTS_TOGGLE = 64;
+    public static final int FORWARD = 1, BACK = 2, LEFT = 4, RIGHT = 8, UP = 16, DOWN = 32, LIGHTS_TOGGLE = 64, BOOST = 128;
     public static final int MOVE_MASK = FORWARD | BACK | LEFT | RIGHT | UP | DOWN;
 
     public static final class Tuning {

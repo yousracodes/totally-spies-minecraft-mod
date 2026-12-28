@@ -4,6 +4,7 @@ import com.totallyspies.submarine.math.Box;
 import com.totallyspies.submarine.math.LocalCollider;
 import com.totallyspies.submarine.math.SubFrame;
 import com.totallyspies.submarine.math.SubPhysics;
+import com.totallyspies.registry.ModBlocks;
 import com.mojang.authlib.GameProfile;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import java.util.UUID;
@@ -15,6 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -63,7 +65,7 @@ public class SubmarineGameTests {
         h.runAfterDelay(80, () -> {
             SubFrame g = sub.frame();
             h.assertTrue(Math.abs(g.yaw) > 60, "hull should have turned, yaw=" + g.yaw);
-            h.assertTrue(SubmarineEntity.feetInside(g, stand), "armour stand left the cabin");
+            h.assertTrue(sub.feetInside(g, stand), "armour stand left the cabin");
             double ly = g.localY(stand.getY());
             h.assertTrue(Math.abs(ly - 1.0) < 0.05, "armour stand not on the floor, local y=" + ly);
             sub.setInputForTest(0);
@@ -123,7 +125,7 @@ public class SubmarineGameTests {
             h.assertTrue(sub.trySit(q, 3), "seat 3 should be free");
             p.stopRiding();
             SubFrame g = sub.frame();
-            h.assertTrue(SubmarineEntity.feetInside(g, p), "stood up outside the cabin");
+            h.assertTrue(sub.feetInside(g, p), "stood up outside the cabin");
             Box b = Box.feet(g.localX(p.getX(), p.getZ()), g.localY(p.getY()), g.localZ(p.getX(), p.getZ()), 0.3, 1.8);
             h.assertFalse(LocalCollider.anyIntersect(b, sub.solidBoxes()), "stood up inside furniture");
             h.assertTrue(sub.seatOf(p) < 0, "seat not released");
@@ -149,5 +151,47 @@ public class SubmarineGameTests {
             h.assertTrue(Math.abs(copy.getYRot() - sub.getYRot()) < 1e-4, "heading lost");
             h.succeed();
         });
+    }
+
+    /** Headlights light the terrain ahead, stop at walls, follow the hull and leave plain water behind. */
+    @GameTest(template = T, timeoutTicks = 200)
+    public static void headlightsLightTheWayAhead(GameTestHelper h) {
+        SubmarineEntity sub = pool(h, 13);
+        for (int x = 0; x < 31; x++) for (int y = 1; y <= 13; y++) h.setBlock(x, y, 29, Blocks.STONE);   // wall ahead (+Z)
+        BlockPos floorAhead = h.absolutePos(new BlockPos(15, 1, 27));
+        h.runAfterDelay(5, () -> {
+            h.assertTrue(h.getLevel().getBrightness(LightLayer.BLOCK, floorAhead) == 0, "should start dark");
+            h.assertTrue(headlightBlocks(h) == 0, "light blocks before switching on");
+            sub.toggleLights();
+        });
+        h.runAfterDelay(35, () -> {
+            int light = h.getLevel().getBrightness(LightLayer.BLOCK, floorAhead);
+            h.assertTrue(light >= 10, "sea floor ahead too dark: " + light);
+            h.assertTrue(headlightBlocks(h) > 0 && headlightBlocks(h) <= 4, "light blocks: " + headlightBlocks(h));
+            sub.setInputForTest(SubPhysics.RIGHT);
+        });
+        h.runAfterDelay(50, () -> {
+            sub.setInputForTest(0);
+            h.assertTrue(headlightBlocks(h) <= 4, "lamps left behind while turning: " + headlightBlocks(h));
+            sub.toggleLights();
+        });
+        h.runAfterDelay(65, () -> {
+            h.assertTrue(headlightBlocks(h) == 0, "light blocks left after switching off: " + headlightBlocks(h));
+            h.assertTrue(h.getLevel().getFluidState(floorAhead).isSource(), "water not restored");
+            sub.toggleLights();
+        });
+        h.runAfterDelay(85, () -> {
+            h.assertTrue(headlightBlocks(h) > 0, "lights did not come back on");
+            sub.discard();
+            h.assertTrue(headlightBlocks(h) == 0, "light blocks left after removal: " + headlightBlocks(h));
+            h.succeed();
+        });
+    }
+
+    private static int headlightBlocks(GameTestHelper h) {
+        int n = 0;
+        for (int x = 0; x < 31; x++) for (int y = 1; y <= 13; y++) for (int z = 0; z < 31; z++)
+            if (h.getBlockState(new BlockPos(x, y, z)).is(ModBlocks.FLASHLIGHT_LIGHT.get())) n++;
+        return n;
     }
 }

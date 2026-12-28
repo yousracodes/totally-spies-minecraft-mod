@@ -22,7 +22,10 @@ public final class SubmarineModule {
         SubmarineRegistry.ITEMS.register(modBus);
         modBus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(SubmarineNetwork::register));
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) e.accept(SubmarineRegistry.SUBMARINE_ITEM);
+            if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+                e.accept(SubmarineRegistry.SUBMARINE_ITEM);
+                e.accept(SubmarineRegistry.JET_ITEM);
+            }
         });
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, SubmarineConfig.COMMON_SPEC, "totallyspies-submarine-common.toml");
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, SubmarineConfig.CLIENT_SPEC, "totallyspies-submarine-client.toml");

@@ -44,7 +44,8 @@ public final class WoohpProtectionEvents {
             "instant_highly_concentrated_mega_fog_spray",
             "jetpack_backpack",
             "tracking_device",
-            "butterfly_barrette_bomb"
+            "butterfly_barrette_bomb",
+            "gadget_display"
     );
 
     private WoohpProtectionEvents() {
@@ -78,6 +79,12 @@ public final class WoohpProtectionEvents {
     public static void markPlayerPlaced(@Nullable Level level, BlockPos pos) {
         if (level instanceof ServerLevel serverLevel && isWoohpDimension(serverLevel)) {
             WoohpWorldData.get(serverLevel).markPlayerPlaced(pos);
+        }
+    }
+
+    public static void clearPlayerPlaced(@Nullable Level level, BlockPos pos) {
+        if (level instanceof ServerLevel serverLevel && isWoohpDimension(serverLevel)) {
+            WoohpWorldData.get(serverLevel).clearPlayerPlaced(pos);
         }
     }
 

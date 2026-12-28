@@ -5,6 +5,7 @@ import com.totallyspies.TotallySpies;
 import com.totallyspies.entity.HologramCloneEntity;
 import com.totallyspies.item.HologramProjectingMoodRingItem;
 import com.totallyspies.registry.ModItems;
+import com.totallyspies.registry.ModRecipeTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -27,7 +28,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -174,7 +174,7 @@ public final class HologramProjectingMoodRingGameTests {
         grid.setItem(7, new ItemStack(Items.GOLD_INGOT));
 
         ItemStack crafted = helper.getLevel().getRecipeManager()
-                .getRecipeFor(RecipeType.CRAFTING, grid, helper.getLevel())
+                .getRecipeFor(ModRecipeTypes.WOOHP_CRAFTING.get(), grid, helper.getLevel())
                 .map(recipe -> recipe.assemble(grid, helper.getLevel().registryAccess()))
                 .orElse(ItemStack.EMPTY);
         helper.assertTrue(crafted.is(ModItems.HOLOGRAM_PROJECTING_MOOD_RING.get()),

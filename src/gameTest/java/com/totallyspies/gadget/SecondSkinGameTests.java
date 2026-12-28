@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import com.totallyspies.TotallySpies;
 import com.totallyspies.item.SecondSkinItem;
 import com.totallyspies.registry.ModItems;
+import com.totallyspies.registry.ModRecipeTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -18,7 +19,6 @@ import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -67,7 +67,7 @@ public final class SecondSkinGameTests {
         grid.setItem(8, new ItemStack(Items.SLIME_BALL));
 
         ItemStack crafted = helper.getLevel().getRecipeManager()
-                .getRecipeFor(RecipeType.CRAFTING, grid, helper.getLevel())
+                .getRecipeFor(ModRecipeTypes.WOOHP_CRAFTING.get(), grid, helper.getLevel())
                 .map(recipe -> recipe.assemble(grid, helper.getLevel().registryAccess()))
                 .orElse(ItemStack.EMPTY);
         helper.assertTrue(crafted.is(ModItems.SECOND_SKIN.get()),

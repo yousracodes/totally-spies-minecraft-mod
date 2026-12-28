@@ -28,7 +28,7 @@ public final class BBModel {
         public float ox, oy, oz, rx, ry, rz;
         public boolean hasRotation;
         public boolean interior;
-        public int animType;
+        public int animType, animIndex;
         public final List<Quad> quads = new ArrayList<>();
         public final List<Group> children = new ArrayList<>();
         public Quad[] quadArray = new Quad[0];

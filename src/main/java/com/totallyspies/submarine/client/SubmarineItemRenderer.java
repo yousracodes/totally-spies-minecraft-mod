@@ -10,9 +10,9 @@ import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 
 /** Renders the submarine item as a tiny copy of the hull, reusing the entity's already-loaded Blockbench model. */
 public final class SubmarineItemRenderer extends BlockEntityWithoutLevelRenderer {
-    // Hull spans about 134 x 109 x 184 pixels; centre it and fit the 184px length into one block.
-    private static final float FIT = 1.0F / 184.0F;
-    private static final float CENTRE_Y = 54.0F;
+    // Hull, wings and nose span about 239 x 92 x 218 pixels; centred by eye for the 45 degree inventory view.
+    private static final float FIT = 1.0F / 250.0F;
+    private static final float CENTRE_Y = 44.0F, CENTRE_Z = -12.0F;
 
     private SubmarineItemRenderer() {
         super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
@@ -38,7 +38,7 @@ public final class SubmarineItemRenderer extends BlockEntityWithoutLevelRenderer
         pose.pushPose();
         pose.translate(0.5D, 0.5D, 0.5D);
         pose.scale(FIT, FIT, FIT);
-        pose.translate(0.0F, -CENTRE_Y, 0.0F);
+        pose.translate(0.0F, -CENTRE_Y, -CENTRE_Z);
         SubmarineRenderer.renderExterior(pose, buffer, light, overlay);
         pose.popPose();
     }

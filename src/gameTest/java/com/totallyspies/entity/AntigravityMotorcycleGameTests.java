@@ -144,7 +144,7 @@ public final class AntigravityMotorcycleGameTests {
         Player player = player(helper);
         AntigravityMotorcycleMenu menu = new AntigravityMotorcycleMenu(0, player.getInventory(), bike);
         player.getInventory().setItem(9, new ItemStack(Items.COAL, 5));
-        menu.quickMoveStack(player, 1);
+        menu.quickMoveStack(player, 1 + AntigravityMotorcycleEntity.STORAGE_SLOTS);
         helper.assertTrue(bike.getFuelContainer().getItem(0).getCount() == 5 && player.getInventory().countItem(Items.COAL) == 0,
                 "Shift-click must move coal into the motorcycle");
         helper.assertTrue(!menu.getSlot(0).mayPlace(new ItemStack(Items.DIRT)), "The fuel slot must reject non-fuel items");
@@ -155,15 +155,39 @@ public final class AntigravityMotorcycleGameTests {
         helper.assertTrue(loaded.getFuelContainer().getItem(0).getCount() == 5, "World saves must keep the coal");
 
         bike.hurt(player.damageSources().playerAttack(player), 1.0F);
-        List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(4.0D),
-                entity -> entity.getItem().is(ModItems.ANTIGRAVITY_MOTORCYCLE.get()));
-        helper.assertTrue(bike.isRemoved() && drops.size() == 1, "Hitting it must drop exactly one motorcycle");
+        helper.assertTrue(bike.isRemoved() && player.getInventory().countItem(ModItems.ANTIGRAVITY_MOTORCYCLE.get()) == 1
+                && motorcycleDrops(helper, player).isEmpty(), "Hitting it must put exactly one motorcycle in the inventory");
         helper.assertTrue(!menu.stillValid(player), "Picking it up must close the fuel menu");
+        ItemStack picked = player.getInventory().items.stream()
+                .filter(stack -> stack.is(ModItems.ANTIGRAVITY_MOTORCYCLE.get())).findFirst().orElse(ItemStack.EMPTY);
+        AntigravityMotorcycleEntity restored = new AntigravityMotorcycleEntity(helper.getLevel(), 0, 0, 0);
+        restored.restoreFromItem(picked);
+        helper.assertTrue(restored.getFuelContainer().getItem(0).getCount() == 5, "The picked up item must keep its coal");
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void fullInventoryDropsMotorcycleWithItsCoal(GameTestHelper helper) {
+        AntigravityMotorcycleEntity bike = bike(helper, 2.01D);
+        bike.getFuelContainer().setItem(0, new ItemStack(Items.COAL, 5));
+        Player player = player(helper);
+        for (int slot = 0; slot < player.getInventory().items.size(); slot++) {
+            player.getInventory().items.set(slot, new ItemStack(Items.DIRT, 64));
+        }
+        player.getInventory().offhand.set(0, new ItemStack(Items.DIRT, 64));
+        bike.hurt(player.damageSources().playerAttack(player), 1.0F);
+        List<ItemEntity> drops = motorcycleDrops(helper, player);
+        helper.assertTrue(bike.isRemoved() && drops.size() == 1, "A full inventory must drop exactly one motorcycle");
         AntigravityMotorcycleEntity restored = new AntigravityMotorcycleEntity(helper.getLevel(), 0, 0, 0);
         restored.restoreFromItem(drops.get(0).getItem());
         helper.assertTrue(restored.getFuelContainer().getItem(0).getCount() == 5, "The dropped item must keep its coal");
         drops.get(0).discard();
         helper.succeed();
+    }
+
+    private static List<ItemEntity> motorcycleDrops(GameTestHelper helper, Player player) {
+        return helper.getLevel().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(4.0D),
+                entity -> entity.getItem().is(ModItems.ANTIGRAVITY_MOTORCYCLE.get()));
     }
 
     private static void floor(GameTestHelper helper) {

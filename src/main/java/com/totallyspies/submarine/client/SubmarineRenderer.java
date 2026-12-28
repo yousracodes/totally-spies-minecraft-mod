@@ -8,6 +8,7 @@ import com.totallyspies.submarine.SubmarineEntity;
 import com.totallyspies.submarine.SubmarineGeometry;
 import com.totallyspies.submarine.SubmarineModule;
 import com.totallyspies.submarine.math.AirlockController;
+import com.totallyspies.submarine.math.Box;
 import com.totallyspies.submarine.math.SubFrame;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -43,8 +44,8 @@ import java.util.Set;
 public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final ResourceLocation MODEL_LOCATION = new ResourceLocation(SubmarineModule.MODID, "models/entity/submarine_hq.bbmodel");
-    private static final ResourceLocation DEFAULT_TEXTURE = new ResourceLocation(SubmarineModule.MODID, "textures/entity/submarine/hull_purple.png");
-    private static final Set<String> INTERIOR_GROUPS = Set.of("interior", "lights", "door_inner", "airlock_water", "engine_fire");
+    private static final ResourceLocation DEFAULT_TEXTURE = new ResourceLocation(SubmarineModule.MODID, "textures/entity/submarine/jet_hull_side.png");
+    private static final Set<String> INTERIOR_GROUPS = Set.of("interior", "lights", "door_inner", "airlock_water");
     private static final Set<String> INTERIOR_TEXTURES = Set.of("interior_wall", "floor_tile", "ceiling_panel", "airlock_wall", "airlock_grate");
     private static final float[][] AMBIENT_TINT = {{1.0F, 0.62F, 0.9F}, {0.55F, 0.95F, 1.0F}, {0.52F, 0.40F, 0.72F}};
     private static final float[][] INTERIOR_WASH = {{1.0F, 0.84F, 0.95F}, {0.82F, 0.97F, 1.0F}, {0.72F, 0.62F, 0.88F}};
@@ -59,7 +60,8 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
     private static final int ANIM_THRUSTER_RIGHT = 5;
     private static final int ANIM_PROPELLER_LEFT = 6;
     private static final int ANIM_PROPELLER_RIGHT = 7;
-    private static final int ANIM_ENGINE_FIRE = 8;
+    private static final int ANIM_FURNACE_FUEL = 8;
+    private static final String FURNACE_FUEL_PREFIX = "furnace_fuel_";
 
     static BBModel model;
     private static RenderType[] types;
@@ -104,9 +106,12 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
             case "thruster_right" -> ANIM_THRUSTER_RIGHT;
             case "propeller_left" -> ANIM_PROPELLER_LEFT;
             case "propeller_right" -> ANIM_PROPELLER_RIGHT;
-            case "engine_fire" -> ANIM_ENGINE_FIRE;
             default -> ANIM_NONE;
         };
+        if (g.name.startsWith(FURNACE_FUEL_PREFIX)) {
+            g.animType = ANIM_FURNACE_FUEL;
+            g.animIndex = Integer.parseInt(g.name.substring(FURNACE_FUEL_PREFIX.length()));
+        }
         // Group opaque quads by texture to batch draw calls, while keeping translucent quads last
         if (g.quadArray.length > 1) {
             Arrays.sort(g.quadArray, (a, b) -> {
@@ -238,7 +243,7 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
     }
 
     /** Groups skipped by the item icon: nothing of them is visible (or meaningful) from outside a closed hull. */
-    private static final Set<String> ICON_SKIP_GROUPS = Set.of("interior", "lights", "door_inner", "airlock_water", "engine_fire");
+    private static final Set<String> ICON_SKIP_GROUPS = Set.of("interior", "lights", "door_inner", "airlock_water");
 
     /**
      * Static exterior-only draw for the item icon, in model pixels (caller scales). No animation, water mask,
@@ -329,25 +334,20 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
                 ps.mulPose(Axis.ZP.rotationDegrees(-ang));
                 ps.translate(-g.ox, -g.oy, -g.oz);
             }
-            case ANIM_ENGINE_FIRE -> {
-                if (!sub.hasFuelVisual()) return false;
-                float t = (sub.tickCount + pt) * (Math.abs(sub.throttle()) > 0.05F ? 0.45F : 0.25F);
-                float flicker = 0.92F + 0.14F * Mth.sin(t) + 0.05F * Mth.sin(t * 2.3F);
-                ps.translate(g.ox, g.oy, g.oz);
-                ps.scale(1.0F, flicker, 1.0F);
-                ps.translate(-g.ox, -g.oy, -g.oz);
+            case ANIM_FURNACE_FUEL -> {                         // one furnace front per fuel gauge stage
+                return g.animIndex == sub.fuelLevel();
             }
             default -> { }
         }
         return true;
     }
 
-    private static float smooth(float t) { return t * t * (3 - 2 * t); }
+    static float smooth(float t) { return t * t * (3 - 2 * t); }
 
     /** Renders 3D items/blocks placed on the submarine's coffee table and corner table. */
-    private static void renderTableItems(SubmarineEntity sub, PoseStack ps, MultiBufferSource buffers, int packedLight) {
+    static void renderTableItems(SubmarineEntity sub, PoseStack ps, MultiBufferSource buffers, int packedLight) {
         ItemRenderer ir = Minecraft.getInstance().getItemRenderer();
-        SubmarineGeometry.TableSpot[] spots = SubmarineGeometry.TABLE_SPOTS;
+        SubmarineGeometry.TableSpot[] spots = sub.shape().tables;
         for (int i = 0; i < spots.length; i++) {
             ItemStack stack = sub.getTableItem(i);
             if (stack.isEmpty()) continue;
@@ -486,13 +486,13 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
     }
 
     /** Two soft additive light cones from the chin lamps (zero per-frame array allocations). */
-    private static void renderBeams(PoseStack ps, MultiBufferSource buffers) {
+    static void renderBeams(PoseStack ps, MultiBufferSource buffers) {
         VertexConsumer vc = buffers.getBuffer(RenderType.lightning());
         Matrix4f m = ps.last().pose();
-        final float cy = 1.125F, z0 = 5.57F, z1 = z0 + 12F;
-        final float a = 0.22F, r0 = 0.22F, r1 = 2.6F;
+        final float cy = 1.125F, z0 = 5.57F, z1 = z0 + 26F;
+        final float a = 0.22F, r0 = 0.22F, r1 = 4.6F;
         final float ny0 = cy - r0, ny1 = cy + r0;
-        final float fy0 = cy - r1 * 0.7F, fy1 = cy + r1 * 0.5F;
+        final float fy0 = cy - r1 * 0.7F, fy1 = cy + r1 * 0.45F;
         for (int side = -1; side <= 1; side += 2) {
             float cx = side * 1.0625F;
             float nx0 = cx - r0, nx1 = cx + r0;
@@ -504,7 +504,7 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
         }
     }
 
-    private static void emitBeamSide(VertexConsumer vc, Matrix4f m,
+    static void emitBeamSide(VertexConsumer vc, Matrix4f m,
                                      float nxA, float nyA, float nxB, float nyB,
                                      float fxB, float fyB, float fxA, float fyA,
                                      float z0, float z1, float alpha) {
@@ -520,7 +520,7 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
     }
 
     /** Outline the part under the crosshair so players can see what a right-click will do. */
-    private static void renderHoveredPart(SubmarineEntity sub, PoseStack ps, MultiBufferSource buffers) {
+    static void renderHoveredPart(SubmarineEntity sub, PoseStack ps, MultiBufferSource buffers) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
         double reach = mc.player.getBlockReach();
@@ -529,7 +529,7 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
         Vec3 eye = mc.player.getEyePosition();
         SubmarineCollision.Hit h = SubmarineCollision.raycast(mc.level, mc.player, eye, mc.player.getViewVector(1F), reach);
         if (h == null || h.sub() != sub || h.part() == null) return;
-        double[] b = h.part().box;
-        LevelRenderer.renderLineBox(ps, buffers.getBuffer(RenderType.lines()), b[0], b[1], b[2], b[3], b[4], b[5], 0.4F, 1F, 1F, 0.6F);
+        Box b = h.part().box();
+        LevelRenderer.renderLineBox(ps, buffers.getBuffer(RenderType.lines()), b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ, 0.4F, 1F, 1F, 0.6F);
     }
 }

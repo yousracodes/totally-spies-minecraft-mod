@@ -24,5 +24,17 @@ public final class SubmarineRegistry {
     public static final RegistryObject<Item> SUBMARINE_ITEM = ITEMS.register("submarine_hq",
             () -> new SubmarineItem(new Item.Properties().stacksTo(1)));
 
+    public static final RegistryObject<EntityType<JetEntity>> JET = ENTITIES.register("heartwing_jet",
+            () -> EntityType.Builder.<JetEntity>of(JetEntity::new, MobCategory.MISC)
+                    .sized(8.0F, 6.0F)                 // only used for spawn checks, like the submarine's
+                    .clientTrackingRange(12)
+                    .updateInterval(1)
+                    .setShouldReceiveVelocityUpdates(false)
+                    .fireImmune()
+                    .build("heartwing_jet"));
+
+    public static final RegistryObject<Item> JET_ITEM = ITEMS.register("heartwing_jet",
+            () -> new JetItem(new Item.Properties().stacksTo(1)));
+
     private SubmarineRegistry() {}
 }

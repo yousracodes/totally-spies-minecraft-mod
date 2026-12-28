@@ -37,6 +37,8 @@ import org.jetbrains.annotations.Nullable;
 public class WoohpSlidingDoorBlock extends HorizontalDirectionalBlock {
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
+    /** Remembers the last redstone signal, so unrelated neighbor updates (like the paired door moving) don't close a hand-opened door. */
+    public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
     private static final VoxelShape CLOSED_Z = Block.box(0.0D, 0.0D, 6.0D, 16.0D, 16.0D, 10.0D);
     private static final VoxelShape CLOSED_X = Block.box(6.0D, 0.0D, 0.0D, 10.0D, 16.0D, 16.0D);
@@ -54,12 +56,13 @@ public class WoohpSlidingDoorBlock extends HorizontalDirectionalBlock {
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(HALF, DoubleBlockHalf.LOWER)
-                .setValue(OPEN, false));
+                .setValue(OPEN, false)
+                .setValue(POWERED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, HALF, OPEN);
+        builder.add(FACING, HALF, OPEN, POWERED);
     }
 
     @Nullable
@@ -68,10 +71,12 @@ public class WoohpSlidingDoorBlock extends HorizontalDirectionalBlock {
         BlockPos pos = context.getClickedPos();
         Level level = context.getLevel();
         if (pos.getY() < level.getMaxBuildHeight() - 1 && level.getBlockState(pos.above()).canBeReplaced(context)) {
+            boolean powered = level.hasNeighborSignal(pos) || level.hasNeighborSignal(pos.above());
             return this.defaultBlockState()
                     .setValue(FACING, context.getHorizontalDirection())
                     .setValue(HALF, DoubleBlockHalf.LOWER)
-                    .setValue(OPEN, level.hasNeighborSignal(pos) || level.hasNeighborSignal(pos.above()));
+                    .setValue(OPEN, powered)
+                    .setValue(POWERED, powered);
         }
         return null;
     }
@@ -88,6 +93,7 @@ public class WoohpSlidingDoorBlock extends HorizontalDirectionalBlock {
         if (direction.getAxis() == Direction.Axis.Y && (half == DoubleBlockHalf.LOWER) == (direction == Direction.UP)) {
             return neighborState.is(this) && neighborState.getValue(HALF) != half
                     ? state.setValue(FACING, neighborState.getValue(FACING)).setValue(OPEN, neighborState.getValue(OPEN))
+                            .setValue(POWERED, neighborState.getValue(POWERED))
                     : Blocks.AIR.defaultBlockState();
         }
         return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
@@ -150,23 +156,32 @@ public class WoohpSlidingDoorBlock extends HorizontalDirectionalBlock {
             BlockPos lowerPos = state.getValue(HALF) == DoubleBlockHalf.LOWER ? pos : pos.below();
             boolean powered = level.hasNeighborSignal(lowerPos) || level.hasNeighborSignal(lowerPos.above());
             BlockState lowerState = level.getBlockState(lowerPos);
-            if (lowerState.is(this) && powered != lowerState.getValue(OPEN)) {
-                setOpen(level, lowerPos, lowerState, powered);
+            if (lowerState.is(this) && powered != lowerState.getValue(POWERED)) {
+                setState(level, lowerPos, powered, powered);
+                if (powered != lowerState.getValue(OPEN)) {
+                    playMoveSound(level, lowerPos, powered);
+                }
             }
         }
     }
 
     private void setOpen(Level level, BlockPos pos, BlockState state, boolean open) {
         BlockPos lowerPos = state.getValue(HALF) == DoubleBlockHalf.LOWER ? pos : pos.below();
-        BlockPos upperPos = lowerPos.above();
-        BlockState lower = level.getBlockState(lowerPos);
-        BlockState upper = level.getBlockState(upperPos);
-        if (lower.is(this)) {
-            level.setBlock(lowerPos, lower.setValue(OPEN, open), Block.UPDATE_ALL);
+        setState(level, lowerPos, open, state.getValue(POWERED));
+        playMoveSound(level, lowerPos, open);
+    }
+
+    /** Writes both halves explicitly: neighbor updates are queued, so one half can't rely on copying the other in time. */
+    private void setState(Level level, BlockPos lowerPos, boolean open, boolean powered) {
+        for (BlockPos half : new BlockPos[]{lowerPos, lowerPos.above()}) {
+            BlockState current = level.getBlockState(half);
+            if (current.is(this)) {
+                level.setBlock(half, current.setValue(OPEN, open).setValue(POWERED, powered), Block.UPDATE_ALL);
+            }
         }
-        if (upper.is(this)) {
-            level.setBlock(upperPos, upper.setValue(OPEN, open), Block.UPDATE_ALL);
-        }
+    }
+
+    private void playMoveSound(Level level, BlockPos lowerPos, boolean open) {
         level.playSound(null, lowerPos, open ? SoundEvents.PISTON_EXTEND : SoundEvents.PISTON_CONTRACT,
                 SoundSource.BLOCKS, 0.5F, open ? 1.5F : 1.15F);
     }

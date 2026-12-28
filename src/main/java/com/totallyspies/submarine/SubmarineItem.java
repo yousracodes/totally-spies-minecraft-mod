@@ -13,6 +13,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -41,15 +42,12 @@ public class SubmarineItem extends Item {
         float yaw = player.getYRot();
         double r = Math.toRadians(yaw);
         Vec3 at = hit.getLocation();
-        double cx = at.x - Math.sin(r) * 6.0, cz = at.z + Math.cos(r) * 6.0;
-        double y = water ? hit.getBlockPos().getY() + 0.05 : at.y;   // floating: keel in the water, deck at the surface
-        SubmarineEntity sub = SubmarineRegistry.SUBMARINE.get().create(level);
+        SubmarineEntity sub = createHull(level);
         if (sub == null) return InteractionResultHolder.fail(stack);
-        sub.moveTo(cx, y, cz, yaw, 0);
-        sub.setYRot(yaw);
+        positionHull(sub, at, yaw, r, water ? hit.getBlockPos().getY() : Double.NaN);
         sub.syncYaw();
-        if (sub.blocked(sub.frame()) || !level.noCollision(sub, sub.getBoundingBox().deflate(2.5, 0.5, 2.5))) {
-            player.displayClientMessage(Component.translatable("message.totallyspies.submarine.no_room"), true);
+        if (sub.blocked(sub.frame()) || !level.noCollision(sub, placementBox(sub))) {
+            player.displayClientMessage(Component.translatable("message.totallyspies." + sub.hullKey() + ".no_room"), true);
             return InteractionResultHolder.fail(stack);
         }
         sub.loadFromPackedItem(stack);
@@ -58,6 +56,19 @@ public class SubmarineItem extends Item {
         if (!player.getAbilities().instabuild) stack.shrink(1);
         return InteractionResultHolder.consume(stack);
     }
+
+    @Nullable
+    protected SubmarineEntity createHull(Level level) { return SubmarineRegistry.SUBMARINE.get().create(level); }
+
+    /** waterY: y of the clicked water block, or NaN on land. */
+    protected void positionHull(SubmarineEntity hull, Vec3 at, float yaw, double yawRad, double waterY) {
+        double y = Double.isNaN(waterY) ? at.y : waterY + 0.05;   // floating: keel in the water, deck at the surface
+        hull.moveTo(at.x - Math.sin(yawRad) * 6.0, y, at.z + Math.cos(yawRad) * 6.0, yaw, 0);
+        hull.setYRot(yaw);
+    }
+
+    /** Extra coarse check on top of the exact hull test. */
+    protected AABB placementBox(SubmarineEntity hull) { return hull.getBoundingBox().deflate(2.5, 0.5, 2.5); }
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {

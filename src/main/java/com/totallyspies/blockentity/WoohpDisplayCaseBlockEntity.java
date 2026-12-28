@@ -49,7 +49,12 @@ public class WoohpDisplayCaseBlockEntity extends BlockEntity {
 
     @Override
     public CompoundTag getUpdateTag() {
-        return saveWithoutMetadata();
+        CompoundTag tag = saveWithoutMetadata();
+        if (displayItem.isEmpty()) {
+            // Clients ignore an empty update tag, so say explicitly that the case is empty now
+            tag.put(TAG_ITEM, new CompoundTag());
+        }
+        return tag;
     }
 
     @Nullable
