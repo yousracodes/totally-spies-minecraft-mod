@@ -20,3 +20,7 @@ The following free-to-use (FTU) / outfit base (OB) Minecraft skin textures inclu
 | **Red Thief** (`red_thief`) | **FFTeller** | https://www.planetminecraft.com/skin/red-thief-6546788/ |
 
 Each outfit also displays its creator attribution directly inside the in-game Compowder Wardrobe UI when selected.
+
+## License
+
+The "All Rights Reserved" license of this mod covers only its own code and original artwork. It does not cover the outfits listed above: those belong to their creators, whose own terms apply. The Totally Spies! name, characters and logo belong to their respective owners.
