@@ -1,16 +1,13 @@
 # Totally Spies
 
-Minecraft Forge 1.20.1 mod scaffold for a WOOHP agent adventure mod.
+A Minecraft Forge 1.20.1 mod that turns you into a WOOHP agent.
 
-This project includes the technical foundation and several implemented gadgets:
+- Wear and use spy gadgets, from the Compowder and Laser Lipstick to the Jetpack Backpack
+- Take on missions from Jerry to earn Agent XP, ranks and Spy Credits
+- Explore WOOHP Headquarters in its own dimension
+- Travel by submarine, jet, hoverboard and antigravity motorcycle
 
-- Gradle and ForgeGradle setup
-- Java 21 toolchain configuration
-- Main mod class
-- DeferredRegister registry classes
-- Creative mode tab
-- Package organization
-- Basic resource metadata
+Requires Minecraft 1.20.1 with Forge 47 and Java 17. Curios is optional.
 
 ## Suction Boots
 
@@ -45,7 +42,7 @@ block contact on the server. Other players see the wearer's wall or upside-down
 ceiling pose. The camera and collision box retain Minecraft's standard orientation;
 the wall pose can extend beyond that box. Full gravity rotation is future work.
 
-Build with Java 21 using `./gradlew build`. Run the isolated movement GameTests with
+Build with Java 17 using `./gradlew build`. Run the isolated movement GameTests with
 `./gradlew runGameTestServer`; their world is stored in `run-gametest/`.
 
 ## Trampoline Boots
@@ -103,16 +100,15 @@ Get the board from the creative tab or `/give @s totallyspies:hoverboard`.
 
 - `com.totallyspies` - main mod entrypoint
 - `com.totallyspies.registry` - Forge DeferredRegister classes
-- `com.totallyspies.item` - future item and gadget classes
-- `com.totallyspies.block` - future blocks
-- `com.totallyspies.blockentity` - future block entities
-- `com.totallyspies.entity` - future NPCs, minions, bosses, and utility entities
-- `com.totallyspies.client` - future screens, HUD, keybinds, and renderers
-- `com.totallyspies.network` - future packet registration and handlers
-- `com.totallyspies.world` - future dimensions, structures, and world integration
-- `com.totallyspies.capability` - future player and item capability data
-- `com.totallyspies.mission` - future mission definitions and runtime logic
-- `com.totallyspies.villain` - future villain profile and boss systems
+- `com.totallyspies.item` - items and gadgets
+- `com.totallyspies.block` - blocks
+- `com.totallyspies.blockentity` - block entities
+- `com.totallyspies.entity` - NPCs, vehicles, projectiles, and utility entities
+- `com.totallyspies.client` - HUD, keybinds, models, and renderers
+- `com.totallyspies.network` - packet registration and handlers
+- `com.totallyspies.world` - WOOHP dimension, structures, and world integration
+- `com.totallyspies.capability` - player capability data
+- `com.totallyspies.mission` - mission definitions and runtime logic
 
 ## Credits
 

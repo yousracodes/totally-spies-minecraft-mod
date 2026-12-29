@@ -35,6 +35,7 @@ public final class TotallySpiesCommands {
     public static void registerCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal(TotallySpies.MOD_ID)
                 .then(Commands.literal("xp")
+                        .requires(source -> source.hasPermission(2))
                         .then(Commands.literal("add")
                                 .then(Commands.argument("amount", IntegerArgumentType.integer(1))
                                         .executes(context -> addXp(
