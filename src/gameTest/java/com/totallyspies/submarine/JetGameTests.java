@@ -14,6 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -60,6 +61,50 @@ public class JetGameTests {
 
     private static HullShape.Part part(HullShape.Action action, int index) {
         return HullShape.JET.parts.stream().filter(p -> p.action() == action && p.index() == index).findFirst().orElseThrow();
+    }
+
+    /** Really walks up the boarding steps from normal ground: no jumping, gravity already stopped by the floor blocks. */
+    @GameTest(template = T, timeoutTicks = 60)
+    public static void jetStepsClimbFromGround(GameTestHelper h) {
+        JetEntity jet = jet(h, 0);
+        jet.airlock.clickOuter();
+        h.runAfterDelay(25, () -> {
+            h.assertFalse(jet.airlock.outerSolid(), "door did not open");
+            ArmorStand walker = walkAtDoor(h, jet);
+            SubFrame f = jet.frame();
+            double lx = f.localX(walker.getX(), walker.getZ()), ly = f.localY(walker.getY());
+            h.assertTrue(Math.abs(lx) < 1 && ly > 2, "walker did not get up the steps, local x=" + lx + " y=" + ly);
+            h.succeed();
+        });
+    }
+
+    /** A low ceiling over the steps still stops the walker instead of letting the step-up push them into the blocks. */
+    @GameTest(template = T, timeoutTicks = 60)
+    public static void jetStepsRespectLowCeiling(GameTestHelper h) {
+        JetEntity jet = jet(h, 0);
+        jet.airlock.clickOuter();
+        for (int x = 18; x < 31; x++) for (int z = 8; z < 18; z++) h.setBlock(x, 3, z, Blocks.STONE);   // 2 blocks of headroom
+        h.runAfterDelay(25, () -> {
+            h.assertFalse(jet.airlock.outerSolid(), "door did not open");
+            ArmorStand walker = walkAtDoor(h, jet);
+            h.assertTrue(!h.getLevel().getBlockCollisions(walker, walker.getBoundingBox()).iterator().hasNext(), "walker was pushed into the ceiling");
+            h.assertTrue(jet.frame().localY(walker.getY()) < 0.3, "walker climbed through the ceiling");
+            h.succeed();
+        });
+    }
+
+    private static ArmorStand walkAtDoor(GameTestHelper h, JetEntity jet) {
+        SubFrame f = jet.frame();
+        ArmorStand walker = EntityType.ARMOR_STAND.create(h.getLevel());
+        walker.setMaxUpStep(0.6F);   // like a player; armour stands do not step up on their own
+        walker.moveTo(f.worldX(6, -1.5), h.absolutePos(new BlockPos(0, 1, 0)).getY(), f.worldZ(6, -1.5), 0, 0);
+        h.getLevel().addFreshEntity(walker);
+        double[] in = f.dirToWorld(-0.1, 0);
+        for (int i = 0; i < 80; i++) {
+            if (f.localX(walker.getX(), walker.getZ()) < 0.5) break;
+            walker.move(MoverType.SELF, new Vec3(in[0], -0.08, in[1]));
+        }
+        return walker;
     }
 
     /** An empty jet left in the air comes down softly, stops on the ground and then costs nothing. */

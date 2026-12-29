@@ -43,14 +43,31 @@ public final class SubmarineCollision {
             double[] lv = f.dirToLocal(v.x, v.z);
             LocalCollider.Result r = LocalCollider.collide(m, lv[0], v.y, lv[1], sub.solidBoxes(), entity.maxUpStep(), entity.onGround());
             if (!r.collidedX && !r.collidedY && !r.collidedZ && r.dy == v.y) continue;
-            double[] w = f.dirToWorld(r.dx, r.dz);
-            // Never move further on a world axis that terrain already clipped.
-            double nx = clipAxis(w[0], v.x, wanted.x), nz = clipAxis(w[1], v.z, wanted.z);
-            double ny = (wanted.y != v.y) ? clipAxis(r.dy, v.y, wanted.y) : r.dy;
-            v = new Vec3(nx, ny, nz);
+            Vec3 next = clipToTerrain(f, r, v, wanted);
+            // Stepping up onto the hull is the one move terrain never saw. The ground stopping gravity must not cancel it,
+            // blocks in the way (a low ceiling, a wall beside the steps) must.
+            if (r.dy > Math.max(v.y, 0)) {
+                Vec3 step = new Vec3(next.x, r.dy, next.z);
+                if (wanted.y <= 0 && fitsTerrain(entity, bb, step)) next = step;
+                else next = clipToTerrain(f, LocalCollider.collide(m, lv[0], v.y, lv[1], sub.solidBoxes(), 0, entity.onGround()), v, wanted);
+            }
+            v = next;
             changed = true;
         }
         return changed ? v : null;
+    }
+
+    /** Hull result back in world axes, never moving further on an axis that terrain already clipped. */
+    private static Vec3 clipToTerrain(SubFrame f, LocalCollider.Result r, Vec3 v, Vec3 wanted) {
+        double[] w = f.dirToWorld(r.dx, r.dz);
+        return new Vec3(clipAxis(w[0], v.x, wanted.x), clipAxis(r.dy, v.y, wanted.y), clipAxis(w[1], v.z, wanted.z));
+    }
+
+    /** No block in the way of rising by {@code step.y} and then moving across. */
+    private static boolean fitsTerrain(Entity entity, AABB bb, Vec3 step) {
+        AABB from = bb.deflate(1.0E-5);
+        return !entity.level().getBlockCollisions(entity, from.expandTowards(0, step.y, 0)).iterator().hasNext()
+                && !entity.level().getBlockCollisions(entity, from.move(0, step.y, 0).expandTowards(step.x, 0, step.z)).iterator().hasNext();
     }
 
     private static double clipAxis(double proposed, double world, double wanted) {

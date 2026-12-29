@@ -85,7 +85,7 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
                 headlightTex[i] = t.name().equals("glow_headlight");
                 translucentTex[i] = t.name().startsWith("glass_") || t.name().equals("glow_holo");
                 // glow_* textures are drawn full-bright; only the hologram one needs blending
-                types[i] = t.name().startsWith("glass_") ? RenderType.entityTranslucent(t.location())
+                types[i] = t.name().startsWith("glass_") ? SubmarineRenderTypes.glass(t.location())
                         : t.name().equals("glow_holo") ? RenderType.entityTranslucentEmissive(t.location()) : RenderType.entityCutout(t.location());
             }
             bakeGroupMetadata(model.root, false);
@@ -451,7 +451,7 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
 
     /** Soft cozy additive glow halos emitted by the cabin light strips in the selected light mode color. */
     private static void renderAmbientGlows(PoseStack ps, MultiBufferSource buffers, float[] tint, float alpha) {
-        VertexConsumer vc = buffers.getBuffer(RenderType.lightning());
+        VertexConsumer vc = buffers.getBuffer(SubmarineRenderTypes.GLOW);
         Matrix4f m = ps.last().pose();
         float r = tint[0], g = tint[1], b = tint[2];
         // Port & starboard ceiling light rails: gentle downward glow curtains
@@ -487,7 +487,7 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
 
     /** Two soft additive light cones from the chin lamps (zero per-frame array allocations). */
     static void renderBeams(PoseStack ps, MultiBufferSource buffers) {
-        VertexConsumer vc = buffers.getBuffer(RenderType.lightning());
+        VertexConsumer vc = buffers.getBuffer(SubmarineRenderTypes.GLOW);
         Matrix4f m = ps.last().pose();
         final float cy = 1.125F, z0 = 5.57F, z1 = z0 + 26F;
         final float a = 0.22F, r0 = 0.22F, r1 = 4.6F;
