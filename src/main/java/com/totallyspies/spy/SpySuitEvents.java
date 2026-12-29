@@ -43,13 +43,6 @@ public final class SpySuitEvents {
     }
 
     @SubscribeEvent
-    public static void playerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            ServerCustomOutfitStore.clear(player.getUUID());
-        }
-    }
-
-    @SubscribeEvent
     public static void startTracking(PlayerEvent.StartTracking event) {
         if (event.getEntity() instanceof ServerPlayer trackingPlayer && event.getTarget() instanceof ServerPlayer trackedPlayer) {
             SpySuitSync.syncTo(trackingPlayer, trackedPlayer);

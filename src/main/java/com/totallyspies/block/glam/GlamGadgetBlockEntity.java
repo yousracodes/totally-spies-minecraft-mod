@@ -4,7 +4,6 @@ import com.totallyspies.capability.AgentDataHelper;
 import com.totallyspies.network.AgentDataSync;
 import com.totallyspies.network.SpySuitSync;
 import com.totallyspies.registry.ModBlockEntities;
-import com.totallyspies.spy.ServerCustomOutfitStore;
 import com.totallyspies.spy.SpyOutfit;
 import com.totallyspies.spy.SpySuit;
 import net.minecraft.core.BlockPos;
@@ -217,12 +216,7 @@ public class GlamGadgetBlockEntity extends BlockEntity {
 
         SpyOutfit safeOutfit = pendingOutfit;
         AgentDataHelper.get(player).ifPresent(agentData -> {
-            if (safeOutfit.hasCustomLayer() && ServerCustomOutfitStore.isValid64x64Png(pendingCustomPng)) {
-                ServerCustomOutfitStore.put(player.getUUID(), safeOutfit.customTextureId(), pendingCustomPng);
-            } else if (!safeOutfit.hasCustomLayer()) {
-                ServerCustomOutfitStore.clear(player.getUUID());
-            }
-            agentData.setActiveOutfit(safeOutfit);
+            agentData.setActiveOutfit(safeOutfit, pendingCustomPng);
             SpySuitSync.syncToTracking(player, safeOutfit, true);
             AgentDataSync.sync(player, agentData);
         });

@@ -198,7 +198,7 @@ For detailed controls, recipes and build instructions, see the [gadget and devel
 
 ## Credits
 
-Made by CodeOnce.
+Made by Yousra.
 
 Twelve Compowder Wardrobe outfits are based on skins by Planet Minecraft creators **lynsomnia**, **SearchSolace**, **UwuIsOnFire**, **FFTeller** and **NovaWillowlighter**. Each outfit also shows its creator's name in the game. See [CREDITS.md](CREDITS.md) for every outfit and its original page.
 

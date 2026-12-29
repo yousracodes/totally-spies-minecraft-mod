@@ -1,7 +1,6 @@
 package com.totallyspies.network;
 
 import com.totallyspies.capability.AgentDataHelper;
-import com.totallyspies.spy.ServerCustomOutfitStore;
 import com.totallyspies.spy.SpyOutfit;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -52,12 +51,7 @@ public record SetSpySuitPacket(SpyOutfit outfit, int savePresetSlot, byte[] cust
                     agentData.setOutfitPreset(packet.savePresetSlot, safeOutfit);
                     AgentDataSync.sync(player, agentData);
                 } else {
-                    if (safeOutfit.hasCustomLayer() && ServerCustomOutfitStore.isValid64x64Png(packet.customPngBytes)) {
-                        ServerCustomOutfitStore.put(player.getUUID(), safeOutfit.customTextureId(), packet.customPngBytes);
-                    } else if (!safeOutfit.hasCustomLayer()) {
-                        ServerCustomOutfitStore.clear(player.getUUID());
-                    }
-                    agentData.setActiveOutfit(safeOutfit);
+                    agentData.setActiveOutfit(safeOutfit, packet.customPngBytes);
                     SpySuitSync.syncToTracking(player, safeOutfit, true);
                 }
             });

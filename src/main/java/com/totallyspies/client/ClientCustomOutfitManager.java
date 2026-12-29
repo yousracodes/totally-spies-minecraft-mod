@@ -2,7 +2,7 @@ package com.totallyspies.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.totallyspies.TotallySpies;
-import com.totallyspies.spy.ServerCustomOutfitStore;
+import com.totallyspies.spy.CustomOutfitPng;
 import com.totallyspies.spy.SpyOutfit;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -114,7 +114,7 @@ public final class ClientCustomOutfitManager {
             }
             try {
                 byte[] bytes = Files.readAllBytes(file);
-                if (!ServerCustomOutfitStore.isValid64x64Png(bytes)) {
+                if (!CustomOutfitPng.isValid64x64(bytes)) {
                     lastSkippedCount++;
                     continue;
                 }
@@ -184,7 +184,7 @@ public final class ClientCustomOutfitManager {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (textureId == null || textureId.isBlank() || !ServerCustomOutfitStore.isValid64x64Png(pngBytes)) {
+        if (textureId == null || textureId.isBlank() || !CustomOutfitPng.isValid64x64(pngBytes)) {
             RemoteOutfitEntry old = REMOTE_OUTFITS.remove(playerId);
             if (old != null) {
                 mc.getTextureManager().release(old.location);

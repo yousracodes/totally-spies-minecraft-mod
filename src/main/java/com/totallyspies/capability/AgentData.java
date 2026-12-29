@@ -2,6 +2,7 @@ package com.totallyspies.capability;
 
 import com.totallyspies.item.CompowderTheme;
 import com.totallyspies.mission.MissionState;
+import com.totallyspies.spy.CustomOutfitPng;
 import com.totallyspies.spy.SpyOutfit;
 import com.totallyspies.spy.SpySuit;
 import net.minecraft.core.BlockPos;
@@ -25,6 +26,9 @@ public class AgentData {
     private int spyCredits;
     private String activeHackCode = "";
     private SpyOutfit activeOutfit = SpyOutfit.EMPTY;
+    /** Picture of the imported outfit being worn, saved with the player so others still see it after a rejoin. */
+    private byte[] customOutfitPng = new byte[0];
+    private String customOutfitPngId = "";
     private final SpyOutfit[] outfitPresets = createDefaultPresets();
 
     private static SpyOutfit[] createDefaultPresets() {
@@ -151,6 +155,25 @@ public class AgentData {
 
     public void setActiveOutfit(SpyOutfit outfit) {
         this.activeOutfit = outfit == null ? SpyOutfit.EMPTY : outfit;
+    }
+
+    /** Wears an outfit together with its imported picture. An invalid or missing picture keeps the last matching one. */
+    public void setActiveOutfit(SpyOutfit outfit, byte[] customPng) {
+        setActiveOutfit(outfit);
+        if (!activeOutfit.hasCustomLayer()) {
+            customOutfitPng = new byte[0];
+            customOutfitPngId = "";
+        } else if (CustomOutfitPng.isValid64x64(customPng)) {
+            customOutfitPng = customPng.clone();
+            customOutfitPngId = activeOutfit.customTextureId();
+        }
+    }
+
+    /** The picture for the outfit being worn, or an empty array if there is none. */
+    public byte[] getActiveCustomPng() {
+        return activeOutfit.hasCustomLayer() && activeOutfit.customTextureId().equals(customOutfitPngId)
+                ? customOutfitPng
+                : new byte[0];
     }
 
     public SpyOutfit getOutfitPreset(int slot) {
@@ -346,6 +369,8 @@ public class AgentData {
         spyCredits = other.spyCredits;
         activeHackCode = other.activeHackCode;
         activeOutfit = other.activeOutfit;
+        customOutfitPng = other.customOutfitPng;
+        customOutfitPngId = other.customOutfitPngId;
         for (int i = 0; i < outfitPresets.length; i++) {
             outfitPresets[i] = other.outfitPresets[i];
         }
@@ -381,6 +406,10 @@ public class AgentData {
         tag.putString("ActiveHackCode", activeHackCode);
         tag.putString("ActiveSpySuit", activeOutfit.baseSuit().getId());
         tag.put("ActiveOutfit", activeOutfit.save());
+        byte[] customPng = getActiveCustomPng();
+        if (customPng.length > 0) {
+            tag.putByteArray("ActiveCustomPng", customPng);
+        }
         ListTag presetsTag = new ListTag();
         for (SpyOutfit preset : outfitPresets) {
             presetsTag.add(preset.save());
@@ -445,6 +474,9 @@ public class AgentData {
         } else {
             activeOutfit = SpyOutfit.ofSuit(SpySuit.byId(tag.getString("ActiveSpySuit")));
         }
+        customOutfitPng = new byte[0];
+        customOutfitPngId = "";
+        setActiveOutfit(activeOutfit, tag.getByteArray("ActiveCustomPng"));
         if (tag.contains("OutfitPresets", Tag.TAG_LIST)) {
             ListTag presetsTag = tag.getList("OutfitPresets", Tag.TAG_COMPOUND);
             for (int i = 0; i < outfitPresets.length; i++) {
